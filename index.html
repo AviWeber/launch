@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LAUNCH</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A mobile trip companion app for a teen group trip to Israel. Travelers check the daily schedule, see what's up next with a live countdown, read announcements, and find contacts, emergency numbers, hotels and safety guidelines. Midnight blue with orange accents, bottom tab bar and slide-out side menu, like a festival or conference app.">
+<meta property="og:title" content="LAUNCH · Israel 2027">
+<meta property="og:description" content="Schedule, visits, contacts and updates for the Launch Israel trip.">
+<meta property="og:image" content="https://aviweber.github.io/launch/thumb.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1C3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LAUNCH">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1C3A;--bg2:#112650;--card:#152c5a;--line:rgba(255,255,255,.1);--ink:#fff;--mute:#a9b6d3;--or:#FF6B1F;--br:#85432D;--pe:#FDBE9E;--red:#ff4d4f;--blue:#6fa8ff;--green:#4cd39b;--hd:"Barlow Condensed",Impact,sans-serif;--soft:color-mix(in srgb,var(--or) 18%,transparent);--glow:color-mix(in srgb,var(--or) 55%,transparent)}
+body[data-g=boys]{--or:#2F80EC;--br:#1D4E93;--pe:#A3C6F7}
+body[data-g=girls]{--or:#7B3AEC;--br:#442A95;--pe:#C4A8F5}
+body[data-g=staff]{--or:#14B8A6;--br:#0F766E;--pe:#99F6E4}
+body{--soft:color-mix(in srgb,var(--or) 18%,transparent);--glow:color-mix(in srgb,var(--or) 55%,transparent)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(11,28,58,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg2);flex:none}
+.brand{display:flex;align-items:center;gap:8px;flex:1;text-decoration:none}
+.brand svg{height:26px;width:auto}
+.brand small{font-family:var(--hd);font-weight:600;font-size:15px;color:var(--pe);letter-spacing:.02em;padding-left:8px;border-left:1px solid var(--line);white-space:nowrap}
+.seg{display:flex;background:var(--bg2);border-radius:12px;padding:3px}
+.seg button{padding:0 9px;height:38px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+@media(max-width:430px){.brand small{display:none}}
+@media(max-width:400px){.brand svg{height:21px}.seg button{padding:0 7px;font-size:12.5px}.top .wrap{gap:8px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <button class="iconbtn" id="menuBtn" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="#home" aria-label="Launch home">
+      <svg viewBox="0 0 352 72" aria-hidden="true"><text x="0" y="66" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="88" fill="#fff">L</text><g transform="translate(44,4) scale(.054)"><path d="M514 0 1028 685H749L514 364 278 685H0z" style="fill:var(--or)"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" style="fill:var(--br)"/></g><text x="104" y="66" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="88" fill="#fff">UNCH</text></svg>
+      <small>Israel ’27</small>
+    </a>
+    <div class="seg" role="group" aria-label="Show schedule for">
+      <button data-g="all">All</button><button data-g="boys">Boys</button><button data-g="girls">Girls</button><button data-staff aria-label="Staff">Staff</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(3,8,20,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--bg2);z-index:41;transform:translateX(-102%);transition:transform .28s ease;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;border-right:1px solid var(--line)}
+body.menu .scrim{opacity:1;pointer-events:auto}body.menu .drawer{transform:none}
+.drawer .mk{width:54px;margin:4px 8px 18px}
+.drawer a{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 12px;border-radius:12px;text-decoration:none;font-weight:600}
+.drawer a .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);flex:none}
+.drawer a[aria-current=page]{background:var(--card)}
+.drawer a[aria-current=page] .ic{background:var(--or)}
+.drawer .sos{color:var(--red)}
+.drawer .foot{margin-top:auto;padding:16px 12px 0;font-size:13px;color:var(--mute)}
+</style>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="All sections">
+  <svg class="mk" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" style="fill:var(--or)"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#fff"/></svg>
+  <div id="drawerLinks"></div>
+  <p class="foot">Launch Israel · February 2027<br>Times shown in Israel time.</p>
+</nav>
+
+<main id="app" class="wrap"></main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,20,44,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:68px}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:600;color:var(--mute)}
+.tabs a[aria-current=page]{color:#fff}
+
+.tabs a.sosTab{color:var(--red)}
+.tabs a.sosTab span.b{width:46px;height:30px;border-radius:15px;background:var(--red);display:grid;place-items:center}
+</style>
+<nav class="tabs" aria-label="Main"><div class="wrap" id="tabbar"></div></nav>
+
+<style>
+/* shared view styles */
+.view{padding:22px 0 28px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.vh h1{font-size:40px}
+.vh p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sample{font-size:12px;color:var(--mute);margin:10px 2px 0}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.02em;flex:none}
+.t-boys{background:rgba(47,128,236,.2);color:#A3C6F7}
+.t-girls{background:rgba(123,58,236,.24);color:#C4A8F5}
+.t-urgent{background:var(--red);color:#fff}.t-reminder{background:var(--soft);color:var(--or)}.t-fyi{background:rgba(76,211,155,.15);color:var(--green)}
+.tbd{color:var(--mute);font-style:italic}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+details.acc summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:58px;padding:0 16px;cursor:pointer;font-weight:700}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.acc[open] summary::after{transform:rotate(-135deg)}
+details.acc .in{padding:0 16px 16px;color:#dbe3f5}
+details.acc .in ul{margin:0;padding-left:20px}details.acc .in li{margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14px}
+.btn.or{background:var(--or);border-color:var(--or);color:#fff}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+</style>
+
+<style>
+/* home */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px 20px;background:linear-gradient(150deg,var(--or) 0%,color-mix(in srgb,var(--or) 70%,var(--br)) 55%,var(--br) 100%);box-shadow:0 18px 40px -18px var(--glow)}
+.hero .bgmk{position:absolute;right:-30px;bottom:-40px;width:190px;opacity:.16}
+.hero .lbl{font-family:var(--hd);font-weight:700;font-size:18px;letter-spacing:.03em;opacity:.9}
+.hero h2{font-size:44px;margin:6px 0 10px;max-width:15ch}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:600;font-size:15px}
+.hero .cd{margin-top:16px;display:flex;align-items:baseline;gap:8px;background:rgba(11,28,58,.28);border-radius:14px;padding:10px 14px;width:fit-content}
+.hero .cd b{font-family:var(--hd);font-size:32px;font-weight:800;line-height:1}
+.hero .note{margin:12px 0 0;font-size:14px;opacity:.95;max-width:46ch}
+.now{display:flex;gap:10px;align-items:center;margin:14px 2px 0;font-size:14px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(76,211,155,.18);flex:none}
+.pin{display:flex;gap:12px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,77,79,.1);border:1px solid rgba(255,77,79,.35);text-decoration:none}
+.pin p{margin:2px 0 0;font-size:14px;color:#dbe3f5}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:12.5px;min-height:84px}
+.tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--soft)}
+.tile.sos .ic{background:rgba(255,77,79,.18)}
+.sec{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin:28px 2px 10px}
+.sec h3{font-size:26px}.sec a{font-size:14px;font-weight:600;color:var(--or);text-decoration:none}
+.mini{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.mini time{font-family:var(--hd);font-weight:700;font-size:19px;width:72px;flex:none;color:var(--pe)}
+.mini span{font-weight:600}
+@media(min-width:620px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+
+<style>
+/* schedule */
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;margin:0 -16px 14px;padding-inline:16px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{scroll-snap-align:start;flex:none;min-width:74px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+.days button b{display:block;font-family:var(--hd);font-size:22px;font-weight:800;line-height:1}
+.days button small{font-size:12px;color:var(--mute);font-weight:600}
+.days button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+.days button[aria-pressed=true] small{color:#fff}
+.days button.today{box-shadow:inset 0 0 0 2px var(--pe)}
+.daytitle{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px}
+.daytitle h2{font-size:30px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px}
+.ev{position:relative;margin-bottom:16px}
+.ev::before{content:"";position:absolute;left:-21px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.ev.past{opacity:.5}
+.ev.cur::before{background:var(--or);border-color:var(--or);box-shadow:0 0 0 5px var(--soft)}
+.ev.cur details{border-color:var(--or)}
+.ev details{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.ev summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:13px 14px;cursor:pointer}
+.ev summary::-webkit-details-marker{display:none}
+.ev time,.mini time{font-family:var(--hd);font-weight:700;font-size:21px;color:var(--pe);width:64px;flex:none;line-height:1.15;white-space:nowrap}
+.ev time small,.mini time small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ev .tt{flex:1;font-weight:700;line-height:1.35}
+.ev .tt small{display:block;font-weight:500;color:var(--mute);font-size:13.5px;margin-top:2px}
+.ev .more{padding:0 14px 14px 92px;font-size:14.5px;color:#dbe3f5}
+.ev .more p{margin:0 0 6px}
+.pinbtn{width:44px;height:44px;margin:-6px -6px -6px 0;border-radius:12px;display:grid;place-items:center;background:var(--soft);flex:none;text-decoration:none}
+.pinbtn.off{background:rgba(255,255,255,.04)}
+.mini .mt{flex:1}.mini .btns{margin-top:8px}.mini .btn{min-height:38px;font-size:13px}
+.heromaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.heromaps a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.18);text-decoration:none;font-weight:700;font-size:14px}
+.ev .nowpill{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;background:var(--or);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:2px}
+@media(max-width:420px){.ev .more{padding-left:14px}}
+</style>
+
+<style>
+/* news, contacts, emergency, hotels, arrivals */
+.news{display:grid;gap:10px}
+.news article{padding:16px}
+.news h3{font-family:Inter,sans-serif;font-size:17px;font-weight:700;margin:8px 0 4px;line-height:1.3}
+.news p{margin:0;color:#dbe3f5;font-size:15px}
+.news .when{font-size:12.5px;color:var(--mute);margin-left:8px}
+.filt{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filt button{height:38px;padding:0 14px;border-radius:19px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.filt button[aria-pressed=true]{background:#fff;color:var(--bg)}
+.person{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:18px;color:var(--pe);flex:none}
+.person .nm{flex:1;font-weight:600;line-height:1.3}.person .nm small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);flex:none}
+.round.dis{opacity:.35;pointer-events:none}
+.ems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.em{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 8px;border-radius:18px;background:var(--red);text-decoration:none;text-align:center;min-height:118px}
+.em b{font-family:var(--hd);font-size:46px;font-weight:800;line-height:1}
+.em span{font-weight:700;font-size:14px}.em small{font-size:12px;opacity:.85}
+.tripline{margin-top:12px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:2px solid var(--red);background:rgba(255,77,79,.08)}
+.tripline div{flex:1}.tripline b{font-size:17px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--or);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.hotel{padding:0;overflow:hidden;margin-bottom:12px}
+.hotel .hd{padding:18px 16px;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--bg2),var(--card))}
+.hotel .hd h2{font-size:30px;flex:1}
+.hotel .bd{padding:14px 16px 16px}
+.hotel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.hotel dt{color:var(--mute)}.hotel dd{margin:0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:12px 6px;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:700}
+</style>
+
+<style>
+/* visits */
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.find label{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.find .frow{display:flex;gap:8px}
+.find input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 14px}
+.find input:focus{outline:2px solid var(--or);outline-offset:1px}
+.mine{border-color:var(--or);padding:14px}
+.mine .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.mine h3{font-size:28px}
+.mslot{border-top:1px solid var(--line);padding:12px 0 4px}
+.mslot.empty{opacity:.6}
+.ms-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;font-size:14px;color:var(--mute);font-weight:600}
+.ms-h b{color:#fff;font-size:17px;text-align:right}
+.vrow{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14.5px}
+.vrow .k{width:104px;flex:none;color:var(--mute);font-size:13px}
+.vrow .v{flex:1}
+.round.sm{width:40px;height:40px}
+.after{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.after h4{margin:0 0 4px;font-size:13px;color:var(--pe);font-family:Inter,sans-serif}
+.leg{display:flex;align-items:center;gap:10px;padding:6px 0}
+.leg .arrow{font-weight:800;color:var(--or);font-size:18px;width:16px}
+.leg .v{flex:1;font-size:14.5px;line-height:1.35}.leg small{color:var(--mute)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:12px}
+.slots button{min-height:42px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--mute)}
+.slots button[aria-pressed=true]{background:var(--or);color:#fff}
+.trips{display:grid;gap:10px}
+details.trip{background:var(--card);border:1px solid var(--line);border-radius:16px}
+details.trip summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+details.trip summary::-webkit-details-marker{display:none}
+details.trip summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);flex:none;transition:transform .2s}
+details.trip[open] summary::after{transform:rotate(-135deg)}
+details.trip .tt{flex:1;line-height:1.35}details.trip .tt b{font-size:17px}
+details.trip .tt small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+details.trip .tb{padding:0 16px 14px}
+.change{margin-top:16px}
+.chg{margin-top:10px}
+details.ros{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+details.ros summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-weight:700;font-size:14.5px;cursor:pointer}
+details.ros summary::-webkit-details-marker{display:none}
+details.ros summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+details.ros[open] summary::after{transform:rotate(-135deg)}
+details.ros ol{margin:0;padding:4px 12px 12px 34px;columns:2;column-gap:20px;font-size:14px}
+details.ros li{padding:3px 0;break-inside:avoid}.btn.sm{min-height:40px;font-size:13px;padding:0 12px}
+.btn[aria-disabled=true]{opacity:.55}.change p{margin:6px 0 12px;color:#dbe3f5;font-size:14.5px}
+</style>
+<style>
+/* staff */
+.pill.p-boys{background:#2F80EC}.pill.p-girls{background:#7B3AEC}.pill.p-all{background:#FF6B1F}
+.pill.grp.p-all{background:rgba(255,107,31,.18);border-color:#FF6B1F}
+.job{border-left:5px solid #FF6B1F}.job.j-boys{border-left-color:#2F80EC;background:rgba(47,128,236,.07)}.job.j-girls{border-left-color:#7B3AEC;background:rgba(123,58,236,.09)}
+.side{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:3px 7px}
+.s-boys{color:#A3C6F7;background:rgba(47,128,236,.22)}.s-girls{color:#C4A8F5;background:rgba(123,58,236,.28)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 4px}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.lg::before{content:"";width:12px;height:12px;border-radius:4px}
+.lg.b::before{background:#2F80EC}.lg.g::before{background:#7B3AEC}.lg.a::before{background:#FF6B1F}
+.acts{display:grid;gap:30px}
+.act{background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:20px;overflow:hidden;box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
+.act.next{border:2px solid var(--or);box-shadow:0 10px 30px -14px var(--glow)}
+.act.past{opacity:.5}
+.act header{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(90deg,var(--soft),rgba(255,255,255,.04));border-bottom:1px solid rgba(255,255,255,.12)}
+.act .when{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:6px 8px;border-radius:12px;background:var(--bg);flex:none}
+.act .when b{font-family:var(--hd);font-size:19px;line-height:1;color:var(--pe);white-space:nowrap}
+.act .when small{font-size:11px;color:var(--mute);margin-top:3px}
+.act h4{flex:1;margin:0;font-family:var(--hd);font-size:23px;line-height:1.1}
+.nowtag{flex:none;background:var(--or);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px}
+.job{padding:12px 16px;border-top:1px solid var(--line)}
+.jh{display:flex;align-items:center;gap:8px}
+.jh .round{width:38px;height:38px;margin-left:auto}.jh .round+.round{margin-left:0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#fff;font-weight:800;font-size:15.5px;border-radius:999px;padding:5px 14px 5px 5px;line-height:1.2;max-width:100%}
+.pill .ini{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.pill.grp{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.pill.grp .ini{background:transparent;color:#fff}
+.job p{margin:8px 0 0;color:#dbe3f5;font-size:15px;line-height:1.45}
+.lockcard{text-align:center;padding:28px 20px;margin-top:10px}
+.lockcard .lk{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--soft);margin-bottom:12px}
+.lockcard h1{font-size:40px;margin-bottom:6px}
+.lockcard form{display:grid;gap:12px;margin-top:18px;text-align:left}
+.lockcard input[type=password],.me select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 14px;width:100%}
+.rem{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.rem input{width:18px;height:18px;accent-color:var(--or)}
+.err{color:var(--red);font-weight:600;margin:12px 0 0}
+.me{display:grid;gap:10px}.me h4{margin:10px 0 0;font-size:13px;color:var(--pe)}
+.sa{padding:10px 0;border-top:1px solid var(--line)}
+.sa-h{display:flex;gap:10px;align-items:baseline}.sa-h time{font-family:var(--hd);font-weight:700;color:var(--pe);font-size:17px;white-space:nowrap}
+.sa p{margin:4px 0 0;color:#dbe3f5;font-size:14.5px}
+.sa-who{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:4px}.sa-who .round{width:38px;height:38px}
+.past{opacity:.45}
+.ros-list{display:grid;gap:10px}
+.rs .sa-h{margin-bottom:6px}
+.rs-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.rs-row .who{width:120px;flex:none;font-weight:700}.rs-row .task{flex:1;color:#dbe3f5}.rs-row .round{width:38px;height:38px}
+.open{margin:0;padding-left:20px}.open li{margin:8px 0;color:#dbe3f5}
+@media(max-width:420px){.rs-row{flex-wrap:wrap}.rs-row .who{width:auto}.rs-row .task{flex-basis:100%}}
+</style>
+<script>
+{
+/* ======================= TRIP DATA — edit here ======================= */
+const TRIP_START = '2027-02-11'; // Thursday Feb 11, 2027 — confirmed
+const TZ = 'Asia/Jerusalem';
+const DAYS = ['Thursday','Friday','Shabbos','Sunday','Monday'];
+const SHORT = ['Thu','Fri','Shab','Sun','Mon'];
+
+// [day, "HH:MM", title, group('all'|'boys'|'girls'), location, details]
+// [day, "HH:MM", title, group('all'|'boys'|'girls'), location, details, map]
+// map: 'H' = that group's hotel, a place to search in Google Maps, or '' = location not set yet
+const EV = [
+[0,'10:00','All regions arrive','all','Ben Gurion Airport','Flight times by region are in Flight Information.','Ben Gurion Airport'],
+[0,'12:00','Opening lunch','all','Venue to be announced','',''],
+[0,'14:00','Opening activity: Jeeping','boys','Gush Etzion','Meeting point to be announced. Wear closed shoes and clothes that can get dusty.','Gush Etzion Junction'],
+[0,'14:00','Opening activity: Zipline','girls','Gush Etzion','Meeting point to be announced. Wear closed shoes.','Gush Etzion Junction'],
+[0,'15:30','Second activity: Zipline','boys','Gush Etzion','','Gush Etzion Junction'],
+[0,'15:30','Second activity: Jeeping','girls','Gush Etzion','','Gush Etzion Junction'],
+[0,'18:00','Hotel check-in & quick change','boys','Leonardo Hotel','About an hour to settle in and change before we head to the Old City.','H'],
+[0,'18:00','Hotel check-in & quick change','girls','Grand Court Hotel','About an hour to settle in and change before we head to the Old City.','H'],
+[0,'19:30','Opening dinner & orientation','boys','Venue to be announced','Meat dinner.',''],
+[0,'19:30','Opening dinner & orientation','girls','Venue to be announced','Dairy dinner.',''],
+[0,'21:00','Depart for the Old City','all','From your hotel','','H'],
+[0,'21:30','Rooftop session: Kotel framing','boys','Netiv rooftop','','Netiv Aryeh, Jerusalem'],
+[0,'21:30','Rooftop session: Kotel framing','girls','Aish rooftop','','Aish HaTorah World Center, Jerusalem'],
+[0,'22:00','Kotel time','all','The Kotel','','Western Wall, Jerusalem'],
+[0,'22:45','Return to hotels','all','Your hotel','','H'],
+[0,'23:00','Chill at the hotels','all','Your hotel','','H'],
+[0,'24:00','Goodnight!','all','Your hotel','','H'],
+
+[1,'08:00','Wake up','all','Your hotel','','H'],
+[1,'08:45','Shacharis','all','Hotel conference room / shul','','H'],
+[1,'09:15','Breakfast','all','Your hotel','','H'],
+[1,'10:00','Session with Rav Dov Ber','all','Hotel conference room','','H'],
+[1,'11:00','Depart for Machane Yehuda','all','Bus from your hotel','Shuk vouchers handed out on the bus.','H'],
+[1,'11:15','Shuk with vouchers','all','Machane Yehuda','Stay with your advisor’s group and know where to meet.','Machane Yehuda Market, Jerusalem'],
+[1,'13:30','Bus back to hotels','all','Your hotel','','H'],
+[1,'14:30','Prepare for Shabbos','all','Your hotel','Group picture — be dressed and ready.','H'],
+[1,'15:30','Depart for the Old City','all','Bus from your hotel','','H'],
+[1,'16:00','Pre-Shabbos session with Derek','all','Old City','','Old City, Jerusalem'],
+[1,'17:00','Mincha & Kabbalas Shabbos','all','The Kotel','','Western Wall, Jerusalem'],
+[1,'18:30','Walk back to hotel for seudah','girls','Grand Court Hotel','','H'],
+[1,'18:30','Friday night seudah','boys','Diaspora','','Diaspora Yeshiva, Mount Zion, Jerusalem'],
+[1,'18:30','Friday night seudah','girls','Grand Court Hotel','','H'],
+[1,'21:00','Walk back to hotel','boys','Leonardo Hotel','','H'],
+[1,'22:00','Late night tisch','boys','Leonardo Hotel','With Fhima.','H'],
+[1,'22:00','Late night tisch','girls','Grand Court Hotel','With BK & Nummy.','H'],
+[1,'24:00','Good night','all','Your hotel','Advisors are on.','H'],
+
+[2,'08:30','Wake up','all','Your hotel','','H'],
+[2,'09:00','Davening','all','Minyan by the hotel','','H'],
+[2,'11:00','Kiddush','all','Davening room / conference room','','H'],
+[2,'11:45','Advisor session','all','Your hotel','','H'],
+[2,'12:30','Shabbos lunch','all','Your hotel','','H'],
+[2,'14:00','Mincha','all','Your hotel','','H'],
+[2,'14:00','Shabbos with Kestenbaum','girls','Girls conference room','','H'],
+[2,'14:15','Shabbos with Kestenbaum','boys','Boys conference room','','H'],
+[2,'14:30','Afternoon session: Alumni roundtable','all','Your hotel','Real talk with alumni about the challenges ahead.','H'],
+[2,'15:45','Menucha','all','Your hotel','Rest time.','H'],
+[2,'16:45','Shalosh Seudos','all','Your hotel','','H'],
+[2,'17:15','Ebbing & Havdalah','boys','Leonardo Hotel','With Michel.','H'],
+[2,'17:15','Ebbing & Havdalah','girls','Grand Court Hotel','With Racheli.','H'],
+[2,'18:05','Shabbos ends','all','Your hotel','Ben Yehuda vouchers handed out.','H'],
+[2,'19:30','Buses to Ben Yehuda','all','Bus from your hotel','','H'],
+[2,'20:00','Ben Yehuda night','all','Ben Yehuda Street','Use your coupons for dinner.','Ben Yehuda Street, Jerusalem'],
+[2,'23:00','Back to hotels — hard curfew','all','Your hotel','Big day tomorrow. Curfew is firm.','H'],
+[2,'24:00','Goodnight!','all','Your hotel','','H'],
+
+[3,'07:30','Wake up','all','Your hotel','','H'],
+[3,'08:00','Davening','all','Hotel shul','','H'],
+[3,'08:30','Breakfast','all','Your hotel','','H'],
+[3,'09:00','Yeshiva visits #1','boys','Check My Visits for your yeshiva','Your yeshiva, bus and staff lead are in the Visits section.','V'],
+[3,'09:00','Seminary visits #1','girls','Check My Visits for your seminary','Your seminary, bus and staff lead are in the Visits section.','V'],
+[3,'12:00','Lunch','all','At your yeshiva/sem or with staff','',''],
+[3,'13:00','Yeshiva visits #2','boys','Check My Visits for your yeshiva','','V'],
+[3,'13:00','Seminary visits #2','girls','Check My Visits for your seminary','','V'],
+[3,'14:00','Meet the bus at Shneller → hotels','boys','Shneller','Change for the gala. Bring a change of clothes for the evening activity.','Schneller, Jerusalem'],
+[3,'14:00','Head to afternoon activity','girls','First Station (Tachana Rishona)','','First Station, Jerusalem'],
+[3,'14:30','EZ Raiders / Segways','girls','First Station (Tachana Rishona)','','First Station, Jerusalem'],
+[3,'15:30','Depart for gala','boys','Leonardo Hotel','','H'],
+[3,'15:45','Segways to Mamilla','girls','Mamilla Mall','','Mamilla Mall, Jerusalem'],
+[3,'16:00','Gala dinner','boys','Beit Yad Sarah, Sderot Herzl 124','','Beit Yad Sarah, Sderot Herzl 124, Jerusalem'],
+[3,'16:00','Mamilla chill','girls','Mamilla Mall','','Mamilla Mall, Jerusalem'],
+[3,'17:00','Back to hotel — get ready for gala','girls','Grand Court Hotel','','H'],
+[3,'18:00','Evening activity','boys','To be announced','',''],
+[3,'18:30','Depart for gala','girls','Grand Court Hotel','','H'],
+[3,'19:00','Gala dinner','girls','Venue to be announced','',''],
+[3,'22:00','Everyone back to hotels','all','Your hotel','','H'],
+[3,'22:15','Region time','all','Your hotel','','H'],
+[3,'23:00','Late night snack','all','Your hotel','Some special guests may stop by.','H'],
+[3,'24:00','Goodnight!','all','Your hotel','','H'],
+
+[4,'07:30','Wake up & pack','all','Your hotel','Pack everything and bring all your bags down to the conference room.','H'],
+[4,'08:00','Davening','all','Your hotel','','H'],
+[4,'08:30','Breakfast','all','Hotel dining room','','H'],
+[4,'09:00','Yeshiva visits','boys','Check My Visits for your yeshiva','','V'],
+[4,'09:00','Seminary visits','girls','Check My Visits for your seminary','','V'],
+[4,'12:00','Lunch','all','At your yeshiva/sem or with staff','',''],
+[4,'13:00','Afternoon program','all','Check My Visits for your plan','Your afternoon plan is in the Visits section.','V'],
+[4,'16:00','Back to hotels','all','Your hotel','','H'],
+[4,'16:15','Load the buses','all','Hotel conference room','Make sure every bag is yours and on the bus.','H'],
+[4,'16:30','Depart for banquet','all','Bus from your hotel','','H'],
+[4,'17:00','Final banquet @ Tamaras','all','HaTa’asiya St 4, Jerusalem','','HaTa\'asiya St 4, Jerusalem'],
+[4,'20:00','Depart for the airport','all','Bus to Ben Gurion','Have your passport out and ready.','Ben Gurion Airport']
+];
+
+const NEWS = [
+{tag:'urgent',title:'Save This App to Your Home Screen',body:'Tap Share → “Add to Home Screen” (iPhone) or ⋮ → “Add to Home screen” (Android). Everything for the trip lives here.',when:'Pinned',pin:true},
+{tag:'reminder',title:'Sunday: bring a change of clothes',body:'Boys — after the gala you head straight to the evening activity. Pack something comfortable to change into.',when:'Sunday'},
+{tag:'reminder',title:'Hard curfew Motzei Shabbos',body:'Back at the hotels by 11:00 PM after Ben Yehuda. Sunday is a big day.',when:'Shabbos'},
+{tag:'fyi',title:'Yeshiva & seminary visit assignments',body:'Your advisor will send you your visit and bus before Sunday morning.',when:'Coming soon'}
+];
+
+const CONTACTS = [
+{group:'Trip leadership',people:[
+ {n:'BK Katz',r:'Girls leadership',g:'girls',tel:'+19738038606'},
+ {n:'Rachelli Krongold',r:'Girls leadership',g:'girls',tel:'+14169974613'},
+ {n:'Rabbi Reouven Fhima',r:'Boys leadership',g:'boys',tel:'+14388875807'},
+ {n:'Rabbi Mordi Spero',r:'Boys leadership',g:'boys',tel:'+14432480634'},
+ {n:'Rabbi Shalom Urra',r:'Boys leadership',g:'boys',tel:'+15162422810'},
+ {n:'Rabbi Michel Lomner',r:'Trip leadership',tel:'+14692220657'},
+ {n:'Marni Weingarten',r:'Girls leadership',g:'girls',tel:'+16466301901'}]},
+{group:'Boys advisors',people:[
+ {n:'Adir Gabriel',r:'Advisor',g:'boys',tel:'+16475757729'},
+ {n:'David Fhima',r:'Advisor',g:'boys',tel:'+14384085666'},
+ {n:'Eliezer Cohen',r:'Staff',g:'boys',tel:'+19138328032'},
+ {n:'Jack Benquesus',r:'Advisor',g:'boys',tel:'+16479795225'},
+ {n:'Jesse Felder',r:'Advisor',g:'boys',tel:'+19176790613'},
+ {n:'Judah Hafter',r:'Advisor',g:'boys',tel:'+17022455391'},
+ {n:'Moshe Benhamou',r:'Advisor',g:'boys'},
+ {n:'Moshe Borvick',r:'Staff',g:'boys',tel:'+15166550613'},
+ {n:'Shabbos Kestenbaum',r:'Advisor',g:'boys',tel:'+19174464625'},
+ {n:'Yonatan Noach',r:'Advisor',g:'boys',tel:'+17187497796'}]},
+{group:'Girls advisors',people:[
+ {n:'Chanah Cramer',r:'Advisor',g:'girls',tel:'+18184195518'},
+ {n:'Chana Grove',r:'Staff',g:'girls',tel:'+14044418715'},
+ {n:'Devorah Gross',r:'Advisor',g:'girls'},
+ {n:'Hayley Geiger',r:'Advisor',g:'girls',tel:'+13107956639'},
+ {n:'Miriam Gruen',r:'Staff',g:'girls',tel:'+19292650961'},
+ {n:'Puli Shulman',r:'Advisor',g:'girls',tel:'+16472151605'},
+ {n:'Shira Abrams',r:'Advisor',g:'girls'},
+ {n:'Shira Robkin',r:'Advisor',g:'girls',tel:'+19727500067'},
+ {n:'Tamar Pollock',r:'Advisor',g:'girls',tel:'+15169844316'}]},
+{group:'Security',people:[{n:'Security lead',r:'Name & number to be added'}]},
+{group:'Launch admin',people:[
+ {n:'Rabbi Yehuda Maryles',r:'Director, Olami Launch',tel:'+15165269749'},
+ {n:'Rabbi Avi Weber',r:'Director of Operations',tel:'+15166425907'},
+ {n:'Rabbi Dani Locker',r:'Director of Fellowship',tel:'+19176131037'}]}
+];
+
+
+/* ===== YESHIVA & SEMINARY VISITS — SAMPLE PLAN, replace with 2027 assignments ===== */
+const VISITS_SAMPLE = true;
+const COORD = {n:'Rabbi Dani Locker',tel:'+19176131037'}; // who kids message for a change request
+const SLOTS = [
+ {id:'sunam',day:3,label:'Sunday Morning',short:'Sun AM'},
+ {id:'sunpm',day:3,label:'Sunday Afternoon',short:'Sun PM'},
+ {id:'monam',day:4,label:'Monday Morning',short:'Mon AM'},
+ {id:'monpm',day:4,label:'Monday Afternoon',short:'Mon PM'}
+];
+// One entry per vehicle-load going to one school in one time slot.
+// at:[arrive,leave] time at the school · go: when/where to meet · ride: vehicle · lead: staff lead (number pulled from Contacts)
+// next: where kids go after this visit (the hard part) · back: how this group gets home
+const TRIPS = [
+ {id:'b1',slot:'sunam',g:'boys',school:'Aish Gesher',at:['09:30','12:00'],go:['09:00','Leonardo lobby'],ride:'Walk with staff',lead:'Rabbi Reouven Fhima',staff:['Jesse Felder','Shabbos Kestenbaum'],kids:14,roster:['Ilan Amar', 'Asher Baron', 'Nate Baron', 'Levi Cohen', 'Eli Cohen', 'Ben Cohen', 'Zev Dahan', 'Yoni Eisen', 'Ezra Haber', 'Noam Oren', 'Zev Oren', 'Eli Shapiro', 'Dov Weiss', 'Eli Weiss'],addr:'1 Western Wall Plaza, Jerusalem',map:'Aish HaTorah World Center, Jerusalem'},
+ {id:'b2',slot:'sunam',g:'boys',school:'Derech',at:['09:30','12:00'],go:['09:00','Leonardo lobby'],ride:'Big Bus',lead:'Rabbi Shalom Urra',staff:['Rabbi Michel Lomner'],kids:12,roster:['Ilan Baron', 'Levi Baron', 'Micah Dahan', 'Zev Eisen', 'Asher Marcus', 'Shai Oren', 'Shai Tal', 'Ezra Tal', 'Jonah Tal', 'Nate Weiss', 'Noam Weiss', 'Ezra Weiss'],addr:'22 Shimon HaTzaddik St, Jerusalem',map:'Derech Ohr Somayach, Shimon HaTzaddik 22, Jerusalem'},
+ {id:'b3',slot:'sunam',g:'boys',school:'Netiv Aryeh',at:['09:30','12:00'],go:['09:00','Leonardo lobby'],ride:'Minibus #1',lead:'Yonatan Noach',staff:['Moshe Benhamou'],kids:9,roster:['Levi Cohen', 'Levi Feld', 'Nate Klein', 'Dov Klein', 'Zev Oren', 'Nate Peretz', 'Yoni Peretz', 'Asher Rosen', 'Eli Zimmer'],addr:'1 HaKotel St, Jerusalem',map:'Netiv Aryeh, Jerusalem'},
+ {id:'b4',slot:'sunam',g:'boys',school:'Lev HaTorah',at:['10:00','12:00'],go:['09:00','Leonardo lobby'],ride:'Minibus #2',lead:'Moshe Borvick',staff:['Adir Gabriel'],kids:8,roster:['Sam Cohen', 'Yoni Eisen', 'Ben Feld', 'Avi Klein', 'Yoni Lowy', 'Tal Oren', 'Rafi Rosen', 'Ezra Shapiro'],addr:'Nachal Ein Gedi 37, Ramat Beit Shemesh',map:'Yeshivat Lev HaTorah, Ramat Beit Shemesh'},
+ {id:'b5',slot:'sunam',g:'boys',school:'Mevaseret',at:['09:45','11:45'],go:['09:00','Leonardo lobby'],ride:'Taxi',lead:'Rabbi Mordi Spero',staff:[],kids:3,roster:['Eli Berger', 'Noam Stern', 'Zev Weiss'],addr:'HaOren 50, Mevaseret Zion',map:'Yeshivat Mevaseret Zion'},
+ {id:'g1',slot:'sunam',g:'girls',school:'Machon Maayan',at:['09:30','12:30'],go:['09:00','Grand Court lobby'],ride:'Big Bus',lead:'BK Katz',staff:['Hayley Geiger','Shira Abrams'],kids:16,roster:['Dina Adler', 'Tova Amar', 'Noa Baron', 'Hadas Berger', 'Naomi Berger', 'Mia Cohen', 'Maya Gold', 'Noa Isaacs', 'Sara Katz', 'Mia Klein', 'Rina Levin', 'Mia Marcus', 'Talia Rosen', 'Sara Weiss', 'Dina Zimmer', 'Ella Zimmer'],map:'Machon Maayan, Jerusalem'},
+ {id:'g2',slot:'sunam',g:'girls',school:'Meorot',at:['09:30','12:30'],go:['09:00','Grand Court lobby'],ride:'Minibus #3',lead:'Puli Shulman',staff:['Shira Robkin'],kids:10,roster:['Shira Cohen', 'Tova Eisen', 'Noa Feld', 'Hadas Haber', 'Gila Isaacs', 'Liora Marcus', 'Mia Nadel', 'Ruthie Nadel', 'Shira Oren', 'Hadas Rosen'],map:'Midreshet Meorot, Jerusalem'},
+ {id:'g3',slot:'sunam',g:'girls',school:'Aish Gesher Women',at:['10:00','12:15'],go:['09:15','Grand Court lobby'],ride:'Minibus #4',lead:'Rachelli Krongold',staff:['Chana Grove','Chanah Cramer'],kids:14,roster:['Tova Adler', 'Ruthie Adler', 'Ruthie Berger', 'Ella Eisen', 'Rina Eisen', 'Ella Isaacs', 'Gila Marcus', 'Hadas Nadel', 'Gila Nadel', 'Shira Oren', 'Maya Peretz', 'Orly Weiss', 'Sara Weiss', 'Ayelet Zimmer'],map:'Aish Gesher for Women, Jerusalem'},
+ {id:'g4',slot:'sunam',g:'girls',school:'Baer Miriam',at:['09:30','12:00'],go:['09:00','Grand Court lobby'],ride:'Minibus #5',lead:'Miriam Gruen',staff:[],kids:6,roster:['Sara Amar', 'Hadas Baron', 'Yael Cohen', 'Hadas Dahan', 'Ella Dahan', 'Yael Peretz'],map:'Baer Miriam, Jerusalem'},
+
+ {id:'b6',slot:'sunpm',g:'boys',school:'Lev Aharon',at:['13:00','14:00'],go:['12:15','Derech front gate'],ride:'Taxi',lead:'Judah Hafter',staff:[],kids:3,roster:['Eli Dahan', 'Ari Weiss', 'Yoni Zimmer'],map:'Lev Aharon, Jerusalem',back:'Meet the bus at Shneller by 14:15'},
+ {id:'b7',slot:'sunpm',g:'boys',school:'Torat Shraga',at:['13:00','14:00'],go:['12:15','Aish Gesher entrance'],ride:'Taxi',lead:'Shabbos Kestenbaum',staff:[],kids:2,roster:['Ezra Marcus', 'Jonah Tal'],addr:'40 Baruch Duvdevani, Jerusalem',map:'Torat Shraga, Baruch Duvdevani 40, Jerusalem',back:'Meet the bus at Shneller by 14:15'},
+ {id:'g5',slot:'sunpm',g:'girls',school:'Tomer Devorah',at:['13:00','14:00'],go:['12:30','Meorot front door'],ride:'Minibus #3',lead:'Puli Shulman',staff:[],kids:5,roster:['Orly Adler', 'Shira Amar', 'Noa Gold', 'Aviva Marcus', 'Orly Nadel'],map:'Tomer Devorah, Jerusalem',back:'Minibus #3 to First Station for 14:30'},
+
+ {id:'b8',slot:'monam',g:'boys',school:'Aish Gesher',at:['11:00','13:30'],go:['10:30','Leonardo lobby'],ride:'Minibus #1 & #2',lead:'Rabbi Shalom Urra',staff:['Judah Hafter','Adir Gabriel','Jack Benquesus'],kids:18,roster:['Zev Adler', 'Tal Dahan', 'Noam Eisen', 'Dov Feld', 'Ari Gold', 'Jonah Katz', 'Noam Katz', 'Tal Klein', 'Rafi Klein', 'Yoni Lowy', 'Ezra Lowy', 'Rafi Marcus', 'Sam Marcus', 'Ezra Rosen', 'Gabe Rosen', 'Avi Rosen', 'Micah Shapiro', 'Gabe Shapiro'],addr:'1 Western Wall Plaza, Jerusalem',map:'Aish HaTorah World Center, Jerusalem',
+   next:[{to:'Lev HaTorah',kids:6,ride:'Minibus #1',time:'13:40',with:'Adir Gabriel'},{to:'Reishit',kids:9,ride:'Minibus #1',time:'13:40',with:'Rabbi Shalom Urra'},{to:'Derech',kids:2,ride:'Taxi',time:'13:40',with:'Jack Benquesus'},{to:'Torat Shraga',kids:1,ride:'Taxi',time:'13:40',with:'Shabbos Kestenbaum'}]},
+ {id:'b9',slot:'monam',g:'boys',school:'Derech',at:['09:30','12:00'],go:['09:00','Leonardo lobby'],ride:'Minibus #3',lead:'Yonatan Noach',staff:[],kids:7,roster:['Asher Haber', 'Rafi Levin', 'Ilan Lowy', 'Dov Stern', 'Zev Stern', 'Levi Tal', 'Levi Zimmer'],addr:'22 Shimon HaTzaddik St, Jerusalem',map:'Derech Ohr Somayach, Shimon HaTzaddik 22, Jerusalem',
+   next:[{to:'Lev HaTorah',kids:4,ride:'Minibus #3',time:'12:10',with:'Moshe Borvick'},{to:'Back to hotel',kids:1,ride:'Minibus #3',time:'12:10',with:'Yonatan Noach'}]},
+ {id:'b10',slot:'monam',g:'boys',school:'Lev HaTorah',at:['11:00','13:00'],go:['10:00','Leonardo lobby'],ride:'Big Bus',lead:'Eliezer Cohen',staff:['Jesse Felder','David Fhima'],kids:12,roster:['Ari Adler', 'Gabe Gold', 'Tal Gold', 'Levi Gold', 'Noam Haber', 'Ezra Haber', 'Avi Lowy', 'Dov Lowy', 'Dov Marcus', 'Sam Marcus', 'Gabe Rosen', 'Rafi Rosen'],addr:'Nachal Ein Gedi 37, Ramat Beit Shemesh',map:'Yeshivat Lev HaTorah, Ramat Beit Shemesh',
+   next:[{to:'Reishit',kids:5,ride:'Big Bus',time:'13:10',with:'Eliezer Cohen'},{to:'Derech',kids:4,ride:'Taxi',time:'13:10',with:'Jesse Felder'},{to:'Lev Aharon',kids:1,ride:'Taxi',time:'13:10',with:'David Fhima'}]},
+ {id:'g6',slot:'monam',g:'girls',school:'Midreshet Tehilla',at:['09:30','12:00'],go:['09:00','Grand Court lobby'],ride:'Big Bus',lead:'Miriam Gruen',staff:['Tamar Pollock'],kids:5,roster:['Orly Adler', 'Sara Amar', 'Dina Amar', 'Rina Gold', 'Sara Zimmer'],map:'Midreshet Tehilla, Jerusalem',
+   next:[{to:'Baer Miriam',kids:1,ride:'Walk',time:'12:10',with:'Miriam Gruen'},{to:'Tomer Devorah',kids:2,ride:'Taxi',time:'12:10',with:'Tamar Pollock'}]},
+ {id:'g7',slot:'monam',g:'girls',school:'Meorot',at:['09:30','12:15'],go:['09:00','Grand Court lobby'],ride:'Big Bus',lead:'BK Katz',staff:['Shira Abrams','Rachelli Krongold'],kids:13,roster:['Shira Adler', 'Mia Amar', 'Noa Berger', 'Rina Cohen', 'Ella Feld', 'Noa Lowy', 'Hadas Lowy', 'Talia Nadel', 'Ella Oren', 'Hadas Peretz', 'Yael Rosen', 'Shira Weiss', 'Shira Zimmer'],map:'Midreshet Meorot, Jerusalem',
+   next:[{to:'Baer Miriam',kids:12,ride:'Big Bus',time:'12:25',with:'BK Katz'},{to:'Tomer Devorah',kids:1,ride:'Taxi',time:'12:25',with:'Rabbi Michel Lomner'}]},
+ {id:'g8',slot:'monam',g:'girls',school:'Sharfmans',at:['09:45','11:15'],go:['09:15','Grand Court lobby'],ride:'Minibus #2',lead:'Chana Grove',staff:['Shira Robkin'],kids:11,roster:['Shira Adler', 'Dina Eisen', 'Yael Gold', 'Ayelet Haber', 'Leah Isaacs', 'Yael Klein', 'Leah Lowy', 'Shira Oren', 'Orly Rosen', 'Talia Shapiro', 'Gila Tal'],map:'Sharfmans Seminary, Jerusalem',
+   next:[{to:'Tomer Devorah',kids:2,ride:'Minibus #2',time:'11:30',with:'Chana Grove'},{to:'Baer Miriam',kids:5,ride:'Minibus #2',time:'11:30',with:'Chana Grove'}]},
+
+ {id:'b11',slot:'monpm',g:'boys',school:'Reishit',at:['14:00','15:30'],ride:'Minibus #1 / Big Bus',lead:'Rabbi Shalom Urra',staff:['Eliezer Cohen'],kids:14,roster:['Rafi Adler', 'Ben Eisen', 'Jonah Feld', 'Nate Levin', 'Eli Lowy', 'Dov Peretz', 'Nate Shapiro', 'Jonah Shapiro', 'Ben Shapiro', 'Ari Stern', 'Avi Stern', 'Gabe Tal', 'Jonah Tal', 'Micah Zimmer'],map:'Yeshivat Reishit Yerushalayim, Beit Shemesh',back:'Big Bus back to the hotel'},
+ {id:'b12',slot:'monpm',g:'boys',school:'Lev HaTorah',at:['14:00','15:30'],ride:'Minibus #1 / #3',lead:'Moshe Borvick',staff:['Adir Gabriel'],kids:10,roster:['Eli Haber', 'Asher Isaacs', 'Eli Levin', 'Sam Lowy', 'Zev Rosen', 'Jonah Rosen', 'Ezra Shapiro', 'Rafi Shapiro', 'Eli Stern', 'Ezra Tal'],addr:'Nachal Ein Gedi 37, Ramat Beit Shemesh',map:'Yeshivat Lev HaTorah, Ramat Beit Shemesh',back:'Return on Minibus #1'},
+ {id:'b13',slot:'monpm',g:'boys',school:'Derech',at:['14:00','15:30'],ride:'Taxi',lead:'Rabbi Michel Lomner',staff:['Jesse Felder'],kids:6,roster:['Rafi Gold', 'Noam Peretz', 'Ari Stern', 'Avi Tal', 'Yoni Zimmer', 'Rafi Zimmer'],addr:'22 Shimon HaTzaddik St, Jerusalem',map:'Derech Ohr Somayach, Shimon HaTzaddik 22, Jerusalem',back:'Return on Minibus #3'},
+ {id:'b14',slot:'monpm',g:'boys',school:'Yishrei Lev',at:['14:00','15:30'],ride:'Taxi',lead:'Rabbi Mordi Spero',staff:[],kids:1,roster:['Gabe Peretz'],addr:'HaGra 8, Kiryat Yearim (Telz Stone)',map:'Yishrei Lev, Kiryat Yearim',back:'Taxi back to the hotel'},
+ {id:'g9',slot:'monpm',g:'girls',school:'Baer Miriam',at:['14:00','15:30'],ride:'Big Bus',lead:'BK Katz',staff:['Chana Grove','Miriam Gruen'],kids:20,roster:['Rina Cohen', 'Liora Dahan', 'Tova Dahan', 'Mia Eisen', 'Dina Eisen', 'Aviva Eisen', 'Sara Feld', 'Ruthie Feld', 'Noa Gold', 'Gila Gold', 'Mia Haber', 'Ayelet Isaacs', 'Shira Katz', 'Ruthie Katz', 'Talia Nadel', 'Ruthie Oren', 'Hadas Peretz', 'Liora Shapiro', 'Sara Shapiro', 'Ayelet Tal'],map:'Baer Miriam, Jerusalem',back:'Big Bus back to the hotel'},
+ {id:'g10',slot:'monpm',g:'girls',school:'Tomer Devorah',at:['13:00','14:30'],ride:'Minibus #2',lead:'Puli Shulman',staff:[],kids:5,roster:['Dina Adler', 'Liora Gold', 'Dina Levin', 'Hadas Levin', 'Noa Lowy'],map:'Tomer Devorah, Jerusalem',back:'Minibus #1'}
+];
+// Each traveler's own plan: key = hash of their name (names are not stored in the app)
+const MYV = {
+ '4ffd44cd':{name:'Sample Boy',g:'boys',trips:['b1','b8','b11']},
+ '58751723':{name:'Sample Girl',g:'girls',trips:['g2','g5','g7','g9']}
+};
+
+const STAFF_BLOB = {"s": "LntCqIbS9nFvlreKiybOWA==", "i": "ZbAG4Go4tN2nWYF8", "c": "yJpzksDXWtTRTDSL6XGqqPWVjFxwyhxJoqDL4hVoCubG6/5MM5/AVURoJe3O6/if+OV0mbgLEQURQJr/HdZ8o1atCMzfoP9uthcn8N04nC525bQmj7qTEAkh7coKEwbVEhi2zqe773OmgWnB4bfNwxL1c42i6sbniW4J5cz4poqGXF+/0Nv3N3u7AOJhjBU9b2iD/T6zh+nxNOnmYg8atY+eHic8XDiEGJQ0K0Y+0iyiC2SxW6aCrS8KqX4bm6pyKpD47robgUAP8hA+SirVtzOseicTcnreUmF8021dlmSHpW45s9LCLUTX2ZfThUK+gcHLQsxZ5CD06uv+DjyGme3y16zAewrpGL62WTiNfmFxSNqs3JYp69yuFPUBafzF/nXRTLRByaqi67DtvaAOesyUUBNjLRKbTF3MvuD1vxHp9EaE+3pDFVU+i+AS+HlcgWDIvQgYzYAwetjtji1k6kpTe7cp+29Z+P48i2TucDOhNpzR3iekOASezwWRfmR5aM/B6L3DjGhSMHg0XR4XqCs2vfEW5OyD0cx6NT12yuXWAvkcDqlXvjDqMAiPZQjU/hS9Viw1foa65AW+S7cUCWeHRuVlv3eMImcc2H3DL4ehF0qvlvTGU81DTjvKn5uZtUx74VgYsGkZISPr0J9cpRwQn/E2apCxqskDdo8YqefztftwNteXOZ1xbbUKvmD9V7knsmXyjqjHPFwtCwGWDkJ41nFZ/bTlBXNFARpNMOry22CRhR7EJRBJjD2VkEPGg+smAnh9XFNFKSCLkmkkaMi35vNE3dtHO34qEr+UZL6iDBJOiF06AGOlkruQHdtFuqkad7FJ4scc/ofiod/xu6okl7h7Hy6VYXAfLRXhJG0EsVg0jRUpbYaKFPBlYaFOX5G8CFP3Iluk7DcqrSDsQoHvhWLcAmsLI7Y3ajhFF9pMIY1NBWuZlEgpCrf001zkooWmQzEU4nv2RVWpQdsDrCmeMfdjKtlCCtlqZ3f3VM2bb0yUDbqY/F9ZCUU9OPsEx0nAOckpWC9L1qK1u7mUNaKHHTG/01LkgzfLHvjWq6+EYMWT2r2TB5NejzV7dPNShBn+zXgtVdFrpEOD67M1VhyXgD/6olnKj65OFo5QVeGy0cAfF1afqHYCCqM8SvH98LOR2Jr+d0JyL7Ubn4jiLqEWXL8u5vukb504fBpor/UdxnumM4fIzgsbpQFn3qfdPXusD8UVVhmIxXTCr04tbixYxYM8uzRglv5o15uvc/5bPe2tRbgaYVky3BM++V+PdP3G6fv1Jn70ODUIwGaqaGluj/jWOl5mbOMmu981X/K8up5yRnbvlnKNZtKpVgDhJR5iGsrNUA+ehvuyquR/wjjW2RGeqNAu6osAP3sInAxiiU+hRk6R+A+W3CeiXP8nZYNkJepGk/fWvCq1StRwXZfekjqHa+smR0fnqvsBh00bYlikCjcOMCdQxGmnShkwJ4gpTYeeUapkQS5JLUPZjX2c25X6d7zbvTC/vg7Vgomx5DrVNpul0CawwNeRY/yC1H+W6urt4HCx7XgNtOoCixJtouevplW54/b5lAbzbg6F4J1Ms1u/0SoFUktG1NKWbSA0irkK3CFESNI6as2H7DfuV45yOMV4+L9vc988aaoutvqaqOm3yjRnYDcc0xjvHJMvxTlZhPD/f5aAUJ11XNCXNEYSEGvpOmfUq/sJsfQk/6Qw9tw5uIQA3LMrdNySmLfnkwjIcdsdK6KHUxJRyo7UGsk22WKt1KXjrKRd/yTL+zgM0ax95kw8doQNKXEkLREiU8Se/32Fjy9owhKRTTrXpsOH5PNiGoIfiQqRo7DNhtcsH27HN/MCJ0mhGURSUcMz1Y+3HFhPH2qfONhV9GmT48eLrFL2P8JHf3NMOij+vuEDCJXLSPHmG0u0KC82jchHW+f7qvxYEZOht2vI+2tUv+ENBjyT7Tt3D9g5klqwE/ugsZmg/yWj0v/zTL3CoYjn1ou9GlnZiTIx/+dDUpx/Rz2d+FaiZUmcJYMOhIXnGNjbZQSo0sueVzXwZJMJjLP2R9oXOPRGj2sKfODXmoEecgK4h9GLBktjq8PRafLr/urYcA+TIrVZfig9SDSFwpAyNHvU6Y4CfryUQrHrIyzZJEAzEqLxgz4Sa1621xUd7GmDmYwGloK2fueo0uD2KilZ52LvTi1pc48HgR2Hm1vOSNMIOy4+bhPxFu7iVnsVQbsptn344VCned8WzCl8dLUkoir3CEFZ1Y87bEK7zmfvej0ueVdHc/jbSxKe9XKWFQLxdsnyE8mHfbBfAaMDTIbbsH+FOp/n7K5/aycJw4A3KTE7PvDjBTfxEWxwVTD6n6lwXrUWHG3PisZ5hTOkxrsidFZBs9avec/LWhkeeqswr4LCZXS7gpGQdn4IsIfgyik0Tf+2b81Vndj+bg+WZ42rmx+39tsBCIGoGzlm1vEbwJc0dNbhQMmpgwPnURizWJz9akRGavuyMmckKF2/ZnI00EPbZd2zRmuH39pMcqHzj++nH6ERYWeW7RRfSfTpq2PA8uU+Vv1QuPGyC1b+CTSc7H3VkTOsjEwXNpoXq3l005PXrg9QftNEdOjzW2KFCKE1RnnJdMlwjSMMmboA+L70JwXnexEKb/V6xuINrAmWzpmJDxFty9u9e/5uIl7VO14Y0hqusGgcXTGVsw4m+5EhA3pqLA+ndbuPS68O3xibPD5SYXGDTbJHP/PvOvafB1uJHxV/PGGYw293nnc3/XPG9NWxHI3dE6pKr2XPnQp1tv8YAejqAC7hg6qmqoWrqE6CoyPXE5DEFZi+wcrYA7EUfNEf+cmI+pcLa1b0cDLtWsfGYXEgXtyimE4lOk0Uulcx8W4F60Wa+U5H91lAX5NMhwhl28GgfB1ZuOtA5aw8BNdTIWWik9MDOyf/2ldOnf851Lz1PsbfwBUki3+ehx5zxsO8wGa8Y9XwPWzWKBpfrI+V+3ZJf7csK0QZ3c7cUta+FtoPN6lOpCnCNxxnsUl8ZOuzdwyNB3IIiFd85pKdCUInnjS2N49LClKrQGe09FKhI9TQTjk5xxCG2rTw1gbM8x5pEqf/24JjMZQfsfIKG9qUnW7ZaMgX+Z4F6Y+wyF4a3YDmHiloMHxCL540nUKAtiWXVuwHNLHUAk9WTg+hzKmcGV0+F7pJhndzoZlTgPTTp6ZkrpiQqT3ybbk7NqfDULOtiB3J6C7XmYxI7EWc2vmBCEKFyYtbXN3sbJVJHApCq18EEGqUzIssGmrp58sz30fI2lmIffLXuDqsOGVwF5hb5qJTuVIiS6KWS3TKET/p2o0GLjbSsomoxfbXZQpkucRzfDj1SplFAAhw1THEBh7pXwcKVT2IHbHCdmD9GdPIzEptbLzcduRfkz0QaeTeRPQ76/R5pQLqoIunzP6UlsFdPSUakSpUizavUL5L4302SymT4E3yjGKFproiegIfSd3/QiO5CP+kmp6N59Gr3DAFXPkBN0apUES847f36wMwkyO+ewIcj/rquG+SmT31A0b44d43pLSTaXhExKITvl034Ku3D4WHXnl8ZxtTXj1JwqrHVAKDmV13WSKjp31DgDW3+bJY/wGnrWrWJYBdQwJuYIs+pTArR5bF7JMvxbNTucvQD167eFrlSTKWucezeltoGyPPmeLXLF7+faFK9PIKyQCEXNWk08m/4fLsx1Y3gEqBrSP3gK+C2CKY0Fops5uFSKv9BGf0MgEtpoJ4Gphh2jY+rUQsliP+/gC9nIQ+yckccIs1scIGiyTav89+1WSrwztDscchgA5KA1/B4AB0G9gFPzBlXd8UjaE1ekQL9CzXOy9ZwZhX+0b1GyPLa2mIZv3ZYYwUvA0NLs6EWr/KQtJtPD1r7aqAGTf/GYgPZP3as+o6GtgZHnyCSXfmfDn1kdWS6rQI9NwERNRyCgmzXETV1JCvOi69vxtwKfQv//k7o/Hv3ri0DWgeojvDYzWeLMPmUMAOKefISMdnbuCdhmxJHZy6hmYYA7bFOZa/KFIHunyKkh1JWjvZ8GUAdDjpU1nDwfNTNDs7/oC/PzNzSKmwLdhDBYNB7aJzeMGG0Tzz9eAFxjFSmLKu7yU2r0RuomVgI1dprDEs3SrEwe5WNOkq/UyWYDCPDA/uBckOLCEGRAcF/sLi1VTmRCn4FE8Tx6FgWERMrqxOvQpOxNU+tkKovtfjlvJD7o1q+8y9Jp8WtqTRf/VNbr+B7m+JP9aD0s44TEMdCCcytSEtY7F1jo6RqwIDEnhf7B3ap5f4ug1PLnBFy7Ne5NVTKV3PZ+0yU6Ez1Fffnl2fpLcwrz9W8VOs95g7YdtXl4N9ATM9wKONnQWfbLDmy6srvrkAcGAOJ04sfN4Gmy9TCq0wjJyM12S77A58EkAVDGeY0RbNN2MTACzoVhn2ImQFgjyhDhLYYPlMdSFfswkEXBAviavbviHu1cKdHKiufRl4+PY0cbrSikRF5Y+fd7y8lemRgvi0/QqGwx0lmfnc/WPvGNxgFr0U8vSTDeMT+2CueSD2WHbOMZHKn++3EHxUy/dYf8Kjbos5kARYwODce7KjEHFPQ2HZ4xDTOjJ9k/cmgNQ2Hbb840sVu8CCw7kE4CLxw8BVUTvMolaMm/TMWiyjP41basGt9jzOQpUEO1uHL1DYTFJG+79tyF6Z20y5U5Fgdm9cSbZgH47IfrVPXGj6+8jPwvzfWp8bxe7oDu9FXPpasJ4e6z1shAZrvi6kB+NiU5QIe9eELLU89cTzQeWQJj7bvt1YU4NL4mBWhjOPlhNQ+rKCk1cJP7fS83aBwiCo29I5maER1T4l3roab7Ih1JqRtAIsbpsnfex8MbGG3Op6VfQrbWuHQt6ylhFZQL/GMLkJ/kiaIu0NghHPfT6gD7I0OGgfUsIv9iL2GVuTI7sxM4f1DzBhoDWEg/Zrm1rVr1AfkcRIK75aKwniTtCS+n848VmTJjnToavQrOZKRKgty6mPcgHAECxPXIicWUiitfYtST7zijUlQR4SxG3WvWTGveWPoch5H/Jmgx+NU5FPbBvWuhkZWaaH/kY2yvGAplMhDNwqMQCw+Umjpku0BA42psM4ctjNkdJvKHalticpu3T4lEKyIe3ZkqR5te693tltR6GJhrBvjfQbr93kM18sE8uU55p2gQpXLnEQW3JAoHbvQHgaqthR2lHzi9RXMbqpZKPbu0GrqxfLT98YoP7+AVKOf+Wa+WKDxDdjB+cC3iHAqIW9czjnUwICgo6e3oJsxjFrwC9yajS+vaeXHM0UkOJj67bIJNK+IyZFjZNexj9mokIrPnT4nm9MUw5kef66B6NkhN2Mft2vVJvd23TrP2ZWNI5hK3mXajW5Kppxc7Va9b+1IOTpy5hZIM38mMUKAnafk8NelZge3q8NILN5U7oGE/9eHcDT2uC3pdhrDOijWkF3I6eLQgwlqifyEOB3cxJ2RnMSjgMfbBri5kwD9J+yorbDIN0L0O5JD1T9TG4WzS0VOBgaqfnQsaxHVOeuJeKC+zhvdk1zBWrM8rLzJ9pjxNo6FLzWCh1n9p+a4K+8MKIrPmuP29mKgf6euHFuL3I8t6DIcZDbx3iRPUcT3j3U8T8gqZ+zDK4j7iUYjHbKFTkL7LJgy3TPMM69oS6EZG/FjiL8CAROJo0YE//ePt0RawXAM6LBDO4WenHrGJNUvbm8XDcnvKt1nEoUDFxN+4jGxi/L9Bj6mDr+XxlfGbqhgqqxssi9IcjQoEz66mpx6061uYXtBqE3QDbCitgknzruLawF1SZ8Djvaz4FYDaJd1i3xmBKxWSDMjys9iMp55ST8oUFgwcOxNjqWfBLBUbs/+5v5xliB0Cpt2uYa+iggFHL/yRcJJYDzBAMlTEjVNUzLQL/d06xxE8XMQi5FCFVj1RS2rmiaOvf7XQEXIaOwUj3tdy2tSijCao9MGs+YU17lH0LhW4rPa4rv8sCbxQxAI1HkVlA3Uu3xGgepDeSYp14S1xVOUeUQD5qKKmPlP1CIBW1eHRW2pBKv9fkr9fUm0xVCO8gsEqQaaDpm2Y/tTKfiPj20BOegC0Qdw+1BHz2bv4pKjqx3vY6iB9OvgGi13bb7vgXnKi0S1fnE7xxfy58cuG+/4Gpmmr7TZYt95BF/JY15GgKvplriezNtGpsgijfJddW9LakzWJ4x/xOyG2kQoYGiucGeHXB9KSZSfQZ6/e9LNRHVRJYD8U4/EYLNzwjVgXpM8GsEyqgllv7CKu2qzcC7oxqiV7krJGFr47xKaFPyXI1W4RdQpFDDAOajAHO3/eFbe9oCfc7TNJ7d6GL/3BL/tRv2OQv7Y3/rsvCAZLUqE839PkLCaz1+1ZIJ1iou4LO5H92c0VRw//+TAkrdjw3ECUhvB5TNu6PsMGX7BQZrn8JBFKbp5QeSw5gRzBdidZfSD11Dfv3Xw7VsjdqEj+9KnftD/A8shI1nkxNKjc2fC3UmGjDkGI+wujlfd839WE1kPyXg0BtSQex6ilelyToTyzCveSfRjAKeCOUCA80YUUtwFY8gnDAO+I8w0AteO5q9wVBnJoxwx9Shz64DGmEhvIGxk7nKyhsXnCts9kjCZkXdps1EXVkbIfxA9QWRRZ0eq6fdBCYcb/gcLYjn3HIzK4VJ0t6wud76+n6KqFMp2vHIcpOj5TZnnyCa3YBRUxb8T2AEHshdREcqr2sX3MSN4R06sV/r4AnTYFbLoBC6ozOZU4GPKrf+vkfb48G2vsYZUlorbFQHeCUJVb+hy5M5z+tQokw5j3AzbWWzuAljsVxUvbkuxoI0JD4/HxlqTB326Uyp30suDIoaiDEzlhI35mi7fB1syNz4MxU9s7uLlZDyg/m4KK6ILivuoydvRXzjdh7pJRUyy3bLlhsUmyxVHNX2QVh7gO9SCcSDf4B/bGAlEjsQcFxiJ4KVWOSECjJrHXl+YGRabwlPm1308Qh1vtednmFP9R+pptsmSy+BcQdGyvyxaZyFblqHGQM+r20eGGJg7mxp7RAzxYNRpdelbrvt0EOnsak0BkrcquFb1bxYeHMVgxDrb6Pl0X0gzMrtixw+e09XwnVnzw7BmCM2Ph0iYc4roAmzVVqWeR6KXN3Ty8R/dSRUjJm1CIAKSQZR73Qm1jYUUO3h3N+ykwloj3SJSwMFJ525+4mfnnUo4aGz/EzJ3EcwWrQwZkAuMtvZOIhCMPL2Xli9ZVdZiehFiyy23rE/WzNAD/gzmfXvkhsl2c+Qpq26KT1zPlb+BFLKJWTzYgBPCSD3Ka4ekiP5eurSpuAMXvK9z4bD7XWh/Rw5mpwliRdPRi5dNd+8ciegY7w+dRteIVrORHH9zSvaGzKfVzmsPgFhbX5TxDQDqvRCe7Il4ZVdo5v6UGyLfUoh7qUWyfFrMVZQjIih+HPHV/dMiees+p1+PNluaHu2b0l3ZQdGZnHW98+POuvSfjMJF4szJb72vlDpNGilovHzS/xswTMTMYjRaaNHRtpvr51Xp3oVV+W6Xhdgm8Yu84nW0Lf5rrY8zP+pA0RhYh6+AfxQCvUbQ+9rQ1YAaV90zdGhoGjPXZoALaExLNlvxlS3WcG6Oz8swNhp6qHvKnUHBcTmf98Lu8jiRRYh5afOomP97mk0qmjHwMc5EGe2WgwM6R+SXkp2YPDSYeV2vqeKUGetSwag0mUxFK2QfxTjQDbUWow+SUnBcloCJoAhoBri53OjN+XIknIGa1H/oTUM/nzfvuuSbpi9yp/T7e1a2OsML+yuO4YqYLA6wiVWCa3d+toc3p/oEJ2g8GcFECI7d3dDSdJSysf8Ttq5Snxm55KYPE4M5FcsAkPVxSI5QyMyRmU7Sirqna9KP3eVAyCbickGvxXvBGo8IPehxubfV6sCqr+D5Q4CfFs9ANuJ7FXVeK5teDPJWnpuxeoVomWXWzLdEnWFOdgGKwMD/OV0CSZJ4OC+NO3M6lyfQN6wdhoq/ZM6FpRk+CZ2VOBX2QcILqz4gI1DZAykjhOBxdnfubW18WWMnCM3kQsdEhlmGFmICIWplR0Rzd7UKxE7YjNOvxIaCb6iUtpeQlWYpdk3+qRnwFmhrb+Um7wk2VmvF9zhkwzJviVKkO3vx4f+IzpbT0AAjxNacqCLDj32gAHfFvuwlZKYjMnjoUi9aI2x/GdccaVD0pJWw0Yl1rFSRJ2TCNnFyEffjaIOi4roaVZgTPCmZgI9MXzA6G0b22ZLkPLSZHV9pffehaKlHKL+uWW9DJChxTZ3BwDmYif2ELEmkzJKSvYzg/2lWTa21vOP4xIYi1yT6Y+W5o2oDKUWW+uQmSXzulRkGjm0kM7USEOuEe5OwcrCAbwIHVwZyvg1gkkQMsoitTfzzY8B2EuGUyk6k4Myg6nLtrE0FriGFGlKcSMgYKaMI7S+EIEGqZK2/tBCTc8ZytBucAZiChqE/AvKSTfmWGq1udkUS1uYOIfEaQZLvE0OKyU4CySzDBYHkypxlYtG8jga7AtoEYo+9IZXvihrN8dlCnfTCMk7bi73yhac3SG3fhY53CHNGEMFSQ3+FLd77i79MyE+5dRF01/iPs87StCUkcWlwCWArZZesNH2CI3XbCx2JIF7mSyGlHfmclRpwcZIWhay2Ei8wWgNt8QLuEUki22EnQLNMsjnjRPyDcnxsZRcNrgGf9HY5+7zLLCcIVmWtMKz1+5wk6/0F7YF/rr3LfmE0I7nwi0/obFMv9tBIkqfF5p8nywkVlYDcksnYOnfDErhfigiPVEuWnFCWip3NJ4VrcYUJgqfO9XlLWNQidGCkx/t3yrbDycvP2GDbsC0fc6sjWZFS8H6hSwjUUUuV1hgMjd620aumj5ZdBq5VN5RHlqT/nSdWNCuNOpX5eIK1HxJoarv283uEHVciaYYUy161zdsT0SlEe1FlBfJvMSmaLpjejoDuHDzWJvQHxof/eEJoESgQlM1GuGmHHotWt+ehtYGTccYver7OHDYWvi9eJMRBmRWTQHqVSzQ/xMmVQ4FtP2HXGxXOVKdjUWHKGCpTpiDV/cDbM2XrlVvQJd7cqwADjyyYuOw+8zuylQxrCQUVheJZxXjIBYRozv72b5aUcrDRGUoSFDra3mfAnnFstXQRQ==", "n": 600000};
+
+const HOTELS = [
+{name:'Grand Court Hotel',who:'girls',area:'Jerusalem',addr:'15 St George St, Jerusalem',q:'Grand Court Hotel Jerusalem',link:'https://maps.app.goo.gl/dzyBJTnL9axUSSkY9'},
+{name:'Leonardo Hotel Jerusalem',who:'boys',area:'Jerusalem',addr:'9 St George St, Jerusalem',q:'Leonardo Hotel Jerusalem',link:'https://maps.app.goo.gl/pruco99mcX4zgZgF9',waze:'https://waze.com/ul?ll=31.7885883,35.2271896&navigate=yes'}
+];
+
+const REGIONS = ['Southwest','Toronto','Montreal','New York','New Jersey','Atlantic Seaboard','West Coast'];
+// fill in as confirmed: time (Israel time), airline, flight number
+const ARRIVALS = REGIONS.map(region=>({region,time:'',airline:'',flight:''}));
+const DEPARTURES = REGIONS.map(region=>({region,time:'',airline:'',flight:''}));
+
+const SAFETY = [
+['Stay with your group',['Never leave the group without telling your advisor.','Use the buddy system — always know where your buddy is.','At every stop, know the meeting point and the time to be back.']],
+['Your phone',['Keep it charged — bring a power bank every day.','Save the trip emergency number before you land.','Keep this app on your home screen.']],
+['Curfew & hotels',['Be in your room by the time your advisor sets.','Don’t open your door to people you don’t know.','Carry the hotel name and address with you.']],
+['Out and about',['Keep your passport in the hotel unless told otherwise.','Keep valuables zipped and in front of you in crowds.','Drink lots of water — even in February.']],
+['If something happens',['Call 100 (police) or 101 (ambulance) for a real emergency.','Then call your advisor or the trip emergency line.','If you’re lost, stay where you are and call staff.']]
+];
+/* ===================================================================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+sos:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+bed:'<path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10.5" r="1.8"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+school:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+chat:'<path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/>',
+pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'
+};
+const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+const VIEWS=[
+['home','Home','home'],['schedule','Schedule','cal'],['news','Announcements','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
+['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock']
+];
+const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','News','bell'],['contacts','Contacts','users']];
+
+let group='all';
+try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
+let selDay=null;
+
+/* ---- Israel time ---- */
+function israelNow(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const d=Date.UTC(+p.year,+p.month-1,+p.day), s=Date.UTC(...TRIP_START.split('-').map((v,i)=>i==1?v-1:+v));
+  return {day:Math.round((d-s)/864e5),min:+p.hour*60+ +p.minute,clock:`${(+p.hour%12)||12}:${p.minute} ${+p.hour<12?'AM':'PM'}`};
+}
+const toMin=t=>{const [h,m]=t.split(':');return +h*60+ +m};
+const fmt=t=>{const m=toMin(t)%1440,h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const ft=t=>{const [a,b]=fmt(t).split(' ');return `${a}<small>${b}</small>`};
+const dateOf=i=>{const [y,m,d]=TRIP_START.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+i)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
+const visible=()=>EV.map((e,i)=>({d:e[0],t:e[1],title:e[2],g:e[3],loc:e[4],info:e[5],map:e[6]||'',abs:e[0]*1440+toMin(e[1]),i})).filter(e=>group=='all'||e.g=='all'||e.g==group);
+const HQ={boys:'https://maps.app.goo.gl/pruco99mcX4zgZgF9',girls:'https://maps.app.goo.gl/dzyBJTnL9axUSSkY9'};
+const murl=q=>/^https?:/.test(q)?q:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+// returns list of [label, query]
+function places(e){
+  if(!e.map||e.map=='V') return [];
+  if(e.map!='H') return [['Map',e.map]];
+  const g=e.g!='all'?e.g:(group!='all'?group:null);
+  return g?[['Map',HQ[g]]]:[['Boys Hotel',HQ.boys],['Girls Hotel',HQ.girls]];
+}
+function mapPin(e){
+  if(e.map=='V') return `<a class="pinbtn" href="#visits" aria-label="Open My Visits">${ic('school','#FF6B1F',20)}</a>`;
+  const p=places(e);
+  if(p.length==1) return `<a class="pinbtn" href="${murl(p[0][1])}" target="_blank" rel="noopener" aria-label="Open ${esc(tc(e.title))} in Google Maps">${ic('pin','#FF6B1F',20)}</a>`;
+  if(p.length>1) return `<span class="pinbtn pick" aria-hidden="true">${ic('pin','#FF6B1F',20)}</span>`;
+  return `<span class="pinbtn off" title="Location coming soon">${ic('pin','#a9b6d3',20)}</span>`;
+}
+function mapBtns(e){
+  if(e.map=='V') return `<div class="btns"><a class="btn or" href="#visits">${ic('school','#fff',16)} Open My Visits</a></div>`;
+  const p=places(e);
+  if(!p.length) return '<p class="muted">Location coming soon.</p>';
+  return `<div class="btns">${p.map(([l,q])=>`<a class="btn" href="${murl(q)}" target="_blank" rel="noopener">${ic('pin','#FF6B1F',16)} ${p.length>1?l:'Open in Google Maps'}</a>`).join('')}</div>`;
+}
+const SMALL=new Set(['a','an','the','and','or','of','at','to','for','in','on','with','by','from','as','vs']);
+const tc=t=>String(t).split(' ').map((w,i)=>(i>0&&SMALL.has(w.toLowerCase()))?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const gtag=g=>g=='all'?'':`<span class="tag t-${g}">${g=='boys'?'Boys':'Girls'}</span>`;
+
+function status(){
+  const n=israelNow(), now=n.day*1440+n.min, list=visible();
+  const next=list.find(e=>e.abs>now), cur=[...list].reverse().find(e=>e.abs<=now&&now-e.abs<180&&e.d>=0);
+  return {n,now,next,cur};
+}
+function countdown(mins){
+  if(mins>=1440){const d=Math.floor(mins/1440);return [`${d}`,d==1?'day to go':'days to go']}
+  if(mins>=60){const h=Math.floor(mins/60),m=mins%60;return [`${h}h ${m}m`,'from now']}
+  return [`${mins} min`,'from now'];
+}
+
+/* ---- views ---- */
+const R={};
+R.home=()=>{
+  const {n,now,next,cur}=status(), pin=NEWS.find(x=>x.pin);
+  let hero;
+  if(next){
+    const [a,b]=countdown(next.abs-now);
+    hero=`<section class="hero" aria-live="polite">
+      <svg class="bgmk" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#fff"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#fff"/></svg>
+      <div class="lbl">${n.day<0?'Trip Kicks Off':'Up Next'} · ${DAYS[next.d]} ${fmt(next.t)}</div>
+      <h2>${esc(tc(next.title))}</h2>
+      <div class="meta">${next.loc?`<span>${ic('pin','#fff',16)} ${esc(next.loc)}</span>`:''}${gtag(next.g)}</div>
+      <div class="cd"><b>${a}</b><span>${b}</span></div>
+      ${next.info?`<p class="note">${esc(next.info)}</p>`:''}
+      ${places(next).length?`<div class="heromaps">${places(next).map(([l,q])=>`<a href="${murl(q)}" target="_blank" rel="noopener">${ic('pin','#fff',16)} ${places(next).length>1?l:'Open in Google Maps'}</a>`).join('')}</div>`:''}
+    </section>`;
+  } else hero=`<section class="hero"><div class="lbl">That’s a Wrap</div><h2>Thanks for an Amazing Trip!</h2><p class="note">Safe travels home.</p></section>`;
+  const today=Math.min(Math.max(n.day,0),4);
+  const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
+  return `<div class="view">
+    ${hero}
+    <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
+    ${pin?`<a class="pin" href="#news">${ic('bell','#ff4d4f',22)}<div><b>${esc(pin.title)}</b><p>${esc(pin.body)}</p></div></a>`:''}
+    <div class="grid">
+      ${[['schedule','Schedule','cal'],['visits','Visits','school'],['news','News','bell'],['contacts','Contacts','users'],['hotels','Hotels','bed'],['safety','Security','shield'],['flights','Flights','plane'],['emergency','Emergency','sos']].map(([h,l,k])=>`<a class="tile ${h=='emergency'?'sos':''}" href="#${h}"><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#FF6B1F')}</span>${l}</a>`).join('')}
+    </div>
+    <div class="sec"><h3>Coming Up</h3><a href="#schedule" data-day="${today}">Full Schedule</a></div>
+    ${upcoming.map(e=>`<div class="mini"><time>${ft(e.t)}</time><span class="mt">${esc(tc(e.title))} ${gtag(e.g)}<br><small class="muted">${DAYS[e.d]}${e.loc?' · '+esc(e.loc):''}</small>${places(e).length>1?mapBtns(e):''}</span>${places(e).length>1?'':mapPin(e)}</div>`).join('')}
+  </div>`;
+};
+R.schedule=()=>{
+  const {n,now}=status();
+  if(selDay==null) selDay=Math.min(Math.max(n.day,0),4);
+  const list=visible().filter(e=>e.d==selDay);
+  const curAbs=[...visible()].reverse().find(e=>e.abs<=now)?.abs;
+  return `<div class="view">
+    <div class="vh"><div><h1>Schedule</h1><p>Tap any item for details · Israel time</p></div></div>
+    <div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-d="${i}" aria-pressed="${i==selDay}" class="${i==n.day?'today':''}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
+    <div class="daytitle"><h2>${DAYS[selDay]}</h2><span class="muted">${list.length} items${group!='all'?' · '+(group=='boys'?'Boys':'Girls'):''}</span></div>
+    <div class="tl">${list.map(e=>{
+      const past=e.abs<now&&e.abs!==curAbs, cur=e.abs===curAbs&&now-e.abs<180;
+            return `<div class="ev ${past?'past':''} ${cur?'cur':''}"><details><summary><time>${ft(e.t)}</time><span class="tt">${esc(tc(e.title))}${cur?'<span class="nowpill">NOW</span>':''} ${gtag(e.g)}${e.loc?`<small>${esc(e.loc)}</small>`:''}</span>${mapPin(e)}</summary>
+      <div class="more">${e.info?`<p>${esc(e.info)}</p>`:''}${mapBtns(e)}</div></details></div>`}).join('')}</div>
+    <p class="sample">Working schedule — times and locations may change. Check back often.</p>
+  </div>`;
+};
+let newsF='all';
+R.news=()=>`<div class="view">
+  <div class="vh"><div><h1>Announcements</h1><p>Newest first</p></div></div>
+  <div class="filt">${['all','urgent','reminder','fyi'].map(f=>`<button data-f="${f}" aria-pressed="${f==newsF}">${{all:'All',urgent:'Urgent',reminder:'Reminders',fyi:'FYI'}[f]}</button>`).join('')}</div>
+  <div class="news">${NEWS.filter(x=>newsF=='all'||x.tag==newsF).map(x=>`<article class="card"><span class="tag t-${x.tag}">${x.tag=='fyi'?'FYI':x.tag[0].toUpperCase()+x.tag.slice(1)}</span><span class="when">${esc(x.when)}</span><h3>${esc(tc(x.title))}</h3><p>${esc(x.body)}</p></article>`).join('')}</div>
+  <p class="sample">Sample announcements to show the layout.</p>
+</div>`;
+R.contacts=()=>{
+  const fmtTel=t=>t.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3');
+  return `<div class="view">
+  <div class="vh"><div><h1>Key Contacts</h1><p>Tap to call or WhatsApp</p></div></div>
+  ${CONTACTS.map((c,i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('users','#FF6B1F')} ${esc(tc(c.group))} <span class="muted" style="font-weight:500;font-size:13px">${c.people.length}</span></summary><div class="in">${c.people.map(p=>`<div class="person"><span class="av">${esc(p.n[0])}</span><span class="nm">${esc(tc(p.n))} ${p.g&&c.group=='Trip leadership'?gtag(p.g):''}<small>${esc(tc(p.r))}${p.tel?' · '+fmtTel(p.tel):' · Number to be added'}</small></span>${p.tel?`<a class="round" href="tel:${p.tel}" aria-label="Call ${esc(tc(p.n))}">${ic('phone','#fff',18)}</a><a class="round" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(tc(p.n))}">${ic('chat','#4cd39b',18)}</a>`:`<span class="round dis">${ic('phone','#fff',18)}</span><span class="round dis">${ic('chat','#fff',18)}</span>`}</div>`).join('')}</div></details>`).join('')}
+  <p class="sample">If a call button doesn’t work, dial the number shown.</p>
+</div>`};
+R.emergency=()=>`<div class="view">
+  <div class="vh"><div><h1 style="color:var(--red)">Emergency</h1><p>Israel emergency numbers — free from any phone</p></div></div>
+  <div class="ems">
+    <a class="em" href="tel:100"><b>100</b><span>Police</span><small>Mishteret</small></a>
+    <a class="em" href="tel:101"><b>101</b><span>Ambulance</span><small>Magen David Adom</small></a>
+    <a class="em" href="tel:102"><b>102</b><span>Fire</span><small>Kabaut</small></a>
+  </div>
+  <div class="tripline"><span class="round">${ic('phone','#ff4d4f',20)}</span><div><b>Trip Emergency Line</b><br><span class="tbd">Number to be added</span></div></div>
+  <div class="sec"><h3>If Something Goes Wrong</h3></div>
+  <div class="card"><ol class="steps">
+    <li>Get somewhere safe and stay calm.</li>
+    <li>Real emergency? Call 100 or 101 first.</li>
+    <li>Then call the trip emergency line or your advisor.</li>
+    <li>Lost? Stay where you are, share your location with staff, and wait.</li>
+  </ol></div>
+  <p class="sample">If a number won’t dial from the button, type it into your phone.</p>
+</div>`;
+R.hotels=()=>`<div class="view">
+  <div class="vh"><div><h1>Hotels</h1><p>Show this to a taxi driver if you need to</p></div></div>
+  ${HOTELS.filter(h=>group=='all'||h.who==group).map(h=>`<article class="card hotel"><div class="hd"><h2>${esc(tc(h.name))}</h2>${gtag(h.who)}</div><div class="bd"><dl><dt>Area</dt><dd>${esc(h.area)}</dd><dt>Address</dt><dd class="${/confirm/i.test(h.addr)?'tbd':''}">${esc(h.addr)}</dd><dt>Nights</dt><dd>Thursday – Monday</dd></dl>
+  <div class="btns"><a class="btn or" href="${h.waze||'https://waze.com/ul?q='+encodeURIComponent(h.q)}" target="_blank" rel="noopener">Open in Waze</a><a class="btn" href="${h.link||murl(h.q)}" target="_blank" rel="noopener">${ic('pin','#FF6B1F',16)} Google Maps</a></div></div></article>`).join('')}
+</div>`;
+R.safety=()=>`<div class="view">
+  <div class="vh"><div><h1>Safety & Security</h1><p>Read these before you land</p></div></div>
+  ${SAFETY.map(([t,items],i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('shield','#FF6B1F')} ${esc(tc(t))}</summary><div class="in"><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')}
+  <p class="sample">Draft guidelines — staff will confirm the final rules.</p>
+</div>`;
+
+/* ---- visits ---- */
+const PEOPLE=()=>CONTACTS.flatMap(c=>c.people);
+const person=n=>PEOPLE().find(p=>p.n==n)||{n};
+const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const normName=n=>n.toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
+let vSlot=null, me=null;
+try{me=JSON.parse(localStorage.getItem('launch-me')||'null')}catch(e){}
+const T=id=>TRIPS.find(t=>t.id==id);
+const callBtns=p=>p.tel?`<a class="round sm" href="tel:${p.tel}" aria-label="Call ${esc(p.n)}">${ic('phone','#fff',16)}</a><a class="round sm" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(p.n)}">${ic('chat','#4cd39b',16)}</a>`:'';
+const staffRow=(label,n)=>{const p=person(n);return `<div class="vrow"><span class="k">${label}</span><span class="v">${esc(n)}${p.tel?'':' <small class="muted">· number to be added</small>'}</span>${callBtns(p)}</div>`};
+
+const changeMsg=(t)=>'Visit change request'+(t?`\nCurrently: ${t.school} (${(SLOTS.find(s=>s.id==t.slot)||{}).label})`:'')+'\nName: \nWant to go to: \nReason: ';
+const changeBtn=(t,small)=>COORD.tel?`<a class="btn or${small?' sm':''}" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent(changeMsg(t))}" target="_blank" rel="noopener">${ic('chat','#fff',16)} Need a Change? WhatsApp ${esc(COORD.n)}</a>`:`<span class="btn${small?' sm':''}" aria-disabled="true">${ic('chat','#fff',16)} Need a Change? ${esc(COORD.n)} · number coming soon</span>`;
+function tripBody(t,mine){
+  const lines=[];
+  if(t.go) lines.push(`<div class="vrow"><span class="k">Meet</span><span class="v"><b>${fmt(t.go[0])}</b> · ${esc(t.go[1])}</span></div>`);
+  lines.push(`<div class="vrow"><span class="k">At school</span><span class="v">${fmt(t.at[0])} – ${fmt(t.at[1])}</span></div>`);
+  lines.push(`<div class="vrow"><span class="k">Transportation</span><span class="v">${esc(t.ride)}</span></div>`);
+  lines.push(staffRow('Staff lead',t.lead));
+  if(t.staff&&t.staff.length) lines.push(`<div class="vrow"><span class="k">Also with</span><span class="v">${t.staff.map(esc).join(', ')}</span></div>`);
+  lines.push(`<div class="vrow"><span class="k">Address</span><span class="v">${esc(t.addr||t.school)}</span><a class="round sm" href="${murl(t.map||t.school)}" target="_blank" rel="noopener" aria-label="Map">${ic('pin','#FF6B1F',16)}</a></div>`);
+  let after='';
+  if(t.next&&t.next.length){
+    const list=mine?t.next.filter(x=>x.to==mine):t.next;
+    after=`<div class="after"><h4>${mine?'After This Visit':'Leaving Here'}</h4>${list.map(x=>{const p=person(x.with);return `<div class="leg"><span class="arrow">→</span><span class="v"><b>${esc(tc(x.to))}</b>${mine?'':` · ${x.kids} ${x.kids==1?'kid':'kids'}`}<br><small>${fmt(x.time)} · ${esc(x.ride)} · with ${esc(x.with)}</small></span>${callBtns(p)}</div>`}).join('')}</div>`;
+  }
+  if(t.back) after+=`<div class="after"><h4>Getting Back</h4><div class="leg"><span class="arrow">↩</span><span class="v">${esc(t.back)}</span></div></div>`;
+  const ros=t.roster&&t.roster.length?`<details class="ros"><summary>${ic('users','#FF6B1F',16)} Students Attending <span class="muted">${t.roster.length}</span></summary><ol>${t.roster.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`:'';
+  return lines.join('')+ros+after+`<div class="chg">${changeBtn(t,true)}</div>`;
+}
+// all names on any roster, mapped to their trips
+function rosterIndex(){const m={};TRIPS.forEach(t=>(t.roster||[]).forEach(n=>{(m[n]=m[n]||{name:n,g:t.g,trips:[]}).trips.push(t.id)}));return m}
+function lookup(typed){
+  const idx=rosterIndex(), q=normName(typed), qt=q.split(' ').filter(Boolean);
+  if(!qt.length) return {none:true};
+  const all=Object.values(idx);
+  const exact=all.filter(r=>normName(r.name)==q);
+  if(exact.length==1) return {rec:exact[0]};
+  const part=all.filter(r=>{const nt=normName(r.name).split(' ');return qt.every(w=>nt.some(x=>x.startsWith(w)))});
+  if(part.length==1) return {rec:part[0]};
+  if(part.length>1) return {many:part.sort((x,y)=>x.name.localeCompare(y.name))};
+  const old=MYV[fnv(q)]; if(old) return {rec:old};
+  return {none:true};
+}
+function myPlan(){
+  if(!me) return '';
+  const res=lookup(me.pick||me.typed);
+  if(res.many) return `<div class="mine card"><p><b>${res.many.length} students match “${esc(me.typed)}.”</b> Tap your name:</p><div class="picks">${res.many.map(r=>`<button class="btn" data-pick="${esc(r.name)}">${esc(r.name)} ${gtag(r.g)}</button>`).join('')}</div><button class="btn" id="vReset" style="margin-top:10px">Search again</button></div>`;
+  if(res.none) return `<div class="mine card"><p><b>We couldn’t find “${esc(me.typed)}.”</b> Check the spelling or try just your last name. If you’re still not listed, ask your advisor or Rabbi Locker.</p><button class="btn" id="vReset">Try another name</button></div>`;
+  const rec=res.rec;
+  const trips=rec.trips.map(T).filter(Boolean);
+  return `<div class="mine card"><div class="mh"><div><small class="muted">My Visits</small><h3>${esc(rec.name)}</h3></div><button class="btn" id="vReset">Not you?</button></div>
+  ${SLOTS.map(sl=>{const t=trips.find(x=>x.slot==sl.id);const nxt=t&&trips.find(x=>SLOTS.findIndex(s=>s.id==x.slot)==SLOTS.findIndex(s=>s.id==sl.id)+1);
+    return `<div class="mslot ${t?'':'empty'}"><div class="ms-h"><span>${sl.label}</span>${t?`<b>${esc(tc(t.school))}</b>`:'<span class="muted">No visit — stay with your group</span>'}</div>${t?tripBody(t,nxt?nxt.school:null):''}</div>`}).join('')}
+  </div>`;
+}
+R.visits=()=>{
+  const title=group=='boys'?'Yeshiva Visits':group=='girls'?'Seminary Visits':'Yeshiva & Seminary Visits';
+  if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
+  const trips=TRIPS.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
+  const total=trips.reduce((a,t)=>a+(t.kids||0),0);
+  const co=COORD.tel;
+  return `<div class="view">
+  <div class="vh"><div><h1>${title}</h1><p>Sunday & Monday · Israel time</p></div></div>
+  ${myPlan()||`<form class="find card" id="vFind"><label for="vName"><b>Find My Visits</b><span class="muted">Type your name (first, last, or both) to see your schools, transportation and staff lead.</span></label><div class="frow"><input id="vName" autocomplete="name" placeholder="Your name" required><button class="btn or" type="submit">Find</button></div></form>`}
+  <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups · ${total} travelers</span></div>
+  <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
+  <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} ${t.kids==1?'traveler':'travelers'}</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot.</p>'}</div>
+  <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
+  ${VISITS_SAMPLE?'<p class="sample">Sample plan modeled on last year’s visits, to show the layout. Student names in the lists are made up. Search any of them, like “Eli Cohen,” in Find My Visits.</p>':''}
+</div>`};
+
+/* ---- staff ---- */
+let STAFF=null, staffErr='', staffBusy=false, staffDay=null, staffMe=null;
+try{staffMe=localStorage.getItem('launch-staff-me')}catch(e){}
+async function staffUnlock(pw){
+  const B=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:B(STAFF_BLOB.s),iterations:STAFF_BLOB.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:B(STAFF_BLOB.i)},k,B(STAFF_BLOB.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw,remember){
+  staffBusy=true;staffErr='';route();
+  try{STAFF=await staffUnlock(pw);if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}}
+  catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
+  staffBusy=false;route();
+}
+const GROUPS=['All staff','All advisors','Gap Year Specialists'];
+const sAbs=a=>a.d*1440+toMin(a.t);
+const initials=n=>n.replace(/^(Rabbi|R'|Mrs\.?|Ms\.?)\s+/,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+function pill(who,gg){const g=GROUPS.includes(who);return `<span class="pill ${g?'grp':''} p-${gg||'all'}"><span class="ini">${g?ic('users','currentColor',14):esc(initials(who))}</span>${esc(who)}</span>`}
+// one card per activity: time + title, then each person in a bubble with their job
+function actCard(rows,opts={}){
+  const a=rows[0], n=israelNow(), now=n.day*1440+n.min, ab=sAbs(a);
+  const st=ab<now-30?'past':(opts.next?'next':'');
+  return `<article class="act ${st}"><header><span class="when"><b>${fmt(a.t)}</b><small>${DAYS[a.d]}</small></span><h4>${esc(tc(a.what))}</h4>${opts.next?'<span class="nowtag">Up Next</span>':''}</header>
+  ${rows.map(r=>`<div class="job j-${r.g||'all'}"><div class="jh">${pill(r.who,r.g)}${r.g&&r.g!='all'?`<span class="side s-${r.g}">${r.g=='boys'?'Boys':'Girls'}</span>`:''}${GROUPS.includes(r.who)?'':callBtns(person(r.who))}</div><p>${esc(r.task)}</p></div>`).join('')}</article>`;
+}
+const groupActs=list=>{const m=new Map();list.forEach(a=>{const k=a.d+'|'+a.t+'|'+a.what;(m.get(k)||m.set(k,[]).get(k)).push(a)});return [...m.values()]};
+R.staff=()=>{
+  if(!STAFF_BLOB) return `<div class="view"><div class="vh"><div><h1>Staff Hub</h1></div></div><p class="muted">Staff section is being set up.</p></div>`;
+  if(!STAFF) return `<div class="view"><div class="lockcard card">
+    <span class="lk">${ic('lock','#FF6B1F',28)}</span><h1>Staff Hub</h1><p class="muted">Staff only. Enter the staff password to see assignments and run-of-show notes.</p>
+    <form id="staffForm"><input id="staffPw" type="password" autocomplete="current-password" placeholder="Staff password" required>
+    <label class="rem"><input type="checkbox" id="staffRem" checked> Remember on this phone</label>
+    <button class="btn or" type="submit" ${staffBusy?'disabled':''}>${staffBusy?'Unlocking…':'Unlock'}</button></form>
+    ${staffErr?`<p class="err">${esc(staffErr)}</p>`:''}</div></div>`;
+  const A=STAFF.assign.slice().sort((x,y)=>sAbs(x)-sAbs(y));
+  const n=israelNow(), now=n.day*1440+n.min;
+  const names=[...new Set(A.map(a=>a.who).filter(w=>!GROUPS.includes(w)))].sort();
+  const acts=groupActs(A);
+  const upcoming=acts.filter(g=>sAbs(g[0])>=now-30).slice(0,3);
+  const mineActs=staffMe?groupActs(A.filter(a=>a.who==staffMe||GROUPS.includes(a.who))):[];
+  if(staffDay==null) staffDay=Math.min(Math.max(n.day,0),4);
+  const dayActs=acts.filter(g=>g[0].d==staffDay);
+  return `<div class="view">
+  <div class="vh"><div><h1>Staff Hub</h1><p>Staff only · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
+
+  <div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>
+  <div class="sec"><h3>My Assignments</h3></div>
+  <div class="card me"><select id="staffWho" aria-label="Your name"><option value="">Choose your name…</option>${names.map(x=>`<option ${x==staffMe?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:''}</div>
+  ${staffMe?`<div class="acts">${mineActs.map(g=>actCard(g)).join('')}</div>`:''}
+
+  <div class="sec"><h3>Up Next</h3></div>
+  <div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>
+
+
+  <div class="sec"><h3>Full Schedule</h3></div>
+  <div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
+  <div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
+
+  <p class="sample">Pulled from the staff notes in the master schedule. Full staff assignments will come from the staff spreadsheet.</p>
+</div>`};
+
+R.flights=()=>{
+  const tbl=(rows,timeLabel)=>`<div class="card" style="padding:6px 12px"><table><thead><tr><th>Region</th><th>${timeLabel}</th><th>Airline</th><th>Flight</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.region)}</td><td class="${r.time?'':'tbd'}">${esc(r.time||'TBA')}</td><td class="${r.airline?'':'tbd'}">${esc(r.airline||'TBA')}</td><td class="${r.flight?'':'tbd'}">${esc(r.flight||'TBA')}</td></tr>`).join('')}
+  </tbody></table></div>`;
+  return `<div class="view">
+  <div class="vh"><div><h1>Flight Information</h1><p>Arrivals and departures by region · Israel time</p></div></div>
+  <div class="sec"><h3>Arrivals</h3><span class="muted">Thu, ${dateOf(0)} · Ben Gurion</span></div>
+  ${tbl(ARRIVALS,'Lands')}
+  <div class="sec"><h3>Departures</h3><span class="muted">Mon, ${dateOf(4)} · Buses 8 PM</span></div>
+  ${tbl(DEPARTURES,'Departs')}
+  <p class="sample">Flight details will be added as they’re confirmed.</p>
+</div>`};
+R.arrivals=R.flights;
+
+/* ---- shell ---- */
+function route(){
+  const v=(location.hash||'#home').slice(1);
+  const key=R[v]?v:'home';
+  $('#app').innerHTML=R[key]();
+  $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
+  $('#drawerLinks').innerHTML=VIEWS.map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):b.dataset.g==group));
+  document.body.dataset.g=key=='staff'?'staff':group;
+  $('meta[name=theme-color]').content='#0B1C3A';
+  document.body.classList.remove('menu');
+}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-staff]'); if(sb){location.hash='staff';return}
+  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} route();return}
+  const sd=e.target.closest('[data-sd]'); if(sd){staffDay=+sd.dataset.sd;route();return}
+  const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
+  const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}
+  const dl=e.target.closest('[data-day]'); if(dl){selDay=+dl.dataset.day}
+  if(e.target.closest('#staffLock')){STAFF=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
+  const sl=e.target.closest('.slots button'); if(sl){vSlot=sl.dataset.slot;route();return}
+  const pk=e.target.closest('[data-pick]'); if(pk){me={typed:me.typed,pick:pk.dataset.pick};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route();return}
+  if(e.target.closest('#vReset')){me=null;try{localStorage.removeItem('launch-me')}catch(x){}route();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id=='staffForm'){e.preventDefault();tryUnlock($('#staffPw').value,$('#staffRem').checked);return}});
+document.addEventListener('change',e=>{if(e.target.id=='staffWho'){staffMe=e.target.value||null;try{staffMe?localStorage.setItem('launch-staff-me',staffMe):localStorage.removeItem('launch-staff-me')}catch(x){}route()}});
+document.addEventListener('submit',e=>{if(e.target.id=='vFind'){e.preventDefault();const typed=$('#vName').value.trim();if(!typed)return;me={typed};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route()}});
+$('#menuBtn').onclick=()=>document.body.classList.add('menu');
+$('#scrim').onclick=()=>document.body.classList.remove('menu');
+document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('menu')});
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();
+try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;route()}).catch(()=>{})}catch(e){}
+setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
+}
+</script>
+</body>
+</html>
