@@ -47,6 +47,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .pick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pick .opts button{padding:26px 10px;border-radius:20px;font-family:var(--hd);font-size:22px;font-weight:800;color:#fff}
 .pick .b{background:linear-gradient(160deg,#2F80EC,#1D4E93)}.pick .g{background:linear-gradient(160deg,#7B3AEC,#442A95)}
+.pick .opts .s{grid-column:1/-1;background:linear-gradient(160deg,#14B8A6,#0F766E);padding:18px 10px;font-size:20px}
+.pick form{display:grid;gap:12px}.pick input{padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:17px;text-align:center}
+.pick form .s{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#14B8A6,#0F766E)}
+.pick .err{color:#ff7a7a;margin-top:12px}
 .pick .skip{margin-top:18px;color:var(--mute);font-size:14px;text-decoration:underline}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -609,9 +613,16 @@ function alertsCard(){
 }
 
 function groupPicker(){let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
-  const d=document.createElement('div');d.className='pick';d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button></div><button class="skip" data-pick="all">I’m staff / show everything</button></div>`;
-  document.body.appendChild(d);
-  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;group=b.dataset.pick;try{localStorage.setItem('launch-group',group)}catch(x){}d.remove();pushTag();route()});}
+  const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
+  const d=document.createElement('div');d.className='pick';
+  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
+  const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Staff Login</h2><p>Enter the staff password to unlock the Staff Hub and staff alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Staff password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
+  home();document.body.appendChild(d);
+  const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route()};
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='back')return home();done(v)});
+  d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
+    try{STAFF=await staffUnlock(v);try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all')}catch(x){pw('That password didn’t work. Try again.')}});
+}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
 
 let selDay=null;
