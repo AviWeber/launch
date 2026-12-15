@@ -163,8 +163,12 @@ details.acc .in ul{margin:0;padding-left:20px}details.acc .in li{margin:6px 0}
 .hero .note{margin:12px 0 0;font-size:14px;opacity:.95;max-width:46ch}
 .now{display:flex;gap:10px;align-items:center;margin:14px 2px 0;font-size:14px;color:var(--mute)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(76,211,155,.18);flex:none}
-.pin{display:flex;gap:12px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,77,79,.1);border:1px solid rgba(255,77,79,.35);text-decoration:none}
+.pin{display:block;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,77,79,.1);border:1px solid rgba(255,77,79,.35);text-decoration:none}
 .pin p{margin:2px 0 0;font-size:14px;color:#dbe3f5}
+.pin{background:var(--soft);border-color:var(--glow)}
+.pinhd{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--or)}
+.pinhd time{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--mute)}
+.pin b{font-family:var(--hd);font-size:18px;display:block}.pinmore{display:block;margin-top:8px;font-size:13px;font-weight:600;color:var(--pe)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
 .tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:12.5px;min-height:84px}
 .tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--soft)}
@@ -454,12 +458,15 @@ const EV = [
 [4,'20:00','Depart for the airport','all','Bus to Ben Gurion','Have your passport out and ready.','Ben Gurion Airport']
 ];
 
+// Newest first. at = when it was sent (ISO, UTC). g = boys/girls/all
 const NEWS = [
-{tag:'urgent',title:'Save This App to Your Home Screen',body:'Tap Share → “Add to Home Screen” (iPhone) or ⋮ → “Add to Home screen” (Android). Everything for the trip lives here.',when:'Pinned',pin:true},
-{tag:'reminder',g:'boys',title:'Sunday: bring a change of clothes',body:'After the gala you head straight to the evening activity. Pack something comfortable to change into.',when:'Sunday'},
-{tag:'reminder',title:'Hard curfew Motzei Shabbos',body:'Back at the hotels by 11:00 PM after Ben Yehuda. Sunday is a big day.',when:'Shabbos'},
-{tag:'fyi',title:'Yeshiva & seminary visit assignments',body:'Your advisor will send you your visit and bus before Sunday morning.',when:'Coming soon'}
+{tag:'urgent',at:'2026-12-15T21:25:00Z',title:'Save This App to Your Home Screen',body:'Tap Share → “Add to Home Screen” (iPhone) or ⋮ → “Add to Home screen” (Android). Everything for the trip lives here.'},
+{tag:'reminder',g:'boys',at:'2026-12-15T18:00:00Z',title:'Sunday: bring a change of clothes',body:'After the gala you head straight to the evening activity. Pack something comfortable to change into.'},
+{tag:'reminder',at:'2026-12-15T17:00:00Z',title:'Hard curfew Motzei Shabbos',body:'Back at the hotels by 11:00 PM after Ben Yehuda. Sunday is a big day.'},
+{tag:'fyi',at:'2026-12-15T16:00:00Z',title:'Yeshiva & seminary visit assignments',body:'Your advisor will send you your visit and bus before Sunday morning.'}
 ];
+const sentAt=iso=>{try{return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+const myNews=()=>NEWS.filter(x=>group=='all'||!x.g||x.g=='all'||x.g==group).sort((x,y)=>(y.at||'').localeCompare(x.at||''));
 
 const CONTACTS = [
 {group:'Trip leadership',people:[
@@ -679,7 +686,7 @@ function countdown(mins){
 /* ---- views ---- */
 const R={};
 R.home=()=>{
-  const {n,now,next,cur}=status(), pin=NEWS.find(x=>x.pin);
+  const {n,now,next,cur}=status(), pin=myNews()[0];
   let hero;
   if(next){
     const [a,b]=countdown(next.abs-now);
@@ -699,7 +706,7 @@ R.home=()=>{
     ${hero}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
-    ${pin?`<a class="pin" href="#news">${ic('bell','#ff4d4f',22)}<div><b>${esc(pin.title)}</b><p>${esc(pin.body)}</p></div></a>`:''}
+    ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Announcement</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p><span class="pinmore">All announcements →</span></a>`:''}
     <div class="grid">
       ${[['schedule','Schedule','cal'],['visits','Visits','school'],['news','Announcements','bell'],['contacts','Contacts','users'],['hotels','Hotels','bed'],['safety','Security','shield'],['flights','Flights','plane'],['emergency','Emergency','sos']].map(([h,l,k])=>`<a class="tile ${h=='emergency'?'sos':''}" href="#${h}"><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#FF6B1F')}</span>${l}</a>`).join('')}
     </div>
@@ -727,7 +734,7 @@ let newsF='all';
 R.news=()=>`<div class="view">
   <div class="vh"><div><h1>Announcements</h1><p>Every trip alert lands here too · Newest first</p></div></div>
   <div class="filt">${['all','urgent','reminder','fyi'].map(f=>`<button data-f="${f}" aria-pressed="${f==newsF}">${{all:'All',urgent:'Urgent',reminder:'Reminders',fyi:'FYI'}[f]}</button>`).join('')}</div>
-  <div class="news">${NEWS.filter(x=>(newsF=='all'||x.tag==newsF)&&(group=='all'||!x.g||x.g=='all'||x.g==group)).map(x=>`<article class="card"><span class="tag t-${x.tag}">${x.tag=='fyi'?'FYI':x.tag[0].toUpperCase()+x.tag.slice(1)}</span>${x.g&&x.g!='all'?' '+gtag(x.g):''}<span class="when">${esc(x.when)}</span><h3>${esc(tc(x.title))}</h3><p>${esc(x.body)}</p></article>`).join('')}</div>
+  <div class="news">${myNews().filter(x=>newsF=='all'||x.tag==newsF).map(x=>`<article class="card"><span class="tag t-${x.tag}">${x.tag=='fyi'?'FYI':x.tag[0].toUpperCase()+x.tag.slice(1)}</span>${x.g&&x.g!='all'?' '+gtag(x.g):''}<span class="when">Sent ${esc(sentAt(x.at))}</span><h3>${esc(tc(x.title))}</h3><p>${esc(x.body)}</p></article>`).join('')}</div>
   <p class="sample">Sample announcements to show the layout.</p>
 </div>`;
 R.contacts=()=>{
