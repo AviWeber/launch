@@ -37,7 +37,20 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .muted{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.alerts{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--soft);border:1px solid var(--glow)}
+.alerts div{flex:1}.alerts b{display:block;font-family:var(--hd)}.alerts small{color:var(--mute)}
+.alerts button{background:var(--or);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap}
+.alerts.on{background:transparent;border-color:rgba(255,255,255,.12)}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.PUSH_OK=location.hostname=='aviweber.github.io';
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+if(PUSH_OK)OneSignalDeferred.push(async function(OneSignal){
+  await OneSignal.init({appId:"9928e184-2c25-40e0-b9c1-a90677184d52",serviceWorkerPath:"/launch/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/launch/"},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
+  window.OS=OneSignal; OneSignal.User.PushSubscription.addEventListener('change',()=>{pushTag();window.route&&route()}); typeof pushTag=='function'&&pushTag(); window.route&&route();
+});
+</script>
 </head>
 <body>
 
@@ -575,6 +588,20 @@ const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','News',
 
 let group='all';
 try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,staff:st?'yes':'no'})}catch(e){}}
+function alertsCard(){
+  if(!window.PUSH_OK) return '';
+  if(isIOS&&!standalone) return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>On iPhone, tap Share → Add to Home Screen, open LAUNCH from your home screen, then turn on alerts here.</small></div></div>`;
+  if(!('Notification' in window)) return '';
+  const on=window.OS&&OS.User.PushSubscription.optedIn;
+  if(on) return `<div class="alerts on">${ic('bell','#4cd39b',22)}<div><b>Trip Alerts Are On</b><small>You’ll get ${group=='boys'?'boys and all-trip':group=='girls'?'girls and all-trip':'all-trip'} updates.</small></div></div>`;
+  if(Notification.permission=='denied') return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Alerts Are Blocked</b><small>Turn on notifications for this app in your phone’s settings.</small></div></div>`;
+  return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>Schedule changes and updates, straight to your phone.</small></div><button data-push>Turn On</button></div>`;
+}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
+
 let selDay=null;
 
 /* ---- Israel time ---- */
@@ -646,6 +673,7 @@ R.home=()=>{
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
     ${hero}
+    ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
     ${pin?`<a class="pin" href="#news">${ic('bell','#ff4d4f',22)}<div><b>${esc(pin.title)}</b><p>${esc(pin.body)}</p></div></a>`:''}
     <div class="grid">
@@ -797,7 +825,7 @@ async function staffUnlock(pw){
 }
 async function tryUnlock(pw,remember){
   staffBusy=true;staffErr='';route();
-  try{STAFF=await staffUnlock(pw);if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}}
+  try{STAFF=await staffUnlock(pw);if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
   catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
   staffBusy=false;route();
 }
@@ -877,7 +905,7 @@ function route(){
 }
 document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-staff]'); if(sb){location.hash='staff';return}
-  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} route();return}
+  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} pushTag(); route();return}
   const sd=e.target.closest('[data-sd]'); if(sd){staffDay=+sd.dataset.sd;route();return}
   const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
   const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}
