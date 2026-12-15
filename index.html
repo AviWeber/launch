@@ -41,6 +41,13 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .alerts div{flex:1}.alerts b{display:block;font-family:var(--hd)}.alerts small{color:var(--mute)}
 .alerts button{background:var(--or);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap}
 .alerts.on{background:transparent;border-color:rgba(255,255,255,.12)}
+.pick{position:fixed;inset:0;z-index:99;background:rgba(5,12,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px}
+.pick .box{width:100%;max-width:380px;text-align:center}
+.pick h2{font-size:30px;margin:10px 0 6px}.pick p{color:var(--mute);margin:0 0 22px}
+.pick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick .opts button{padding:26px 10px;border-radius:20px;font-family:var(--hd);font-size:22px;font-weight:800;color:#fff}
+.pick .b{background:linear-gradient(160deg,#2F80EC,#1D4E93)}.pick .g{background:linear-gradient(160deg,#7B3AEC,#442A95)}
+.pick .skip{margin-top:18px;color:var(--mute);font-size:14px;text-decoration:underline}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -600,6 +607,11 @@ function alertsCard(){
   if(Notification.permission=='denied') return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Alerts Are Blocked</b><small>Turn on notifications for this app in your phone’s settings.</small></div></div>`;
   return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>Schedule changes and updates, straight to your phone.</small></div><button data-push>Turn On</button></div>`;
 }
+
+function groupPicker(){let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
+  const d=document.createElement('div');d.className='pick';d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button></div><button class="skip" data-pick="all">I’m staff / show everything</button></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;group=b.dataset.pick;try{localStorage.setItem('launch-group',group)}catch(x){}d.remove();pushTag();route()});}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
 
 let selDay=null;
@@ -922,7 +934,7 @@ $('#menuBtn').onclick=()=>document.body.classList.add('menu');
 $('#scrim').onclick=()=>document.body.classList.remove('menu');
 document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('menu')});
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-route();
+route();groupPicker();
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
