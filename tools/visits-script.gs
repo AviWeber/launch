@@ -1,0 +1,189 @@
+/**
+ * LAUNCH app: Yeshiva & Seminary visit choices.
+ * Standalone Apps Script connected to the "Israel Trip Schedule - February 2027" sheet by ID.
+ *
+ * Tabs it uses:
+ *   Team Boys / Team Girls : the student lists (Last name | First name | Region)
+ *   Visit Options          : which schools are open in which slot (edit freely)
+ *   Visit Choices          : one row per student, written by the app
+ *
+ * Run setup() once to create the Visit Options and Visit Choices tabs.
+ * Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
+ */
+
+const SLOTS = [
+  ['sunam', 'Sunday Morning'],
+  ['sunpm', 'Sunday Afternoon'],
+  ['monam', 'Monday Morning'],
+  ['monpm', 'Monday Afternoon'],
+];
+const SHEET_ID = '1qvrWlMB0tT3cjtASO1Uc9UeX1VRfUbVKtrvXgy9Rk74';
+const book = () => SpreadsheetApp.openById(SHEET_ID);
+const OPT = 'Visit Options';
+const CH = 'Visit Choices';
+const NONE = 'Not going / Chessed option';
+// Leave blank for no deadline, or set like '2027-02-05T23:59:00-05:00'
+const DEADLINE = '';
+
+const YESHIVAS = ['Aish Gesher', 'Derech', 'Netiv Aryeh', 'Ohr Dovid', 'Mevaseret', 'Lev HaTorah',
+  'Torat Shraga', 'Lev Aharon', 'Reishit', 'Yishrei Lev'];
+const SEMINARIES = ['Machon Maayan', 'Meorot', 'Aish Gesher Women', 'Baer Miriam', 'Midreshet Tehilla',
+  "Sharfman's", 'Midreshet Lev', 'MMY', 'Tomer Devorah'];
+
+function setup() {
+  const ss = book();
+  if (!ss.getSheetByName(OPT)) {
+    const o = ss.insertSheet(OPT);
+    const rows = [['Slot', 'Group', 'School', 'Time', 'Spots (blank = no limit)']];
+    SLOTS.forEach(([k, l]) => {
+      YESHIVAS.forEach(s => rows.push([l, 'Boys', s, '', '']));
+      SEMINARIES.forEach(s => rows.push([l, 'Girls', s, '', '']));
+      if (k === 'monpm') { rows.push([l, 'Boys', NONE, '', '']); rows.push([l, 'Girls', NONE, '', '']); }
+    });
+    o.getRange(1, 1, rows.length, 5).setValues(rows);
+    o.getRange(1, 1, 1, 5).setFontWeight('bold');
+    o.setFrozenRows(1);
+    o.autoResizeColumns(1, 5);
+  }
+  if (!ss.getSheetByName(CH)) {
+    const c = ss.insertSheet(CH);
+    c.getRange(1, 1, 1, 9).setValues([['Last submitted', 'Student ID', 'Name', 'Group']
+      .concat(SLOTS.map(s => s[1])).concat(['Times submitted'])]);
+    c.getRange(1, 1, 1, 9).setFontWeight('bold');
+    c.setFrozenRows(1);
+  }
+}
+
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const cap = s => String(s || '').trim().replace(/\s+/g, ' ').replace(/(^|[\s\-'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+
+function students() {
+  const ss = book();
+  const out = [];
+  [['Team Boys', 'boys'], ['Team Girls', 'girls']].forEach(([name, g]) => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return;
+    const v = sh.getDataRange().getValues();
+    const h = v.findIndex(r => String(r[0]).trim().toLowerCase() === 'last name');
+    if (h < 0) return;
+    for (let i = h + 1; i < v.length; i++) {
+      const last = cap(v[i][0]), first = cap(v[i][1]);
+      if (!last || !first) continue;
+      out.push({ id: g[0] + '_' + norm(last) + '_' + norm(first), g, first, last, name: first + ' ' + last,
+        region: String(v[i][2] || '').trim() });
+    }
+  });
+  // Display name: first name + last initial, longer if two kids would look the same
+  ['boys', 'girls'].forEach(g => {
+    const list = out.filter(s => s.g === g);
+    list.forEach(s => { s.n = 1; });
+    for (let round = 0; round < 6; round++) {
+      list.forEach(s => { s.label = s.first + ' ' + s.last.slice(0, s.n) + (s.n < s.last.length ? '.' : ''); });
+      const seen = {};
+      list.forEach(s => { (seen[s.label] = seen[s.label] || []).push(s); });
+      let clash = false;
+      Object.values(seen).forEach(a => { if (a.length > 1) { clash = true; a.forEach(s => s.n++); } });
+      if (!clash) break;
+    }
+  });
+  return out;
+}
+
+function slotKey(v) {
+  const t = norm(v);
+  const hit = SLOTS.find(([k, l]) => norm(k) === t || norm(l) === t);
+  return hit ? hit[0] : null;
+}
+
+function options() {
+  const ss = book();
+  const sh = ss.getSheetByName(OPT);
+  if (!sh) return [];
+  const tz = ss.getSpreadsheetTimeZone();
+  return sh.getDataRange().getValues().slice(1)
+    .filter(r => r[0] && r[2])
+    .map(r => ({
+      slot: slotKey(r[0]),
+      g: /^g/i.test(String(r[1])) ? 'girls' : 'boys',
+      school: String(r[2]).trim(),
+      time: r[3] instanceof Date ? Utilities.formatDate(r[3], tz, 'h:mm a') : String(r[3] || '').trim(),
+      spots: (r[4] === '' || r[4] === null) ? null : Number(r[4]),
+    }))
+    .filter(o => o.slot);
+}
+
+function choiceRows() {
+  const sh = book().getSheetByName(CH);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).map((r, i) => ({
+    row: i + 2, id: String(r[1]), picks: { sunam: r[4], sunpm: r[5], monam: r[6], monpm: r[7] }, count: Number(r[8]) || 0,
+  })).filter(c => c.id);
+}
+
+const isOpen = () => !DEADLINE || new Date() < new Date(DEADLINE);
+
+function state() {
+  const st = students();
+  const byId = {};
+  st.forEach(s => { byId[s.id] = s; });
+  const regions = [...new Set(st.map(s => s.region).filter(Boolean))].sort();
+  return {
+    ok: true,
+    open: isOpen(),
+    deadline: DEADLINE,
+    regions,
+    students: st.map(s => ({ id: s.id, label: s.label, g: s.g })),
+    options: options(),
+    picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: byId[c.id].label, g: byId[c.id].g, picks: c.picks })),
+  };
+}
+
+const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+function doGet() {
+  return json(state());
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const fail = msg => json({ ok: false, err: msg });
+    let b;
+    try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
+    if (!isOpen()) return fail('Visit choices are closed. Message Rabbi Locker if you need a change.');
+    const s = students().find(x => x.id === b.id);
+    if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');
+    if (norm(b.region) !== norm(s.region)) {
+      return fail('That region doesn’t match our list for ' + s.label + '. Double-check it, or message Rabbi Locker.');
+    }
+    const opts = options().filter(o => o.g === s.g);
+    const rows = choiceRows();
+    const used = {};
+    const picks = {};
+    for (const [k, label] of SLOTS) {
+      const v = String((b.picks || {})[k] || '').trim();
+      if (!v) return fail('Please choose for ' + label + '.');
+      const o = opts.find(o => o.slot === k && o.school === v);
+      if (!o) return fail(v + ' isn’t an option for ' + label + '. Refresh the app and try again.');
+      if (v !== NONE) {
+        if (used[v]) return fail('You picked ' + v + ' twice. Choose a different school for one of the times.');
+        used[v] = true;
+      }
+      if (o.spots !== null && !isNaN(o.spots)) {
+        const taken = rows.filter(c => c.id !== s.id && c.picks[k] === v).length;
+        if (taken >= o.spots) return fail(v + ' is full for ' + label + '. Please pick another.');
+      }
+      picks[k] = v;
+    }
+    const sh = book().getSheetByName(CH);
+    const prev = rows.find(c => c.id === s.id);
+    const line = [new Date(), s.id, s.last + ', ' + s.first, s.g === 'boys' ? 'Boys' : 'Girls',
+      picks.sunam, picks.sunpm, picks.monam, picks.monpm, (prev ? prev.count : 0) + 1];
+    if (prev) sh.getRange(prev.row, 1, 1, line.length).setValues([line]);
+    else sh.appendRow(line);
+    return json({ ok: true, id: s.id, label: s.label, g: s.g, picks });
+  } finally {
+    lock.releaseLock();
+  }
+}

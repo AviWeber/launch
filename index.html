@@ -54,6 +54,26 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .pick form .s{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#14B8A6,#0F766E)}
 .pick .err{color:#ff7a7a;margin-top:12px}
 .pick .skip{margin-top:18px;color:var(--mute);font-size:14px;text-decoration:underline}
+.choose{border:2px solid var(--or);background:linear-gradient(180deg,var(--soft),var(--card) 55%);padding:18px}
+.choose.done{border-color:#1f9d6b}
+.ch-badge{display:inline-flex;gap:6px;align-items:center;background:var(--or);color:#fff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:5px 10px;border-radius:999px}
+.ch-badge.ok{background:#1f9d6b}
+.choose h2{font-size:26px;margin:10px 0 4px}
+.ch-h p{margin:0 0 8px;color:#dbe3f5}
+.ch-step{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.ch-step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:800}
+.ch-step>div{flex:1;display:flex;flex-direction:column;gap:10px}
+.choose label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.choose select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px}
+.ch-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ch-g button{min-height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-weight:700}
+.ch-g button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.btn.big{width:100%;justify-content:center;min-height:52px;font-size:17px;font-weight:800}
+.ch-co{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ch-list{list-style:none;margin:10px 0 14px;padding:0}
+.ch-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ch-list span{color:var(--mute)}
+.choose .err{color:#ff7a7a;margin:0;font-weight:600}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -608,7 +628,7 @@ let group='all';
 try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,staff:st?'yes':'no'})}catch(e){}}
+function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,staff:st?'yes':'no',visits:(()=>{try{return localStorage.getItem('launch-visit-id')?'done':'no'}catch(e){return 'no'}})()})}catch(e){}}
 function alertsCard(){
   if(!window.PUSH_OK) return '';
   if(isIOS&&!standalone) return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>On iPhone, tap Share → Add to Home Screen, open LAUNCH from your home screen, then turn on alerts here.</small></div></div>`;
@@ -827,7 +847,7 @@ function myPlan(){
     return `<div class="mslot ${t?'':'empty'}"><div class="ms-h"><span>${sl.label}</span>${t?`<b>${esc(tc(t.school))}</b>`:'<span class="muted">No visit — stay with your group</span>'}</div>${t?tripBody(t,nxt?nxt.school:null):''}</div>`}).join('')}
   </div>`;
 }
-R.visits=()=>{
+function sampleVisits(){
   const title=group=='boys'?'Yeshiva Visits':group=='girls'?'Seminary Visits':'Yeshiva & Seminary Visits';
   if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
   const trips=TRIPS.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
@@ -841,7 +861,121 @@ R.visits=()=>{
   <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} ${t.kids==1?'traveler':'travelers'}</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot.</p>'}</div>
   <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
   ${VISITS_SAMPLE?'<p class="sample">Sample plan modeled on last year’s visits, to show the layout. Student names in the lists are made up. Search any of them, like “Eli Cohen,” in Find My Visits.</p>':''}
+</div>`}
+
+/* ---- live visit choices (saved in the trip Google Sheet) ---- */
+const VISITS_API='https://script.google.com/macros/s/AKfycbwf3_04VfVG4Ur_UUQaiQXa2uwRPgNznlh3H69jbfPm0qufxeZAXfaL14tRANDe-_WSSw/exec';
+const NOT_GOING='Not going / Chessed option';
+let VS=null, vsErr=false, vsLoading=false, vsBusy=false, vsMsg='', vEdit=false, vsAt=0;
+let myVid=null; try{myVid=localStorage.getItem('launch-visit-id')}catch(e){}
+try{VS=JSON.parse(localStorage.getItem('launch-vs')||'null')}catch(e){}
+const vf={g:null,id:'',region:'',picks:{}};
+async function loadVS(force){
+  if(!VISITS_API||vsLoading) return;
+  if(!force&&VS&&Date.now()-vsAt<60000) return;
+  vsLoading=true;
+  try{const r=await fetch(VISITS_API+'?t='+Date.now());const j=await r.json();
+    if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}}else vsErr=true}
+  catch(e){vsErr=true}
+  vsLoading=false;
+  if((location.hash||'').startsWith('#visits')) route();
+}
+const vGroup=()=>group=='boys'||group=='girls'?group:vf.g;
+const vKind=g=>g=='boys'?'Yeshiva':'Seminary';
+const vTaken=(slot,school,except)=>VS.picks.filter(p=>p.id!=except&&p.picks[slot]==school).length;
+function chooseCard(){
+  const co=`<a class="btn sm" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent('Hi Rabbi Locker, I have a question about choosing my visits.\nName: ')}" target="_blank" rel="noopener">${ic('chat','#4cd39b',16)} Question or Problem? WhatsApp ${esc(COORD.n)}</a>`;
+  const head=sub=>`<div class="ch-h"><span class="ch-badge">${ic('school','#fff',15)} Action Needed</span><h2>Choose Your Visits</h2><p>${sub}</p></div>`;
+  if(!VS) return `<section class="card choose">${head(vsErr?'Can’t load the form right now. Check your connection.':'Loading the form…')}${vsErr?'<button class="btn" data-vretry>Try Again</button>':''}<div class="ch-co">${co}</div></section>`;
+  const mine=myVid&&VS.picks.find(p=>p.id==myVid);
+  if(mine&&!vEdit) return `<section class="card choose done"><div class="ch-h"><span class="ch-badge ok">✓ Submitted</span><h2>You’re Signed Up, ${esc(mine.label.split(' ')[0])}!</h2><p>Here are your picks. You’re on the list for each one.</p></div>
+    <ul class="ch-list">${SLOTS.map(sl=>`<li><span>${sl.label}</span><b>${esc(mine.picks[sl.id]||'—')}</b></li>`).join('')}</ul>
+    ${VS.open?'<button class="btn" data-vedit>Change My Picks</button>':'<p class="muted">Choosing is closed. Need a change? WhatsApp Rabbi Locker.</p>'}
+    <div class="ch-co">${co}</div></section>`;
+  if(!VS.open) return `<section class="card choose">${head('Choosing is closed. Need a change? WhatsApp Rabbi Locker.')}<div class="ch-co">${co}</div></section>`;
+  const g=vGroup(), kind=g?vKind(g):'Yeshiva or Seminary';
+  const studs=g?VS.students.filter(s=>s.g==g).sort((a,b)=>a.label.localeCompare(b.label)):[];
+  const opts=sl=>VS.options.filter(o=>o.g==g&&o.slot==sl);
+  return `<section class="card choose">${head(`Pick which ${kind.toLowerCase()} you want to visit at each of the 4 visit times, then tap Submit. It takes one minute, and you can change your picks later.`)}
+  <form id="vChoose" novalidate>
+   <div class="ch-step"><span class="n">1</span><div><b>Who Are You?</b>
+    ${group=='boys'||group=='girls'?'':`<div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vg="${x}" aria-pressed="${g==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>`}
+    ${g?`<label>Your name<select id="vfName"><option value="">Choose your name…</option>${studs.map(s=>`<option value="${esc(s.id)}" ${vf.id==s.id?'selected':''}>${esc(s.label)}</option>`).join('')}</select></label>
+    <label>Your region<select id="vfRegion"><option value="">Choose your region…</option>${VS.regions.map(r=>`<option ${vf.region==r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+    <small class="muted">Don’t see your name? WhatsApp Rabbi Locker below.</small>`:'<small class="muted">Tap Boys or Girls first.</small>'}
+   </div></div>
+   ${g?`<div class="ch-step"><span class="n">2</span><div><b>Pick a ${kind} for Each Time</b>
+    ${SLOTS.map(sl=>`<label>${sl.label}<select data-vslot="${sl.id}"><option value="">Choose…</option>${opts(sl.id).map(o=>{const full=o.spots!=null&&vTaken(sl.id,o.school,vf.id)>=o.spots;return `<option value="${esc(o.school)}" ${vf.picks[sl.id]==o.school?'selected':''} ${full&&vf.picks[sl.id]!=o.school?'disabled':''}>${esc(o.school)}${o.time?' · '+esc(o.time):''}${full?' (Full)':''}</option>`}).join('')}</select></label>`).join('')}
+   </div></div>
+   <div class="ch-step"><span class="n">3</span><div><b>Submit</b>
+    ${vsMsg?`<p class="err">${esc(vsMsg)}</p>`:''}
+    <button class="btn or big" type="submit" ${vsBusy?'disabled':''}>${vsBusy?'Sending…':'Submit My Choices'}</button>
+    ${vEdit?'<button class="btn" type="button" data-vcancel>Cancel</button>':''}
+   </div></div>`:''}
+  </form><div class="ch-co">${co}</div></section>`;
+}
+async function submitVisits(){
+  const g=vGroup(); vsMsg='';
+  if(!vf.id){vsMsg='Choose your name.';return route()}
+  if(!vf.region){vsMsg='Choose your region.';return route()}
+  const miss=SLOTS.find(sl=>!vf.picks[sl.id]);
+  if(miss){vsMsg='Choose a '+vKind(g).toLowerCase()+' for '+miss.label+'.';return route()}
+  const seen={};
+  for(const sl of SLOTS){const v=vf.picks[sl.id];if(v!=NOT_GOING){if(seen[v]){vsMsg='You picked '+v+' twice. Choose a different one for '+sl.label+'.';return route()}seen[v]=1}}
+  vsBusy=true;route();
+  try{
+    const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:vf.id,region:vf.region,picks:vf.picks})});
+    const j=await r.json();
+    if(j.ok){
+      myVid=j.id;try{localStorage.setItem('launch-visit-id',j.id)}catch(x){}
+      vEdit=false;
+      const rec={id:j.id,label:j.label,g:j.g,picks:j.picks},i=VS.picks.findIndex(p=>p.id==j.id);
+      if(i>=0)VS.picks[i]=rec;else VS.picks.push(rec);
+      pushTag();loadVS(true);
+    } else vsMsg=j.err||'Something went wrong. Try again.';
+  }catch(e){vsMsg='Couldn’t send. Check your connection and try again.'}
+  vsBusy=false;route();
+}
+function liveTrips(){
+  const by={};
+  VS.picks.forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+sc;(by[k]=by[k]||{slot:sl.id,g:p.g,school:sc,roster:[]}).roster.push(p.label)}));
+  return Object.values(by).map((t,i)=>{const o=VS.options.find(o=>o.slot==t.slot&&o.g==t.g&&o.school==t.school)||{};t.roster.sort();return Object.assign(t,{id:'L'+i,time:o.time||'',kids:t.roster.length})}).sort((a,b)=>b.kids-a.kids||a.school.localeCompare(b.school));
+}
+const liveTripBody=t=>`<div class="vrow"><span class="k">Time</span><span class="v">${t.time?esc(t.time):'To be announced'}</span></div>
+  <div class="vrow"><span class="k">Transportation</span><span class="v">To be announced</span></div>
+  <div class="vrow"><span class="k">Map</span><span class="v">${esc(t.school)}</span><a class="round sm" href="${murl(t.school+', Israel')}" target="_blank" rel="noopener" aria-label="Map">${ic('pin','#FF6B1F',16)}</a></div>
+  <details class="ros" open><summary>${ic('users','#FF6B1F',16)} Students Attending <span class="muted">${t.roster.length}</span></summary><ol>${t.roster.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>
+  <div class="chg">${changeBtn(t,true)}</div>`;
+R.visits=()=>{
+  if(!VISITS_API) return sampleVisits();
+  loadVS();
+  const title=group=='boys'?'Yeshiva Visits':group=='girls'?'Seminary Visits':'Yeshiva & Seminary Visits';
+  if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
+  const trips=VS?liveTrips().filter(t=>t.slot==vSlot&&(group=='all'||t.g==group)):[];
+  const total=trips.reduce((a,t)=>a+t.kids,0);
+  return `<div class="view">
+  <div class="vh"><div><h1>${title}</h1><p>Sunday & Monday · Israel time</p></div></div>
+  ${chooseCard()}
+  <div class="sec"><h3>Who’s Going Where</h3><span class="muted">${total} signed up for this time</span></div>
+  <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
+  <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(t.school)}</b> ${group=='all'?gtag(t.g):''}<small>${t.kids} going${t.time?' · '+esc(t.time):''}</small></span></summary><div class="tb">${liveTripBody(t)}</div></details>`).join('')||'<p class="muted">No one has picked this time yet.</p>'}</div>
+  <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
 </div>`};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-vg],[data-vedit],[data-vcancel],[data-vretry]');if(!b)return;
+  if(b.dataset.vg){vf.g=b.dataset.vg;vf.id='';vf.picks={};vsMsg='';}
+  else if(b.hasAttribute('data-vedit')){const m=VS&&VS.picks.find(p=>p.id==myVid);if(m){vf.g=m.g;vf.id=m.id;vf.picks=Object.assign({},m.picks)}vEdit=true;vsMsg='';}
+  else if(b.hasAttribute('data-vcancel')){vEdit=false;vsMsg='';}
+  else if(b.hasAttribute('data-vretry')){loadVS(true);}
+  route();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id=='vfName'){vf.id=t.value;const m=VS&&VS.picks.find(p=>p.id==vf.id);vf.picks=m?Object.assign({},m.picks):{};vsMsg='';route();}
+  else if(t.id=='vfRegion'){vf.region=t.value;}
+  else if(t.dataset&&t.dataset.vslot){vf.picks[t.dataset.vslot]=t.value;}
+});
+document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefault();submitVisits()}});
 
 /* ---- staff ---- */
 let STAFF=null, staffErr='', staffBusy=false, staffDay=null, staffMe=null;
