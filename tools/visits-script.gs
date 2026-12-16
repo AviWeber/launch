@@ -24,6 +24,8 @@ const CH = 'Visit Choices';
 const NONE = 'Not going / Chessed option';
 // Leave blank for no deadline, or set like '2027-02-05T23:59:00-05:00'
 const DEADLINE = '';
+// Staff Hub password, kept in Project Settings > Script properties as STAFF_KEY (never in this file).
+const staffKey = () => PropertiesService.getScriptProperties().getProperty('STAFF_KEY');
 
 const YESHIVAS = ['Aish Gesher', 'Derech', 'Netiv Aryeh', 'Ohr Dovid', 'Mevaseret', 'Lev HaTorah',
   'Torat Shraga', 'Lev Aharon', 'Reishit', 'Yishrei Lev'];
@@ -111,7 +113,7 @@ function choiceRows() {
 
 const isOpen = () => !DEADLINE || new Date() < new Date(DEADLINE);
 
-function state() {
+function state(staff) {
   const st = students();
   const byId = {};
   st.forEach(s => { byId[s.id] = s; });
@@ -121,7 +123,7 @@ function state() {
     open: isOpen(),
     deadline: DEADLINE,
     regions,
-    students: st.map(s => ({ id: s.id, label: s.label, g: s.g })),
+    students: st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })),
     options: options(),
     picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: byId[c.id].label, g: byId[c.id].g, picks: c.picks })),
   };
@@ -140,6 +142,7 @@ function doPost(e) {
     const fail = msg => json({ ok: false, err: msg });
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
+    if (b.action === 'staff') return (staffKey() && b.key === staffKey()) ? json(state(true)) : fail('Wrong staff password.');
     if (!isOpen()) return fail('Visit choices are closed. Message Rabbi Locker if you need a change.');
     const s = students().find(x => x.id === b.id);
     if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');

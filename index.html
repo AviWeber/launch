@@ -80,6 +80,13 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vtabs button[aria-selected=true]{background:var(--or);color:#fff}
 .dot-new{width:8px;height:8px;border-radius:50%;background:#ff4d4f;display:inline-block}
 .ros.empty{display:flex;align-items:center;gap:6px;padding:10px 0;font-weight:600;font-size:14px}
+.svctl{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.svctl select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px}
+.svsum{margin:4px 2px 10px}.svmiss{color:#ff7a7a;font-weight:700}
+.svnames{margin:0;padding:4px 16px 12px 34px;columns:2;column-gap:18px;font-size:14px}
+.svnames li{padding:3px 0;break-inside:avoid}
+.svnone{border-color:rgba(255,77,79,.45)}
+.sec .btn.sm{min-height:34px;font-size:13px}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -655,7 +662,7 @@ function groupPicker(){let has=null;try{has=localStorage.getItem('launch-group')
   const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route()};
   d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='back')return home();done(v)});
   d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
-    try{STAFF=await staffUnlock(v);try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all')}catch(x){pw('That password didn’t work. Try again.')}});
+    try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all')}catch(x){pw('That password didn’t work. Try again.')}});
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
 
@@ -1005,7 +1012,51 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefault();submitVisits()}});
 
+
+/* ---- staff: where my students are going (needs staff password) ---- */
+let SVS=null, svsBusy=false, svsErr='', svG=null, svR='', svSlot='sunam';
+try{svG=localStorage.getItem('launch-sv-g');svR=localStorage.getItem('launch-sv-r')||''}catch(e){}
+async function loadSVS(force){
+  if(svsBusy||!VISITS_API||!staffPwMem) return;
+  if(SVS&&!force) return;
+  svsBusy=true;
+  try{const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staff',key:staffPwMem})});const j=await r.json();
+    if(j.ok&&j.students&&j.students.some(x=>x.region!==undefined)){SVS=j;svsErr=''}else svsErr=j.err||'Couldn’t load student picks.'}
+  catch(e){svsErr='Couldn’t load student picks. Check your connection.'}
+  svsBusy=false; if(location.hash=='#staff') route();
+}
+function staffVisits(){
+  loadSVS();
+  const head=`<div class="sec"><h3>My Students’ Visits</h3>${SVS?'<button class="btn sm" data-svreload>Refresh</button>':''}</div>`;
+  if(!SVS) return head+`<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading student picks…'}</p>${svsErr?'<button class="btn sm" data-svreload style="margin-top:10px">Try Again</button>':''}</div>`;
+  const regions=[...new Set(SVS.students.filter(x=>!svG||x.g==svG).map(x=>x.region).filter(Boolean))].sort();
+  const ctl=`<div class="card svctl"><div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-svg="${x}" aria-pressed="${svG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
+    ${svG?`<select id="svRegion" aria-label="Region"><option value="">All regions</option>${regions.map(r=>`<option ${r==svR?'selected':''}>${esc(r)}</option>`).join('')}</select>`:'<p class="muted" style="margin:0">Choose Boys or Girls, then your region.</p>'}</div>`;
+  if(!svG) return head+ctl;
+  const studs=SVS.students.filter(x=>x.g==svG&&(!svR||x.region==svR)).sort((a,b)=>a.label.localeCompare(b.label));
+  const pk={};SVS.picks.forEach(p=>pk[p.id]=p.picks);
+  const done=studs.filter(x=>pk[x.id]).length;
+  const by={};const none=[];
+  studs.forEach(x=>{const v=pk[x.id]&&pk[x.id][svSlot];if(!v)none.push(x.label);else (by[v]=by[v]||[]).push(x.label)});
+  const groups=Object.entries(by).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+  return head+ctl+`
+  <p class="muted svsum"><b>${done} of ${studs.length}</b> ${svR?esc(svR)+' ':''}${svG=='boys'?'boys':'girls'} have picked${done<studs.length?` · <span class="svmiss">${studs.length-done} still need to</span>`:''}</p>
+  <div class="slots" role="group" aria-label="Visit time">${SLOTS.map(sl=>`<button data-svslot="${sl.id}" aria-pressed="${sl.id==svSlot}">${sl.short}</button>`).join('')}</div>
+  <div class="svlist">${groups.map(([sc,ns])=>`<details class="trip" open><summary><span class="tt"><b>${esc(sc)}</b><small>${ns.length} ${ns.length==1?'student':'students'}</small></span></summary><ol class="svnames">${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`).join('')}
+  ${none.length?`<details class="trip svnone" ${groups.length?'':'open'}><summary><span class="tt"><b>Not Picked Yet</b><small>${none.length} ${none.length==1?'student':'students'}</small></span></summary><ol class="svnames">${none.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`:''}
+  ${!studs.length?'<p class="muted">No students listed for this region.</p>':''}</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-svg],[data-svslot],[data-svreload]');if(!b)return;
+  if(b.dataset.svg){svG=b.dataset.svg;svR='';try{localStorage.setItem('launch-sv-g',svG);localStorage.setItem('launch-sv-r','')}catch(x){}}
+  else if(b.dataset.svslot){svSlot=b.dataset.svslot}
+  else if(b.hasAttribute('data-svreload')){SVS=null;svsErr='';loadSVS(true)}
+  route();
+});
+document.addEventListener('change',e=>{if(e.target.id=='svRegion'){svR=e.target.value;try{localStorage.setItem('launch-sv-r',svR)}catch(x){}route()}});
+
 /* ---- staff ---- */
+let staffPwMem=null;
 let STAFF=null, staffErr='', staffBusy=false, staffDay=null, staffMe=null;
 try{staffMe=localStorage.getItem('launch-staff-me')}catch(e){}
 async function staffUnlock(pw){
@@ -1017,7 +1068,7 @@ async function staffUnlock(pw){
 }
 async function tryUnlock(pw,remember){
   staffBusy=true;staffErr='';route();
-  try{STAFF=await staffUnlock(pw);if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
+  try{STAFF=await staffUnlock(pw);staffPwMem=pw;if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
   catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
   staffBusy=false;route();
 }
@@ -1057,6 +1108,8 @@ R.staff=()=>{
   <div class="card me"><select id="staffWho" aria-label="Your name"><option value="">Choose your name…</option>${names.map(x=>`<option ${x==staffMe?'selected':''}>${esc(x)}</option>`).join('')}</select>
   ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:''}</div>
   ${staffMe?`<div class="acts">${mineActs.map(g=>actCard(g)).join('')}</div>`:''}
+
+  ${staffVisits()}
 
   <div class="sec"><h3>Up Next</h3></div>
   <div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>
@@ -1104,7 +1157,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
   const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}
   const dl=e.target.closest('[data-day]'); if(dl){selDay=+dl.dataset.day}
-  if(e.target.closest('#staffLock')){STAFF=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
+  if(e.target.closest('#staffLock')){STAFF=null;staffPwMem=null;SVS=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
   const sl=e.target.closest('.slots button'); if(sl){vSlot=sl.dataset.slot;route();return}
   const pk=e.target.closest('[data-pick]'); if(pk){me={typed:me.typed,pick:pk.dataset.pick};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route();return}
   if(e.target.closest('#vReset')){me=null;try{localStorage.removeItem('launch-me')}catch(x){}route();return}
@@ -1117,7 +1170,7 @@ $('#scrim').onclick=()=>document.body.classList.remove('menu');
 document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('menu')});
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();groupPicker();
-try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;route()}).catch(()=>{})}catch(e){}
+try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
 </script>
