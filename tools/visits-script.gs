@@ -73,19 +73,8 @@ function students() {
         region: String(v[i][2] || '').trim() });
     }
   });
-  // Display name: first name + last initial, longer if two kids would look the same
-  ['boys', 'girls'].forEach(g => {
-    const list = out.filter(s => s.g === g);
-    list.forEach(s => { s.n = 1; });
-    for (let round = 0; round < 6; round++) {
-      list.forEach(s => { s.label = s.first + ' ' + s.last.slice(0, s.n) + (s.n < s.last.length ? '.' : ''); });
-      const seen = {};
-      list.forEach(s => { (seen[s.label] = seen[s.label] || []).push(s); });
-      let clash = false;
-      Object.values(seen).forEach(a => { if (a.length > 1) { clash = true; a.forEach(s => s.n++); } });
-      if (!clash) break;
-    }
-  });
+  // Display name: full first and last name
+  out.forEach(s => { s.label = s.first + ' ' + s.last; });
   return out;
 }
 
@@ -155,7 +144,7 @@ function doPost(e) {
     const s = students().find(x => x.id === b.id);
     if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');
     if (norm(b.region) !== norm(s.region)) {
-      return fail('That region doesn’t match our list for ' + s.label + '. Double-check it, or message Rabbi Locker.');
+      return fail('We have a different region on file for ' + s.label + '. Double-check it, or message Rabbi Locker.');
     }
     const opts = options().filter(o => o.g === s.g);
     const rows = choiceRows();
@@ -187,3 +176,10 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
+
+// Removes one student's row from Visit Choices (used for tests / fixes)
+function removeChoice(id) {
+  const r = choiceRows().find(c => c.id === id);
+  if (r) book().getSheetByName(CH).deleteRow(r.row);
+}
+function removeTestRow() { removeChoice('b_alter_henry'); }

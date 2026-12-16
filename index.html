@@ -887,7 +887,7 @@ function chooseCard(){
   const co=`<a class="btn sm" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent('Hi Rabbi Locker, I have a question about choosing my visits.\nName: ')}" target="_blank" rel="noopener">${ic('chat','#4cd39b',16)} Question or Problem? WhatsApp ${esc(COORD.n)}</a>`;
   const head=sub=>`<div class="ch-h"><span class="ch-badge">${ic('school','#fff',15)} Action Needed</span><h2>Choose Your Visits</h2><p>${sub}</p></div>`;
   if(!VS) return `<section class="card choose">${head(vsErr?'Can’t load the form right now. Check your connection.':'Loading the form…')}${vsErr?'<button class="btn" data-vretry>Try Again</button>':''}<div class="ch-co">${co}</div></section>`;
-  const mine=myVid&&VS.picks.find(p=>p.id==myVid);
+  const mine=myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(mine&&!vEdit) return `<section class="card choose done"><div class="ch-h"><span class="ch-badge ok">✓ Submitted</span><h2>You’re Signed Up, ${esc(mine.label.split(' ')[0])}!</h2><p>Here are your picks. You’re on the list for each one.</p></div>
     <ul class="ch-list">${SLOTS.map(sl=>`<li><span>${sl.label}</span><b>${esc(mine.picks[sl.id]||'—')}</b></li>`).join('')}</ul>
     ${VS.open?'<button class="btn" data-vedit>Change My Picks</button>':'<p class="muted">Choosing is closed. Need a change? WhatsApp Rabbi Locker.</p>'}
