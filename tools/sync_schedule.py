@@ -13,7 +13,7 @@ import csv, re, sys, json
 DAYS = {'THURSDAY': 0, 'FRIDAY': 1, 'SHABBOS': 2, 'SATURDAY': 2, 'SUNDAY': 3, 'MONDAY': 4}
 STOP = re.compile(r'^(REGIONAL ARRIVALS|OPTIONS TO RESEARCH)', re.I)
 # Rows that read like planning notes, not schedule items, are skipped.
-INTERNAL = re.compile(r'(\?|^need\b|^maybe\b|^check\b|^tbd\b|^todo\b|^staff\b|^\[)', re.I)
+INTERNAL = re.compile(r'(\?|^need\b|^maybe\b|^check\b|^tbd\b|^todo\b|^staff\b|^advis[eo]rs?\b|\bhuddle\b|^\[)', re.I)
 HIDE_E = re.compile(r'^\s*(staff( only)?|hide|hidden|internal)\s*$', re.I)
 BLANK = {'', '-', 'tbd', 'n/a', 'na', '?'}
 

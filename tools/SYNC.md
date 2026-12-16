@@ -18,7 +18,7 @@ What the sheet controls: Activity (A), Time (B), Location (C), and the group.
 Group comes from a "Boys:" / "Girls -" prefix on the activity, or from column E
 being exactly "Boys" or "Girls"; anything else is for everyone.
 Rows are skipped when column E says "Staff only" / "Hide", or the activity
-looks like a planning note (has a "?" or starts with Need / Maybe / Check / TBD).
+looks like a planning note (has a "?" or starts with Need / Maybe / Check / TBD), or is a staff/advisor meeting or huddle.
 Everything below "REGIONAL ARRIVALS" is ignored.
 
 Never commit the CSV (the repo is public). Never send alerts as part of a sync.
