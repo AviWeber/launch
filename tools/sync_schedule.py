@@ -179,6 +179,7 @@ def main(csv_path, html_path):
             if g is None:
                 g = E.lower() if E.lower() in ('boys', 'girls') else 'all'
             title = fix_caps(title).strip(' -:')
+            title = re.sub(r'\s*[-–]\s*for everyone( together)?\s*$', '', title, flags=re.I)
             title = re.sub(r'\s*@\s*', ' @ ', title)
             title = re.sub(r'(\w)-\s+(?=\w)', r'\1-', title)
             title = title[:1].upper() + title[1:]
