@@ -144,19 +144,28 @@ def main(csv_path, html_path):
     for m in re.finditer(r"^\[(\d),'[^']*','((?:[^'\\]|\\.)*)','(\w+)','(?:[^'\\]|\\.)*','((?:[^'\\]|\\.)*)'", old_block, re.M):
         old_details[(m.group(1), norm(m.group(2).replace("\\'", "'")), m.group(3))] = m.group(4)
 
+    # Map columns by their header names, so moving columns around in the sheet doesn't break the sync
+    col = {'act': 0, 'time': 1, 'loc': 2, 'grp': 4}
+    for r in rows[:15]:
+        h = [clean(c).lower() for c in r]
+        if 'activity' in h and 'time' in h:
+            col['act'], col['time'] = h.index('activity'), h.index('time')
+            col['loc'] = next((i for i, c in enumerate(h) if c.startswith('location')), col['loc'])
+            col['grp'] = next((i for i, c in enumerate(h) if c.startswith('program')), col['grp'])
+            break
     day, items, skipped = None, [], []
     for r in rows:
-        r = (r + [''] * 5)[:5]
-        Araw, B, C, E = r[0], clean(r[1]), r[2], clean(r[4])
+        r = r + [''] * 12
+        Araw, B, C, E = r[col['act']], clean(r[col['time']]), r[col['loc']], clean(r[col['grp']])
         A = clean(Araw)
-        if STOP.match(A):
+        if STOP.match(A) or STOP.match(clean(r[0])):
             break
-        up = A.upper()
+        up = clean(r[0]).upper()
         hit = next((d for d in DAYS if up.startswith(d)), None)
-        if hit and not B:
+        if hit and not clean(r[1]):
             day = DAYS[hit]
             continue
-        if day is None or not A or A.lower() == 'activity':
+        if day is None or not A or A.lower() in ('activity', 'time'):
             continue
         if HIDE_E.match(E) or INTERNAL.search(A):
             skipped.append(A)
