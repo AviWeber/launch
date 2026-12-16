@@ -1034,22 +1034,70 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefault();submitVisits()}});
 
 
+
+/* ---- live staff assignments from the master sheet's staff columns ---- */
+const tMin=t=>{const m=String(t||'').toUpperCase().match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/);if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=m[3]||((String(t).toUpperCase().match(/(AM|PM)/)||[])[1]);if(ap=='PM'&&h!=12)h+=12;if(ap=='AM'&&h==12)h=24;if(ap=='AM'&&h<5)h+=24;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
+const nm=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
+function resolveName(raw){
+  const t=String(raw||'').trim().replace(/^(rabbi|r'|r\.|rav)\s+/i,'').trim();if(!t)return '';
+  const P=PEOPLE();const full=P.find(p=>nm(p.n)==nm(raw)||nm(p.n.replace(/^(Rabbi|R')\s+/,''))==nm(t));if(full)return full.n;
+  const toks=t.split(/\s+/).map(nm).filter(Boolean);
+  const hits=P.filter(p=>{const w=p.n.replace(/^(Rabbi|R')\s+/,'').split(/\s+/).map(nm);return toks.every(k=>w.includes(k))});
+  const uniq=[...new Set(hits.map(h=>h.n))];
+  return uniq.length==1?uniq[0]:String(raw).trim();
+}
+const splitNames=x=>String(x||'').split(/\s*(?:&|,|\band\b|\+)\s*/i).map(y=>y.trim()).filter(Boolean);
+function liveAssign(rows){
+  const out=[];
+  rows.forEach(r=>{
+    const t=tMin(r.time);if(!t)return;
+    let what=r.act.replace(/\s+/g,' ').trim(),g='all';
+    const m=what.match(/^(boys|girls)\b\s*[:\-–]?\s*(.+)$/i);if(m){g=m[1].toLowerCase();what=m[2]}
+    else if(/^(boys|girls)$/i.test(r.prog||''))g=r.prog.toLowerCase();
+    what=what.replace(/\b([A-Z]{3,})\b/g,w=>w[0]+w.slice(1).toLowerCase());what=what.charAt(0).toUpperCase()+what.slice(1);
+    const add=(who,task,gg)=>{if(who&&task)out.push({d:r.d,t,what,who,task,g:gg||g})};
+    // Lead / point person: "Boys Bus Director - Michel & Shlomo Simpser / Girls Bus Director - BK & Marni"
+    if(r.lead) String(r.lead).split(/\s*(?:\/|\n)\s*/).filter(Boolean).forEach(seg=>{
+      const q=seg.match(/^(boys|girls)\b\s*([^\-–:]*?)\s*[\-–:]\s*(.+)$/i);
+      if(q){const gg=q[1].toLowerCase(),role=q[2].trim()||'Lead';splitNames(q[3]).forEach(n=>add(resolveName(n),(role=='Lead'?'Lead':tc(role))+(gg?` (${gg=='boys'?'boys':'girls'})`:''),gg))}
+      else if(/^all\b/i.test(seg)) add(/advis/i.test(seg)?'All advisors':/gap year/i.test(seg)?'Gap Year Specialists':'All staff','Lead: '+seg);
+      else { const z=seg.match(/^(.+?)\s*[\-–:]\s*(.+)$/); if(z) splitNames(z[1]).forEach(n=>add(resolveName(n),z[2])); else splitNames(seg).forEach(n=>add(resolveName(n),'Lead / point person')) }
+    });
+    // Support staff role: "Nummy - reach out to alumni..." or a general note
+    if(r.sup){const z=String(r.sup).match(/^([A-Z][\w'.]*(?:\s+[A-Z][\w'.]*){0,2})\s*[\-–:]\s*(.+)$/s);
+      if(z&&!/^all\b/i.test(z[1])) add(resolveName(z[1]),z[2].trim());
+      else add(/gap year/i.test(r.sup)?'Gap Year Specialists':'Support staff',r.sup)}
+    if(r.adv) add('All advisors',r.adv);
+    if(r.log) add('Logistics',r.log);
+  });
+  return out;
+}
+function staffAssignments(){
+  if(!STAFF) return [];
+  const base=STAFF.assign||[];
+  if(!SVS||!SVS.sched||!SVS.sched.length) return base;
+  const live=liveAssign(SVS.sched);
+  const liveDays=new Set(live.map(a=>a.d));
+  return live.concat(base.filter(a=>!liveDays.has(a.d)));
+}
+
 /* ---- staff: where my students are going (needs staff password) ---- */
-let SVS=null, svsBusy=false, svsErr='', svG=null, svR='', svSlot='sunam';
+let SVS=null;try{const c=JSON.parse(localStorage.getItem('launch-staff-sched')||'null');if(c&&c.length)SVS={sched:c,students:[],picks:[],regions:[],cached:true}}catch(e){}
+let svsBusy=false, svsErr='', svG=null, svR='', svSlot='sunam';
 try{svG=localStorage.getItem('launch-sv-g');svR=localStorage.getItem('launch-sv-r')||''}catch(e){}
 async function loadSVS(force){
   if(svsBusy||!VISITS_API||!staffPwMem) return;
-  if(SVS&&!force) return;
+  if(SVS&&!SVS.cached&&!force) return;
   svsBusy=true;
   try{const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staff',key:staffPwMem})});const j=await r.json();
-    if(j.ok&&j.students&&j.students.some(x=>x.region!==undefined)){SVS=j;svsErr=''}else svsErr=j.err||'Couldn’t load student picks.'}
+    if(j.ok&&j.students&&j.students.some(x=>x.region!==undefined)){SVS=j;svsErr='';try{localStorage.setItem('launch-staff-sched',JSON.stringify(j.sched||[]))}catch(x){}}else svsErr=j.err||'Couldn’t load student picks.'}
   catch(e){svsErr='Couldn’t load student picks. Check your connection.'}
-  svsBusy=false; if(location.hash=='#staff') route();
+  svsBusy=false; if((location.hash||'')=='#staff') route();
 }
 function staffVisits(){
   loadSVS();
   const head='';
-  if(!SVS) return head+`<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading student picks…'}</p>${svsErr?'<button class="btn sm" data-svreload style="margin-top:10px">Try Again</button>':''}</div>`;
+  if(!SVS||SVS.cached) return head+`<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading student picks…'}</p>${svsErr?'<button class="btn sm" data-svreload style="margin-top:10px">Try Again</button>':''}</div>`;
   const regions=[...new Set(SVS.students.filter(x=>!svG||x.g==svG).map(x=>x.region).filter(Boolean))].sort();
   const ctl=`<div class="card svctl"><div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-svg="${x}" aria-pressed="${svG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
     ${svG?`<div class="svrow"><select id="svRegion" aria-label="Region"><option value="">All regions</option>${regions.map(r=>`<option ${r==svR?'selected':''}>${esc(r)}</option>`).join('')}</select><button class="btn sm" data-svreload aria-label="Refresh picks">↻ Refresh</button></div>`:'<p class="muted" style="margin:0">Choose Boys or Girls, then your region.</p>'}</div>`;
@@ -1095,7 +1143,7 @@ async function tryUnlock(pw,remember){
   catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
   staffBusy=false;route();
 }
-const GROUPS=['All staff','All advisors','Gap Year Specialists'];
+const GROUPS=['All staff','All advisors','Gap Year Specialists','Logistics','Support staff'];
 const sAbs=a=>a.d*1440+toMin(a.t);
 const initials=n=>n.replace(/^(Rabbi|R'|Mrs\.?|Ms\.?)\s+/,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 function pill(who,gg){const g=GROUPS.includes(who);return `<span class="pill ${g?'grp':''} p-${gg||'all'}"><span class="ini">${g?ic('users','currentColor',14):esc(initials(who))}</span>${esc(who)}</span>`}
@@ -1115,7 +1163,8 @@ R.staff=()=>{
     <label class="rem"><input type="checkbox" id="staffRem" checked> Remember on this phone</label>
     <button class="btn or" type="submit" ${staffBusy?'disabled':''}>${staffBusy?'Unlocking…':'Unlock'}</button></form>
     ${staffErr?`<p class="err">${esc(staffErr)}</p>`:''}</div></div>`;
-  const A=STAFF.assign.slice().sort((x,y)=>sAbs(x)-sAbs(y));
+  loadSVS();
+  const A=staffAssignments().slice().sort((x,y)=>sAbs(x)-sAbs(y));
   const n=israelNow(), now=n.day*1440+n.min;
   const names=[...new Set(A.map(a=>a.who).filter(w=>!GROUPS.includes(w)))].sort();
   const acts=groupActs(A);
@@ -1134,7 +1183,7 @@ R.staff=()=>{
   else if(staffSec=='visits') body=staffVisits();
   else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
-  <p class="sample">Pulled from the staff notes in the master schedule. Full staff assignments will come from the staff spreadsheet.</p>`;
+  <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
   return `<div class="view">
   <div class="vh"><div><h1>Staff Hub</h1><p>Staff only · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
   <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>

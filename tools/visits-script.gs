@@ -129,6 +129,34 @@ function state(staff) {
   };
 }
 
+
+// Staff columns from the master Schedule tab (only sent to the unlocked Staff Hub)
+const DAYNAMES = ['THURSDAY', 'FRIDAY', 'SHABBOS', 'SUNDAY', 'MONDAY'];
+function staffRows() {
+  const ss = book();
+  const sh = ss.getSheetByName('Schedule') || ss.getSheets()[0];
+  const v = sh.getDataRange().getDisplayValues();
+  const hi = v.findIndex(r => r.map(c => String(c).trim().toLowerCase()).includes('activity'));
+  if (hi < 0) return [];
+  const h = v[hi].map(c => String(c).trim().toLowerCase());
+  const at = pre => h.findIndex(c => c.startsWith(pre));
+  const C = { time: at('time'), act: at('activity'), prog: at('program'), sup: at('support'), adv: at('advis'), lead: at('lead'), log: at('logistic') };
+  const out = [];
+  let day = -1;
+  for (let i = hi + 1; i < v.length; i++) {
+    const r = v[i];
+    const first = String(r[0] || '').trim().toUpperCase();
+    if (/^(REGIONAL ARRIVALS|OPTIONS TO RESEARCH)/.test(first)) break;
+    const d = DAYNAMES.findIndex(n => first.startsWith(n) || (n === 'SHABBOS' && first.startsWith('SATURDAY')));
+    if (d >= 0 && !String(r[C.act] || '').trim()) { day = d; continue; }
+    if (day < 0) continue;
+    const g = k => (C[k] >= 0 ? String(r[C[k]] || '').trim() : '');
+    const row = { d: day, time: g('time'), act: g('act'), prog: g('prog'), sup: g('sup'), adv: g('adv'), lead: g('lead'), log: g('log') };
+    if (row.act && (row.sup || row.adv || row.lead || row.log)) out.push(row);
+  }
+  return out;
+}
+
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 function doGet() {
@@ -142,7 +170,7 @@ function doPost(e) {
     const fail = msg => json({ ok: false, err: msg });
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
-    if (b.action === 'staff') return (staffKey() && b.key === staffKey()) ? json(state(true)) : fail('Wrong staff password.');
+    if (b.action === 'staff') return (staffKey() && b.key === staffKey()) ? json(Object.assign(state(true), { sched: staffRows() })) : fail('Wrong staff password.');
     if (!isOpen()) return fail('Visit choices are closed. Message Rabbi Locker if you need a change.');
     const s = students().find(x => x.id === b.id);
     if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');
