@@ -88,7 +88,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .svnone{border-color:rgba(255,77,79,.45)}
 .sec .btn.sm{min-height:34px;font-size:13px}
 .smenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 18px}
-.smenu button{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14.5px;text-align:left;color:#fff}
+.smenu button{display:flex;align-items:center;gap:7px;min-height:52px;padding:0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14.5px;text-align:left;color:#fff;white-space:nowrap;overflow:hidden}
+@media (max-width:430px){.smenu button{font-size:13px;gap:6px;padding:0 9px;letter-spacing:-.15px}.smenu button svg{width:16px;height:16px}}
 .smenu button svg{flex:none}
 .smenu button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
 .ssec-title{font-size:26px;margin:0 2px 12px}
