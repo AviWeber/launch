@@ -75,7 +75,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ch-list span{color:var(--mute)}
 .choose .err{color:#ff7a7a;margin:0;font-weight:600}
 .vtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border-radius:16px;padding:5px;margin-bottom:16px}
-.vtabs button{min-height:48px;border-radius:12px;font-weight:800;font-size:14px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.vtabs button{min-height:48px;border-radius:12px;font-weight:800;font-size:14px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;position:relative;white-space:nowrap;padding:0 6px}
+@media (max-width:430px){.vtabs button{font-size:13px;gap:5px;letter-spacing:-.1px}.vtabs button svg{display:none}}
 .vtabs button[aria-selected=true]{background:var(--or);color:#fff}
 .dot-new{width:8px;height:8px;border-radius:50%;background:#ff4d4f;display:inline-block}
 .ros.empty{display:flex;align-items:center;gap:6px;padding:10px 0;font-weight:600;font-size:14px}
