@@ -100,6 +100,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ptr.ready .ptr-i{transform:rotate(180deg)}
 .ptr.busy .ptr-i{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.smt{display:none}
+.ch-co .btn,.chg .btn,.change .btn{white-space:nowrap;max-width:100%}
+@media (max-width:480px){.lgt{display:none}.smt{display:inline}.ch-co .btn,.chg .btn,.change .btn{width:100%;justify-content:center;font-size:14px}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -832,7 +835,7 @@ const callBtns=p=>p.tel?`<a class="round sm" href="tel:${p.tel}" aria-label="Cal
 const staffRow=(label,n)=>{if(!n||/to be announced/i.test(n))return `<div class="vrow"><span class="k">${label}</span><span class="v muted">To be announced</span></div>`;const p=person(n);return `<div class="vrow"><span class="k">${label}</span><span class="v">${esc(n)}${p.tel?'':' <small class="muted">· number to be added</small>'}</span>${callBtns(p)}</div>`};
 
 const changeMsg=(t)=>'Visit change request'+(t?`\nCurrently: ${t.school} (${(SLOTS.find(s=>s.id==t.slot)||{}).label})`:'')+'\nName: \nWant to go to: \nReason: ';
-const changeBtn=(t,small)=>COORD.tel?`<a class="btn or${small?' sm':''}" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent(changeMsg(t))}" target="_blank" rel="noopener">${ic('chat','#fff',16)} Need a Change? WhatsApp ${esc(COORD.n)}</a>`:`<span class="btn${small?' sm':''}" aria-disabled="true">${ic('chat','#fff',16)} Need a Change? ${esc(COORD.n)} · number coming soon</span>`;
+const changeBtn=(t,small)=>COORD.tel?`<a class="btn or${small?' sm':''}" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent(changeMsg(t))}" target="_blank" rel="noopener">${ic('chat','#fff',16)} <span class="lgt">Need a Change? WhatsApp ${esc(COORD.n)}</span><span class="smt">Need a Change? WhatsApp Rabbi Locker</span></a>`:`<span class="btn${small?' sm':''}" aria-disabled="true">${ic('chat','#fff',16)} Need a Change? ${esc(COORD.n)} · number coming soon</span>`;
 function tripBody(t,mine){
   const lines=[];
   if(t.go) lines.push(`<div class="vrow"><span class="k">Meet</span><span class="v"><b>${fmt(t.go[0])}</b> · ${esc(t.go[1])}</span></div>`);
@@ -913,7 +916,7 @@ const vGroup=()=>group=='boys'||group=='girls'?group:vf.g;
 const vKind=g=>g=='boys'?'Yeshiva':'Seminary';
 const vTaken=(slot,school,except)=>VS.picks.filter(p=>p.id!=except&&p.picks[slot]==school).length;
 function chooseCard(){
-  const co=`<a class="btn sm" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent('Hi Rabbi Locker, I have a question about choosing my visits.\nName: ')}" target="_blank" rel="noopener">${ic('chat','#4cd39b',16)} Question or Problem? WhatsApp ${esc(COORD.n)}</a>`;
+  const co=`<a class="btn sm" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent('Hi Rabbi Locker, I have a question about choosing my visits.\nName: ')}" target="_blank" rel="noopener">${ic('chat','#4cd39b',16)} <span class="lgt">Question or Problem? WhatsApp ${esc(COORD.n)}</span><span class="smt">Questions? WhatsApp Rabbi Locker</span></a>`;
   const head=sub=>`<div class="ch-h"><span class="ch-badge">${ic('school','#fff',15)} Action Needed</span><h2>Choose Your ${vGroup()?vKind(vGroup())+' ':''}Visits</h2><p>${sub}</p></div>`;
   if(!VS) return `<section class="card choose">${head(vsErr?'Can’t load the form right now. Check your connection.':'Loading the form…')}${vsErr?'<button class="btn" data-vretry>Try Again</button>':''}<div class="ch-co">${co}</div></section>`;
   const mine=myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
