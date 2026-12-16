@@ -158,7 +158,7 @@ body.menu .scrim{opacity:1;pointer-events:auto}body.menu .drawer{transform:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .vh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .vh h1{font-size:40px}
-.vh h1.fit{white-space:nowrap;font-size:min(40px,calc((100vw - 44px) / (var(--n) * .41)))}
+.vh h1.fit{white-space:nowrap}
 .vh p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .sample{font-size:12px;color:var(--mute);margin:10px 2px 0}
@@ -1084,10 +1084,12 @@ R.flights=()=>{
 R.arrivals=R.flights;
 
 /* ---- shell ---- */
+function fitTitles(){document.querySelectorAll('h1.fit').forEach(h=>{let fs=40;h.style.fontSize=fs+'px';const w=h.parentElement.clientWidth;while(h.scrollWidth>w&&fs>18){fs--;h.style.fontSize=fs+'px'}})}
+addEventListener('resize',()=>fitTitles());
 function route(){
   const v=(location.hash||'#home').slice(1);
   const key=R[v]?v:'home';
-  $('#app').innerHTML=R[key]();
+  $('#app').innerHTML=R[key]();fitTitles();
   $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
   $('#drawerLinks').innerHTML=VIEWS.map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):b.dataset.g==group));
