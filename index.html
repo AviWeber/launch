@@ -158,6 +158,7 @@ body.menu .scrim{opacity:1;pointer-events:auto}body.menu .drawer{transform:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .vh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .vh h1{font-size:40px}
+.vh h1.fit{white-space:nowrap;font-size:min(40px,calc((100vw - 40px) / (var(--n) * .37)))}
 .vh p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .sample{font-size:12px;color:var(--mute);margin:10px 2px 0}
@@ -972,13 +973,13 @@ R.visits=()=>{
   if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
   const tabs=`<div class="vtabs" role="tablist"><button role="tab" data-vtab="choose" aria-selected="${vTab=='choose'}">${ic('school',vTab=='choose'?'#fff':'#a9b6d3',16)} Choose Your Visits${mine?'':' <span class="dot-new"></span>'}</button><button role="tab" data-vtab="sched" aria-selected="${vTab=='sched'}">${ic('cal',vTab=='sched'?'#fff':'#a9b6d3',16)} Visit Schedule</button></div>`;
   if(vTab=='choose') return `<div class="view">
-  <div class="vh"><div><h1>Choose Your ${group=='all'?'':kind+' '}Visits</h1><p>Pick where you want to go · Sunday & Monday</p></div></div>
+  <div class="vh"><div><h1 class="fit" style="--n:${('Choose Your '+(group=='all'?'':kind+' ')+'Visits').length}">Choose Your ${group=='all'?'':kind+' '}Visits</h1><p>Pick where you want to go · Sunday & Monday</p></div></div>
   ${tabs}${chooseCard()}</div>`;
   const all=schedTrips();
   const trips=all.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
   const total=trips.reduce((a,t)=>a+t.kids,0);
   return `<div class="view">
-  <div class="vh"><div><h1>${kind} Visit Schedule</h1><p>Sunday & Monday · Israel time</p></div></div>
+  <div class="vh"><div><h1 class="fit" style="--n:${(kind+' Visit Schedule').length}">${kind} Visit Schedule</h1><p>Sunday & Monday · Israel time</p></div></div>
   ${tabs}
   ${myVisitsCard(all)}
   <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups · ${total} signed up</span></div>
