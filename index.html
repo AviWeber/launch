@@ -74,6 +74,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ch-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ch-list span{color:var(--mute)}
 .choose .err{color:#ff7a7a;margin:0;font-weight:600}
+.vtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border-radius:16px;padding:5px;margin-bottom:16px}
+.vtabs button{min-height:48px;border-radius:12px;font-weight:800;font-size:14px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.vtabs button[aria-selected=true]{background:var(--or);color:#fff}
+.dot-new{width:8px;height:8px;border-radius:50%;background:#ff4d4f;display:inline-block}
+.ros.empty{display:flex;align-items:center;gap:6px;padding:10px 0;font-weight:600;font-size:14px}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -800,7 +805,7 @@ let vSlot=null, me=null;
 try{me=JSON.parse(localStorage.getItem('launch-me')||'null')}catch(e){}
 const T=id=>TRIPS.find(t=>t.id==id);
 const callBtns=p=>p.tel?`<a class="round sm" href="tel:${p.tel}" aria-label="Call ${esc(p.n)}">${ic('phone','#fff',16)}</a><a class="round sm" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(p.n)}">${ic('chat','#4cd39b',16)}</a>`:'';
-const staffRow=(label,n)=>{const p=person(n);return `<div class="vrow"><span class="k">${label}</span><span class="v">${esc(n)}${p.tel?'':' <small class="muted">· number to be added</small>'}</span>${callBtns(p)}</div>`};
+const staffRow=(label,n)=>{if(!n||/to be announced/i.test(n))return `<div class="vrow"><span class="k">${label}</span><span class="v muted">To be announced</span></div>`;const p=person(n);return `<div class="vrow"><span class="k">${label}</span><span class="v">${esc(n)}${p.tel?'':' <small class="muted">· number to be added</small>'}</span>${callBtns(p)}</div>`};
 
 const changeMsg=(t)=>'Visit change request'+(t?`\nCurrently: ${t.school} (${(SLOTS.find(s=>s.id==t.slot)||{}).label})`:'')+'\nName: \nWant to go to: \nReason: ';
 const changeBtn=(t,small)=>COORD.tel?`<a class="btn or${small?' sm':''}" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent(changeMsg(t))}" target="_blank" rel="noopener">${ic('chat','#fff',16)} Need a Change? WhatsApp ${esc(COORD.n)}</a>`:`<span class="btn${small?' sm':''}" aria-disabled="true">${ic('chat','#fff',16)} Need a Change? ${esc(COORD.n)} · number coming soon</span>`;
@@ -818,7 +823,7 @@ function tripBody(t,mine){
     after=`<div class="after"><h4>${mine?'After This Visit':'Leaving Here'}</h4>${list.map(x=>{const p=person(x.with);return `<div class="leg"><span class="arrow">→</span><span class="v"><b>${esc(tc(x.to))}</b>${mine?'':` · ${x.kids} ${x.kids==1?'kid':'kids'}`}<br><small>${fmt(x.time)} · ${esc(x.ride)} · with ${esc(x.with)}</small></span>${callBtns(p)}</div>`}).join('')}</div>`;
   }
   if(t.back) after+=`<div class="after"><h4>Getting Back</h4><div class="leg"><span class="arrow">↩</span><span class="v">${esc(t.back)}</span></div></div>`;
-  const ros=t.roster&&t.roster.length?`<details class="ros"><summary>${ic('users','#FF6B1F',16)} Students Attending <span class="muted">${t.roster.length}</span></summary><ol>${t.roster.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`:'';
+  const ros=t.roster&&t.roster.length?`<details class="ros"><summary>${ic('users','#FF6B1F',16)} Students Attending <span class="muted">${t.roster.length}</span></summary><ol>${t.roster.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`:(t.live?`<div class="ros empty">${ic('users','#a9b6d3',16)} Students Attending <span class="muted">· no one signed up yet</span></div>`:'');
   return lines.join('')+ros+after+`<div class="chg">${changeBtn(t,true)}</div>`;
 }
 // all names on any roster, mapped to their trips
@@ -885,12 +890,12 @@ const vKind=g=>g=='boys'?'Yeshiva':'Seminary';
 const vTaken=(slot,school,except)=>VS.picks.filter(p=>p.id!=except&&p.picks[slot]==school).length;
 function chooseCard(){
   const co=`<a class="btn sm" href="https://wa.me/${COORD.tel.replace(/\D/g,'')}?text=${encodeURIComponent('Hi Rabbi Locker, I have a question about choosing my visits.\nName: ')}" target="_blank" rel="noopener">${ic('chat','#4cd39b',16)} Question or Problem? WhatsApp ${esc(COORD.n)}</a>`;
-  const head=sub=>`<div class="ch-h"><span class="ch-badge">${ic('school','#fff',15)} Action Needed</span><h2>Choose Your Visits</h2><p>${sub}</p></div>`;
+  const head=sub=>`<div class="ch-h"><span class="ch-badge">${ic('school','#fff',15)} Action Needed</span><h2>Choose Your ${vGroup()?vKind(vGroup())+' ':''}Visits</h2><p>${sub}</p></div>`;
   if(!VS) return `<section class="card choose">${head(vsErr?'Can’t load the form right now. Check your connection.':'Loading the form…')}${vsErr?'<button class="btn" data-vretry>Try Again</button>':''}<div class="ch-co">${co}</div></section>`;
   const mine=myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(mine&&!vEdit) return `<section class="card choose done"><div class="ch-h"><span class="ch-badge ok">✓ Submitted</span><h2>You’re Signed Up, ${esc(mine.label.split(' ')[0])}!</h2><p>Here are your picks. You’re on the list for each one.</p></div>
     <ul class="ch-list">${SLOTS.map(sl=>`<li><span>${sl.label}</span><b>${esc(mine.picks[sl.id]||'—')}</b></li>`).join('')}</ul>
-    ${VS.open?'<button class="btn" data-vedit>Change My Picks</button>':'<p class="muted">Choosing is closed. Need a change? WhatsApp Rabbi Locker.</p>'}
+    <button class="btn or" data-vtab="sched">See My Visit Details</button> ${VS.open?'<button class="btn" data-vedit>Change My Picks</button>':'<p class="muted">Choosing is closed. Need a change? WhatsApp Rabbi Locker.</p>'}
     <div class="ch-co">${co}</div></section>`;
   if(!VS.open) return `<section class="card choose">${head('Choosing is closed. Need a change? WhatsApp Rabbi Locker.')}<div class="ch-co">${co}</div></section>`;
   const g=vGroup(), kind=g?vKind(g):'Yeshiva or Seminary';
@@ -936,32 +941,53 @@ async function submitVisits(){
   }catch(e){vsMsg='Couldn’t send. Check your connection and try again.'}
   vsBusy=false;route();
 }
-function liveTrips(){
-  const by={};
-  VS.picks.forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+sc;(by[k]=by[k]||{slot:sl.id,g:p.g,school:sc,roster:[]}).roster.push(p.label)}));
-  return Object.values(by).map((t,i)=>{const o=VS.options.find(o=>o.slot==t.slot&&o.g==t.g&&o.school==t.school)||{};t.roster.sort();return Object.assign(t,{id:'L'+i,time:o.time||'',kids:t.roster.length})}).sort((a,b)=>b.kids-a.kids||a.school.localeCompare(b.school));
+const vnorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const SLOT_AT={sunam:['09:30','12:00'],sunpm:['13:30','16:00'],monam:['09:30','12:00'],monpm:['13:30','16:00']};
+// Schedule cards: placeholder logistics (from last year's plan) + live sign-ups from the sheet
+function schedTrips(){
+  const live={};
+  if(VS) VS.picks.forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+vnorm(sc);(live[k]=live[k]||{school:sc,roster:[]}).roster.push(p.label)}));
+  const out=TRIPS.map(t=>{const k=t.slot+'|'+t.g+'|'+vnorm(t.school),r=live[k]?live[k].roster.sort():[];delete live[k];return Object.assign({},t,{roster:r,kids:r.length,live:true})});
+  Object.entries(live).forEach(([k,v],i)=>{const [slot,g]=k.split('|');const o=(VS.options||[]).find(o=>o.slot==slot&&o.g==g&&vnorm(o.school)==vnorm(v.school))||{};
+    out.push({id:'L'+i,slot,g,school:v.school,at:SLOT_AT[slot],go:null,ride:'To be announced',lead:'To be announced',staff:[],addr:v.school,map:v.school+', Israel',roster:v.roster.sort(),kids:v.roster.length,live:true,time:o.time||''})});
+  return out;
 }
-const liveTripBody=t=>`<div class="vrow"><span class="k">Time</span><span class="v">${t.time?esc(t.time):'To be announced'}</span></div>
-  <div class="vrow"><span class="k">Transportation</span><span class="v">To be announced</span></div>
-  <div class="vrow"><span class="k">Map</span><span class="v">${esc(t.school)}</span><a class="round sm" href="${murl(t.school+', Israel')}" target="_blank" rel="noopener" aria-label="Map">${ic('pin','#FF6B1F',16)}</a></div>
-  <details class="ros" open><summary>${ic('users','#FF6B1F',16)} Students Attending <span class="muted">${t.roster.length}</span></summary><ol>${t.roster.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>
-  <div class="chg">${changeBtn(t,true)}</div>`;
+let vTab=null;
+function myVisitsCard(trips){
+  const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
+  if(!mine) return '';
+  const mt=SLOTS.map(sl=>trips.find(t=>t.slot==sl.id&&t.g==mine.g&&vnorm(t.school)==vnorm(mine.picks[sl.id])));
+  return `<div class="mine card"><div class="mh"><div><small class="muted">My Visits</small><h3>${esc(mine.label)}</h3></div></div>
+  ${SLOTS.map((sl,i)=>{const t=mt[i],pick=mine.picks[sl.id];const nxt=mt[i+1];
+    return `<div class="mslot ${t?'':'empty'}"><div class="ms-h"><span>${sl.label}</span>${t?`<b>${esc(tc(t.school))}</b>`:`<span class="muted">${esc(pick||'No visit')}</span>`}</div>${t?tripBody(t,nxt?nxt.school:null):''}</div>`}).join('')}
+  </div>`;
+}
 R.visits=()=>{
   if(!VISITS_API) return sampleVisits();
   loadVS();
-  const title=group=='boys'?'Yeshiva Visits':group=='girls'?'Seminary Visits':'Yeshiva & Seminary Visits';
+  const kind=group=='boys'?'Yeshiva':group=='girls'?'Seminary':'Yeshiva & Seminary';
+  const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
+  if(!vTab) vTab=(group=='all'||mine)?'sched':'choose';
   if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
-  const trips=VS?liveTrips().filter(t=>t.slot==vSlot&&(group=='all'||t.g==group)):[];
+  const tabs=`<div class="vtabs" role="tablist"><button role="tab" data-vtab="choose" aria-selected="${vTab=='choose'}">${ic('school',vTab=='choose'?'#fff':'#a9b6d3',16)} Choose Your Visits${mine?'':' <span class="dot-new"></span>'}</button><button role="tab" data-vtab="sched" aria-selected="${vTab=='sched'}">${ic('cal',vTab=='sched'?'#fff':'#a9b6d3',16)} Visit Schedule</button></div>`;
+  if(vTab=='choose') return `<div class="view">
+  <div class="vh"><div><h1>Choose Your ${group=='all'?'':kind+' '}Visits</h1><p>Pick where you want to go · Sunday & Monday</p></div></div>
+  ${tabs}${chooseCard()}</div>`;
+  const all=schedTrips();
+  const trips=all.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
   const total=trips.reduce((a,t)=>a+t.kids,0);
   return `<div class="view">
-  <div class="vh"><div><h1>${title}</h1><p>Sunday & Monday · Israel time</p></div></div>
-  ${chooseCard()}
-  <div class="sec"><h3>Who’s Going Where</h3><span class="muted">${total} signed up for this time</span></div>
+  <div class="vh"><div><h1>${kind} Visit Schedule</h1><p>Sunday & Monday · Israel time</p></div></div>
+  ${tabs}
+  ${myVisitsCard(all)}
+  <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups · ${total} signed up</span></div>
   <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
-  <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(t.school)}</b> ${group=='all'?gtag(t.g):''}<small>${t.kids} going${t.time?' · '+esc(t.time):''}</small></span></summary><div class="tb">${liveTripBody(t)}</div></details>`).join('')||'<p class="muted">No one has picked this time yet.</p>'}</div>
+  <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} going</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot yet.</p>'}</div>
   <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
+  <p class="sample">Meeting times, buses, staff leads and addresses are placeholders from last year’s plan until the 2027 plan is set. Student lists are real sign-ups.</p>
 </div>`};
 document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-vtab]');if(tb){vTab=tb.dataset.vtab;route();scrollTo(0,0);return}
   const b=e.target.closest('[data-vg],[data-vedit],[data-vcancel],[data-vretry]');if(!b)return;
   if(b.dataset.vg){vf.g=b.dataset.vg;vf.id='';vf.picks={};vsMsg='';}
   else if(b.hasAttribute('data-vedit')){const m=VS&&VS.picks.find(p=>p.id==myVid);if(m){vf.g=m.g;vf.id=m.id;vf.picks=Object.assign({},m.picks)}vEdit=true;vsMsg='';}
