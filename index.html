@@ -87,6 +87,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .svnames li{padding:3px 0;break-inside:avoid}
 .svnone{border-color:rgba(255,77,79,.45)}
 .sec .btn.sm{min-height:34px;font-size:13px}
+.smenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 18px}
+.smenu button{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14.5px;text-align:left;color:#fff}
+.smenu button svg{flex:none}
+.smenu button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+.ssec-title{font-size:26px;margin:0 2px 12px}
+.sec-tight{margin-top:0}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -1047,6 +1053,7 @@ function staffVisits(){
   ${!studs.length?'<p class="muted">No students listed for this region.</p>':''}</div>`;
 }
 document.addEventListener('click',e=>{
+  const ss=e.target.closest('[data-ssec]');if(ss){staffSec=ss.dataset.ssec;try{localStorage.setItem('launch-staff-sec',staffSec)}catch(x){}route();scrollTo(0,0);return}
   const b=e.target.closest('[data-svg],[data-svslot],[data-svreload]');if(!b)return;
   if(b.dataset.svg){svG=b.dataset.svg;svR='';try{localStorage.setItem('launch-sv-g',svG);localStorage.setItem('launch-sv-r','')}catch(x){}}
   else if(b.dataset.svslot){svSlot=b.dataset.svslot}
@@ -1056,7 +1063,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id=='svRegion'){svR=e.target.value;try{localStorage.setItem('launch-sv-r',svR)}catch(x){}route()}});
 
 /* ---- staff ---- */
-let staffPwMem=null;
+let staffPwMem=null, staffSec='next';
+try{staffSec=localStorage.getItem('launch-staff-sec')||'next'}catch(e){}
 let STAFF=null, staffErr='', staffBusy=false, staffDay=null, staffMe=null;
 try{staffMe=localStorage.getItem('launch-staff-me')}catch(e){}
 async function staffUnlock(pw){
@@ -1100,26 +1108,23 @@ R.staff=()=>{
   const mineActs=staffMe?groupActs(A.filter(a=>a.who==staffMe||GROUPS.includes(a.who))):[];
   if(staffDay==null) staffDay=Math.min(Math.max(n.day,0),4);
   const dayActs=acts.filter(g=>g[0].d==staffDay);
+  const legend='<div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>';
+  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal']];
+  if(!SEC.some(x=>x[0]==staffSec)) staffSec='next';
+  let body='';
+  if(staffSec=='next') body=`${legend}<div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>`;
+  else if(staffSec=='mine') body=`<div class="card me"><select id="staffWho" aria-label="Your name"><option value="">Choose your name…</option>${names.map(x=>`<option ${x==staffMe?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:'<p class="muted" style="margin:0">Pick your name to see your jobs.</p>'}</div>
+  ${staffMe?legend+`<div class="acts">${mineActs.map(g=>actCard(g)).join('')||'<p class="muted">No assignments yet.</p>'}</div>`:''}`;
+  else if(staffSec=='visits') body=staffVisits().replace(/^<div class="sec"><h3>My Students’ Visits<\/h3>/,'<div class="sec sec-tight"><span></span>');
+  else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
+  ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
+  <p class="sample">Pulled from the staff notes in the master schedule. Full staff assignments will come from the staff spreadsheet.</p>`;
   return `<div class="view">
   <div class="vh"><div><h1>Staff Hub</h1><p>Staff only · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
-
-  <div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>
-  <div class="sec"><h3>My Assignments</h3></div>
-  <div class="card me"><select id="staffWho" aria-label="Your name"><option value="">Choose your name…</option>${names.map(x=>`<option ${x==staffMe?'selected':''}>${esc(x)}</option>`).join('')}</select>
-  ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:''}</div>
-  ${staffMe?`<div class="acts">${mineActs.map(g=>actCard(g)).join('')}</div>`:''}
-
-  ${staffVisits()}
-
-  <div class="sec"><h3>Up Next</h3></div>
-  <div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>
-
-
-  <div class="sec"><h3>Full Schedule</h3></div>
-  <div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
-  <div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
-
-  <p class="sample">Pulled from the staff notes in the master schedule. Full staff assignments will come from the staff spreadsheet.</p>
+  <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
+  <h2 class="ssec-title">${SEC.find(x=>x[0]==staffSec)[1]}</h2>
+  ${body}
 </div>`};
 
 R.flights=()=>{
