@@ -82,6 +82,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ros.empty{display:flex;align-items:center;gap:6px;padding:10px 0;font-weight:600;font-size:14px}
 .svctl{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .svctl select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px}
+.svrow{display:flex;gap:8px}.svrow select{flex:1}.svrow .btn{flex:none;min-height:46px}
 .svsum{margin:4px 2px 10px}.svmiss{color:#ff7a7a;font-weight:700}
 .svnames{margin:0;padding:4px 16px 12px 34px;columns:2;column-gap:18px;font-size:14px}
 .svnames li{padding:3px 0;break-inside:avoid}
@@ -1034,11 +1035,11 @@ async function loadSVS(force){
 }
 function staffVisits(){
   loadSVS();
-  const head=`<div class="sec"><h3>My Students’ Visits</h3>${SVS?'<button class="btn sm" data-svreload>Refresh</button>':''}</div>`;
+  const head='';
   if(!SVS) return head+`<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading student picks…'}</p>${svsErr?'<button class="btn sm" data-svreload style="margin-top:10px">Try Again</button>':''}</div>`;
   const regions=[...new Set(SVS.students.filter(x=>!svG||x.g==svG).map(x=>x.region).filter(Boolean))].sort();
   const ctl=`<div class="card svctl"><div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-svg="${x}" aria-pressed="${svG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
-    ${svG?`<select id="svRegion" aria-label="Region"><option value="">All regions</option>${regions.map(r=>`<option ${r==svR?'selected':''}>${esc(r)}</option>`).join('')}</select>`:'<p class="muted" style="margin:0">Choose Boys or Girls, then your region.</p>'}</div>`;
+    ${svG?`<div class="svrow"><select id="svRegion" aria-label="Region"><option value="">All regions</option>${regions.map(r=>`<option ${r==svR?'selected':''}>${esc(r)}</option>`).join('')}</select><button class="btn sm" data-svreload aria-label="Refresh picks">↻ Refresh</button></div>`:'<p class="muted" style="margin:0">Choose Boys or Girls, then your region.</p>'}</div>`;
   if(!svG) return head+ctl;
   const studs=SVS.students.filter(x=>x.g==svG&&(!svR||x.region==svR)).sort((a,b)=>a.label.localeCompare(b.label));
   const pk={};SVS.picks.forEach(p=>pk[p.id]=p.picks);
@@ -1117,7 +1118,7 @@ R.staff=()=>{
   else if(staffSec=='mine') body=`<div class="card me"><select id="staffWho" aria-label="Your name"><option value="">Choose your name…</option>${names.map(x=>`<option ${x==staffMe?'selected':''}>${esc(x)}</option>`).join('')}</select>
   ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:'<p class="muted" style="margin:0">Pick your name to see your jobs.</p>'}</div>
   ${staffMe?legend+`<div class="acts">${mineActs.map(g=>actCard(g)).join('')||'<p class="muted">No assignments yet.</p>'}</div>`:''}`;
-  else if(staffSec=='visits') body=staffVisits().replace(/^<div class="sec"><h3>My Students’ Visits<\/h3>/,'<div class="sec sec-tight"><span></span>');
+  else if(staffSec=='visits') body=staffVisits();
   else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Pulled from the staff notes in the master schedule. Full staff assignments will come from the staff spreadsheet.</p>`;
