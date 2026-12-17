@@ -26,6 +26,12 @@ const NONE = 'Not going / Chessed option';
 const DEADLINE = '';
 // Staff Hub password, kept in Project Settings > Script properties as STAFF_KEY (never in this file).
 const staffKey = () => PropertiesService.getScriptProperties().getProperty('STAFF_KEY');
+// Admin (Send Alert) password and the OneSignal REST API key, also kept in Script properties.
+const adminKey = () => PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+const osKey = () => PropertiesService.getScriptProperties().getProperty('ONESIGNAL_KEY');
+const OS_APP = '9928e184-2c25-40e0-b9c1-a90677184d52';
+const AL = 'Alerts Log';
+const SEGMENTS = { all: 'Total Users', boys: 'Boys', girls: 'Girls', staff: 'Staff' };
 
 const YESHIVAS = ['Aish Gesher', 'Derech', 'Netiv Aryeh', 'Ohr Dovid', 'Mevaseret', 'Lev HaTorah',
   'Torat Shraga', 'Lev Aharon', 'Reishit', 'Yishrei Lev'];
@@ -126,6 +132,7 @@ function state(staff) {
     students: st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })),
     options: options(),
     picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: byId[c.id].label, g: byId[c.id].g, picks: c.picks })),
+    alerts: alertRows(!!staff),
   };
 }
 
@@ -157,6 +164,50 @@ function staffRows() {
   return out;
 }
 
+
+// ---- Alerts (sent from the app's Admin section) ----
+function alertSheet() {
+  const ss = book();
+  let sh = ss.getSheetByName(AL);
+  if (!sh) {
+    sh = ss.insertSheet(AL);
+    sh.getRange(1, 1, 1, 7).setValues([['Sent', 'Title', 'Message', 'Audience', 'Sent by', 'OneSignal ID', 'Recipients']]);
+    sh.getRange(1, 1, 1, 7).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function alertRows(includeStaff) {
+  const sh = book().getSheetByName(AL);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1)
+    .filter(r => r[0] && r[2] && (includeStaff || String(r[3]) !== 'staff'))
+    .map(r => ({ at: new Date(r[0]).toISOString(), title: String(r[1]), body: String(r[2]), g: String(r[3] || 'all'), by: String(r[4] || '') }))
+    .reverse().slice(0, 50);
+}
+function sendAlert(b) {
+  const key = osKey();
+  if (!key) return { ok: false, err: 'The OneSignal key isn’t set up yet (Script properties > ONESIGNAL_KEY).' };
+  const aud = SEGMENTS[b.aud] ? b.aud : 'all';
+  const title = String(b.title || 'LAUNCH').slice(0, 60);
+  const body = String(b.body || '').trim().slice(0, 400);
+  if (!body) return { ok: false, err: 'Write a message first.' };
+  const res = UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: (/^os_v2_/.test(key) ? 'Key ' : 'Basic ') + key },
+    payload: JSON.stringify({ app_id: OS_APP, target_channel: 'push', included_segments: [SEGMENTS[aud]],
+      headings: { en: title }, contents: { en: body }, url: 'https://aviweber.github.io/launch/#news' }),
+  });
+  let j = {};
+  try { j = JSON.parse(res.getContentText()); } catch (x) {}
+  if (res.getResponseCode() >= 300 || !j.id) {
+    const why = (j.errors && JSON.stringify(j.errors)) || res.getContentText().slice(0, 200);
+    return { ok: false, err: 'OneSignal didn’t send it: ' + why };
+  }
+  alertSheet().appendRow([new Date(), title, body, aud, String(b.by || '').slice(0, 40), j.id, j.recipients || '']);
+  return { ok: true, id: j.id, recipients: j.recipients || null };
+}
+
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 function doGet() {
@@ -170,6 +221,10 @@ function doPost(e) {
     const fail = msg => json({ ok: false, err: msg });
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
+    const isAdmin = () => adminKey() && b.key === adminKey();
+    if (b.action === 'adminCheck') return isAdmin() ? json({ ok: true }) : fail('Wrong admin password.');
+    if (b.action === 'sendAlert') return isAdmin() ? json(sendAlert(b)) : fail('Wrong admin password.');
+    if (b.action === 'adminLog') return isAdmin() ? json({ ok: true, alerts: alertRows(true) }) : fail('Wrong admin password.');
     if (b.action === 'staff') return (staffKey() && b.key === staffKey()) ? json(Object.assign(state(true), { sched: staffRows() })) : fail('Wrong staff password.');
     if (!isOpen()) return fail('Visit choices are closed. Message Rabbi Locker if you need a change.');
     const s = students().find(x => x.id === b.id);
@@ -214,3 +269,6 @@ function removeChoice(id) {
   if (r) book().getSheetByName(CH).deleteRow(r.row);
 }
 function removeTestRow() { removeChoice('b_alter_henry'); }
+
+// Run once from the editor after adding the alert feature, so Google asks for the "connect to an external service" permission.
+function authorizeAlerts() { UrlFetchApp.fetch('https://onesignal.com', { muteHttpExceptions: true }); alertSheet(); }
