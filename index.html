@@ -1062,7 +1062,7 @@ document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefau
 /* ---- Admin: send alerts (separate password, checked by the Google script) ---- */
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
-const ADM_NAMES=(()=>{const order=['Launch admin','Trip leadership','Boys advisors','Girls advisors'];return order.map(g=>{const c=CONTACTS.find(x=>x.group==g);return [g,c?c.people.map(p=>p.n):[]]}).filter(x=>x[1].length)})();
+const ADM_NAMES=(()=>{const P=g=>(CONTACTS.find(x=>x.group==g)||{people:[]}).people;return [['Launch admin',P('Launch admin').map(p=>p.n)],['Trip leadership',P('Trip leadership').map(p=>p.n)],['Staff',P('Boys advisors').concat(P('Girls advisors')).filter(p=>p.r=='Staff').map(p=>p.n)]].filter(x=>x[1].length)})();
 if(admBy&&!ADM_NAMES.some(x=>x[1].includes(admBy)))admBy='';
 const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Staff Only','Staff Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
