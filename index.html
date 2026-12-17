@@ -26,6 +26,7 @@
 body[data-g=boys]{--or:#2F80EC;--br:#1D4E93;--pe:#A3C6F7}
 body[data-g=girls]{--or:#7B3AEC;--br:#442A95;--pe:#C4A8F5}
 body[data-g=staff]{--or:#14B8A6;--br:#0F766E;--pe:#99F6E4}
+body[data-g=admin]{--or:#EC4899;--br:#9D174D;--pe:#FBCFE8}
 body{--soft:color-mix(in srgb,var(--or) 18%,transparent);--glow:color-mix(in srgb,var(--or) 55%,transparent)}
 *{box-sizing:border-box;min-width:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1292,7 +1293,7 @@ function route(){
   $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
   $('#drawerLinks').innerHTML=VIEWS.map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):key=='admin'?b.hasAttribute('data-admin'):b.dataset.g==group));
-  document.body.dataset.g=key=='staff'?'staff':group;
+  document.body.dataset.g=key=='staff'?'staff':key=='admin'?'admin':group;
   $('meta[name=theme-color]').content='#0B1C3A';
   document.body.classList.remove('menu');
 }
