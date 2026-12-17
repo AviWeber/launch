@@ -146,6 +146,8 @@ if(PUSH_OK)OneSignalDeferred.push(async function(OneSignal){
 .seg button[aria-pressed=true]{background:var(--or);color:#fff}
 @media(max-width:430px){.brand small{display:none}}
 @media(max-width:400px){.brand svg{height:21px}.seg button{padding:0 7px;font-size:12.5px}.top .wrap{gap:8px}}
+@media(max-width:430px){.seg button{padding:0 6px;font-size:12px}.top .wrap{gap:6px}}
+@media(max-width:380px){.brand svg{height:18px}.seg button{padding:0 5px;font-size:11.5px}.seg{padding:2px}}
 </style>
 <header class="top">
   <div class="wrap">
@@ -155,7 +157,7 @@ if(PUSH_OK)OneSignalDeferred.push(async function(OneSignal){
       <small>Israel ’27</small>
     </a>
     <div class="seg" role="group" aria-label="Show schedule for">
-      <button data-g="all">All</button><button data-g="boys">Boys</button><button data-g="girls">Girls</button><button data-staff aria-label="Staff">Staff</button>
+      <button data-g="all">All</button><button data-g="boys">Boys</button><button data-g="girls">Girls</button><button data-staff aria-label="Staff">Staff</button><button data-admin aria-label="Admin">Admin</button>
     </div>
   </div>
 </header>
@@ -672,8 +674,8 @@ pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy
 const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const VIEWS=[
-['admin','Admin','shield'],['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
-['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock']
+['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
+['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock'],['admin','Admin','shield']
 ];
 const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Contacts','users']];
 
@@ -1289,14 +1291,15 @@ function route(){
   $('#app').innerHTML=R[key]();fitTitles();
   $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
   $('#drawerLinks').innerHTML=VIEWS.map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):b.dataset.g==group));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):key=='admin'?b.hasAttribute('data-admin'):b.dataset.g==group));
   document.body.dataset.g=key=='staff'?'staff':group;
   $('meta[name=theme-color]').content='#0B1C3A';
   document.body.classList.remove('menu');
 }
 document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-staff]'); if(sb){location.hash='staff';return}
-  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} pushTag(); route();return}
+  const ab=e.target.closest('[data-admin]'); if(ab){location.hash='admin';return}
+  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'||location.hash=='#admin'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} pushTag(); route();return}
   const sd=e.target.closest('[data-sd]'); if(sd){staffDay=+sd.dataset.sd;route();return}
   const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
   const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}
