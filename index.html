@@ -7,7 +7,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A mobile trip companion app for a teen group trip to Israel. Travelers check the daily schedule, see what's up next with a live countdown, read announcements, and find contacts, emergency numbers, hotels and safety guidelines. Midnight blue with orange accents, bottom tab bar and slide-out side menu, like a festival or conference app.">
 <meta property="og:title" content="LAUNCH · Israel 2027">
-<meta property="og:description" content="Schedule, visits, contacts and updates for the Launch Israel trip.">
+<meta property="og:description" content="Schedule, visits, contacts and alerts for the Launch Israel trip.">
 <meta property="og:image" content="https://aviweber.github.io/launch/thumb.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -654,10 +654,10 @@ pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy
 const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const VIEWS=[
-['home','Home','home'],['schedule','Schedule','cal'],['news','Updates','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
+['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
 ['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock']
 ];
-const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Updates','bell'],['contacts','Contacts','users']];
+const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Contacts','users']];
 
 let group='all';
 try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
@@ -760,9 +760,9 @@ R.home=()=>{
     ${hero}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
-    ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Update</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p><span class="pinmore">All updates →</span></a>`:''}
+    ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Alert</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p><span class="pinmore">All alerts →</span></a>`:''}
     <div class="grid">
-      ${[['schedule','Schedule','cal'],['visits','Visits','school'],['news','Updates','bell'],['contacts','Contacts','users'],['hotels','Hotels','bed'],['safety','Security','shield'],['flights','Flights','plane'],['emergency','Emergency','sos']].map(([h,l,k])=>`<a class="tile ${h=='emergency'?'sos':''}" href="#${h}"><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#FF6B1F')}</span>${l}</a>`).join('')}
+      ${[['schedule','Schedule','cal'],['visits','Visits','school'],['news','Alerts','bell'],['contacts','Contacts','users'],['hotels','Hotels','bed'],['safety','Security','shield'],['flights','Flights','plane'],['emergency','Emergency','sos']].map(([h,l,k])=>`<a class="tile ${h=='emergency'?'sos':''}" href="#${h}"><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#FF6B1F')}</span>${l}</a>`).join('')}
     </div>
     <div class="sec"><h3>Coming Up</h3><a href="#schedule" data-day="${today}">Full Schedule</a></div>
     ${upcoming.map(e=>`<div class="mini"><time>${ft(e.t)}</time><span class="mt">${esc(tc(e.title))} ${gtag(e.g)}<br><small class="muted">${DAYS[e.d]}${e.loc?' · '+esc(e.loc):''}</small>${places(e).length>1?mapBtns(e):''}</span>${places(e).length>1?'':mapPin(e)}</div>`).join('')}
@@ -786,7 +786,7 @@ R.schedule=()=>{
 };
 let newsF='all';
 R.news=()=>`<div class="view">
-  <div class="vh"><div><h1>Updates</h1><p>Every trip alert lands here too · Newest first</p></div></div>
+  <div class="vh"><div><h1>Alerts</h1><p>Every trip alert, newest first</p></div></div>
   <div class="filt">${['all','urgent','reminder','fyi'].map(f=>`<button data-f="${f}" aria-pressed="${f==newsF}">${{all:'All',urgent:'Urgent',reminder:'Reminders',fyi:'FYI'}[f]}</button>`).join('')}</div>
   <div class="news">${myNews().filter(x=>newsF=='all'||x.tag==newsF).map(x=>`<article class="card"><span class="tag t-${x.tag}">${x.tag=='fyi'?'FYI':x.tag[0].toUpperCase()+x.tag.slice(1)}</span>${x.g&&x.g!='all'?' '+gtag(x.g):''}<span class="when">Sent ${esc(sentAt(x.at))}</span><h3>${esc(tc(x.title))}</h3><p>${esc(x.body)}</p></article>`).join('')}</div>
   <p class="sample">Sample announcements to show the layout.</p>
