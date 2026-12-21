@@ -164,7 +164,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
 .adm-log{display:grid;gap:10px}
 .adm-ciform{display:grid;gap:14px;margin-top:6px}
-.adm-chk{flex-direction:row!important;align-items:center;gap:10px!important;font-size:14px!important;color:#fff!important}.adm-chk input{width:20px;height:20px;min-height:0}
+.adm .adm-sw{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);cursor:pointer}
+.adm-sw b{display:block;color:#fff;font-size:15px}.adm-sw small{display:block;color:var(--mute);font-weight:500;font-size:12.5px;margin-top:2px}
+.adm .adm-sw input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;min-height:0;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:background .2s}
+.adm-sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.adm-sw input:checked{background:var(--or)}.adm-sw input:checked::after{transform:translateX(20px)}
+.adm-sw input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .adm-cilist{list-style:none;margin:0;padding:0}
 .adm-ci{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .adm-ci>span:first-child{flex:1;min-width:0}.adm-ci b{display:block}.adm-ci small{color:var(--mute)}
@@ -1240,7 +1245,7 @@ function admCICard(){
     <div><b class="ci-lbl">Who should be there?</b><div class="ch-g ci-who">${[['all','Everyone'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-admciwho="${k}" aria-pressed="${admCIWho==k}">${t}</button>`).join('')}</div></div>
     <label><span>Region <span class="muted">(optional)</span></span><select id="admCIReg"><option value="">All regions</option>${(admCI.regions||[]).map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>
     ${(admCI.buses||[]).length?`<label><span>Bus <span class="muted">(optional)</span></span><select id="admCIBus"><option value="">All buses</option>${admCI.buses.map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>`:''}
-    <label class="adm-chk"><input type="checkbox" id="admCINotify" ${admCINotify?'checked':''}> Send staff a push alert that it’s open</label>
+    <label class="adm-sw"><span><b>Alert staff</b><small>Send staff a push notification that it’s open</small></span><input type="checkbox" role="switch" id="admCINotify" ${admCINotify?'checked':''}></label>
     ${msg}
     <button class="btn or big" type="submit" ${admCIBusy?'disabled':''}>${admCIBusy?'Working…':'Start Check-In'}</button>
   </form>
