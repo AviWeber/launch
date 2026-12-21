@@ -1663,7 +1663,7 @@ async function faceUnlock(r){
 }
 function faceOffer(r){
   if(!faceAvail||faceOn(r)||faceNo(r)) return '';
-  return `<section class="card faceoffer"><span class="fo-ic">${ic('scanface','#fff',24)}</span><div><b>Use ${FACE_NAME}?</b><small>Open ${r=='admin'?'Admin':'Staff Hub'} with your face instead of the password.</small>
+  return `<section class="card faceoffer"><span class="fo-ic">${ic('scanface','#fff',24)}</span><div><b>Use ${FACE_NAME}?</b><small>Open ${r=='admin'?'Admin':'Staff Hub'} with ${isIOS?'your face':'your fingerprint'} instead of the password.</small>
     <div class="row"><button class="btn or sm" data-faceon="${r}">Turn On</button><button class="btn sm" data-faceno="${r}">Not Now</button></div>${faceErr?`<p class="err">${esc(faceErr)}</p>`:''}</div></section>`;
 }
 function faceGate(r){
