@@ -6,6 +6,8 @@
  *   Team Boys / Team Girls : the student lists (Last name | First name | Region)
  *   Visit Options          : which schools are open in which slot (edit freely)
  *   Visit Choices          : one row per student, written by the app
+ *   Student Links          : each student's private code + personal login link (add Phone / Email / Bus here)
+ *   Check-In Lists/Check-Ins : attendance lists made in the Staff Hub, and every scan
  *
  * Run setup() once to create the Visit Options and Visit Choices tabs.
  * Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
@@ -32,6 +34,16 @@ const osKey = () => PropertiesService.getScriptProperties().getProperty('ONESIGN
 const OS_APP = '9928e184-2c25-40e0-b9c1-a90677184d52';
 const AL = 'Alerts Log';
 const SEGMENTS = { all: 'Total Users', boys: 'Boys', girls: 'Girls', staff: 'Staff' };
+
+// ---- Personal links & check-ins ----
+const LINKS = 'Student Links';
+const CIL = 'Check-In Lists';
+const CI = 'Check-Ins';
+const APP_URL = 'https://aviweber.github.io/launch/';
+// While false, the public app no longer lists student names (kids log in with their personal link instead).
+const PUBLIC_NAMES = true;
+const LH = ['Name', 'Group', 'Region', 'Bus', 'Phone', 'Email', 'Code', 'Personal link', 'First login', 'Last seen', 'Student ID'];
+const LC = {}; LH.forEach((h, i) => { LC[h] = i; });
 
 const YESHIVAS = ['Aish Gesher', 'Derech', 'Netiv Aryeh', 'Ohr Dovid', 'Mevaseret', 'Lev HaTorah',
   'Torat Shraga', 'Lev Aharon', 'Reishit', 'Yishrei Lev'];
@@ -129,9 +141,9 @@ function state(staff) {
     open: isOpen(),
     deadline: DEADLINE,
     regions,
-    students: st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })),
+    students: (staff || PUBLIC_NAMES) ? st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })) : [],
     options: options(),
-    picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: byId[c.id].label, g: byId[c.id].g, picks: c.picks })),
+    picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     alerts: alertRows(!!staff),
   };
 }
@@ -208,6 +220,157 @@ function sendAlert(b) {
   return { ok: true, id: j.id, recipients: j.recipients || null };
 }
 
+
+// ---- Student Links: one private code per student (the personal login link) ----
+const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function newCode(used) {
+  for (;;) {
+    let c = '';
+    for (let i = 0; i < 6; i++) c += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
+    if (!used[c]) { used[c] = true; return c.slice(0, 3) + '-' + c.slice(3); }
+  }
+}
+function linkSheet() {
+  const ss = book();
+  let sh = ss.getSheetByName(LINKS);
+  if (!sh) {
+    sh = ss.insertSheet(LINKS);
+    sh.getRange(1, 1, 1, LH.length).setValues([LH]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(1, 170); sh.setColumnWidth(8, 330);
+  }
+  return sh;
+}
+// Adds any new students (with a fresh code) and keeps name/group/region in step with Team Boys / Team Girls.
+// Phone, Email and Bus are typed in by staff and never overwritten.
+function syncLinks() {
+  const sh = linkSheet();
+  const st = students();
+  const v = sh.getDataRange().getValues();
+  const rows = v.slice(1);
+  const used = {};
+  rows.forEach(r => { const c = normCode(r[LC['Code']]); if (c) used[c] = true; });
+  const at = {};
+  rows.forEach((r, i) => { const id = String(r[LC['Student ID']] || ''); if (id) at[id] = i; });
+  let changed = false;
+  st.forEach(s => {
+    const grp = s.g === 'boys' ? 'Boys' : 'Girls';
+    if (at[s.id] !== undefined) {
+      const r = rows[at[s.id]];
+      if (r[0] !== s.label || r[1] !== grp || r[2] !== s.region) { r[0] = s.label; r[1] = grp; r[2] = s.region; changed = true; }
+      if (!normCode(r[LC['Code']])) { const c = newCode(used); r[LC['Code']] = c; r[LC['Personal link']] = APP_URL + '#k=' + c; changed = true; }
+    } else {
+      const c = newCode(used);
+      const r = new Array(LH.length).fill('');
+      r[0] = s.label; r[1] = grp; r[2] = s.region; r[LC['Code']] = c; r[LC['Personal link']] = APP_URL + '#k=' + c; r[LC['Student ID']] = s.id;
+      at[s.id] = rows.length; rows.push(r); changed = true;
+    }
+  });
+  if (changed && rows.length) {
+    // Only write the columns the script owns, so typed-in Phone / Email / Bus are never touched
+    sh.getRange(2, 1, rows.length, 3).setValues(rows.map(r => r.slice(0, 3)));
+    sh.getRange(2, LC['Code'] + 1, rows.length, 2).setValues(rows.map(r => [r[LC['Code']], r[LC['Personal link']]]));
+    sh.getRange(2, LC['Student ID'] + 1, rows.length, 1).setValues(rows.map(r => [r[LC['Student ID']]]));
+  }
+  const byId = {};
+  st.forEach(s => { byId[s.id] = s; });
+  return rows.map((r, i) => {
+    const s = byId[String(r[LC['Student ID']])];
+    if (!s) return null;
+    return { row: i + 2, id: s.id, first: s.first, last: s.last, name: s.label, g: s.g, region: s.region,
+      bus: String(r[LC['Bus']] || '').trim(), phone: String(r[LC['Phone']] || '').trim(), email: String(r[LC['Email']] || '').trim(),
+      code: String(r[LC['Code']]), login: r[LC['First login']] ? new Date(r[LC['First login']]).toISOString() : '',
+      seen: r[LC['Last seen']] ? new Date(r[LC['Last seen']]).toISOString() : '' };
+  }).filter(Boolean);
+}
+// Cached copy for the busy check-in screens (refreshed every 2 minutes or after a login)
+function links(fresh) {
+  const cache = CacheService.getScriptCache();
+  if (!fresh) { const c = cache.get('links'); if (c) return JSON.parse(c); }
+  const L = syncLinks();
+  try { cache.put('links', JSON.stringify(L), 120); } catch (x) {}
+  return L;
+}
+function kidByCode(code) {
+  const c = normCode(code);
+  if (c.length !== 6) return null;
+  return links().find(k => normCode(k.code) === c) || links(true).find(k => normCode(k.code) === c) || null;
+}
+function login(b) {
+  const k = kidByCode(b.code);
+  if (!k) return { ok: false, err: 'That link didn’t work. Ask Rabbi Locker for your personal link.' };
+  const sh = linkSheet();
+  const now = new Date();
+  if (!k.login) sh.getRange(k.row, LC['First login'] + 1).setValue(now);
+  sh.getRange(k.row, LC['Last seen'] + 1).setValue(now);
+  CacheService.getScriptCache().remove('links');
+  return { ok: true, kid: { id: k.id, first: k.first, last: k.last, name: k.name, g: k.g, region: k.region, bus: k.bus, code: k.code } };
+}
+
+// ---- Check-ins (staff scan My Pass codes) ----
+const CIL_H = ['List ID', 'Name', 'Who', 'Region', 'Bus', 'Created by', 'Created', 'Closed'];
+const CI_H = ['Time', 'Check-in', 'Student', 'Group', 'Scanned by', 'How', 'List ID', 'Student ID'];
+function tab(name, head) {
+  const ss = book();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function ciLists() {
+  const v = tab(CIL, CIL_H).getDataRange().getValues().slice(1);
+  return v.map((r, i) => ({ row: i + 2, id: String(r[0]), name: String(r[1]), who: String(r[2] || 'all'), region: String(r[3] || ''),
+    bus: String(r[4] || ''), by: String(r[5] || ''), at: r[6] ? new Date(r[6]).toISOString() : '', closed: !!r[7] })).filter(l => l.id);
+}
+function ciRecs() {
+  const v = tab(CI, CI_H).getDataRange().getValues().slice(1);
+  return v.map((r, i) => ({ row: i + 2, at: r[0] ? new Date(r[0]).toISOString() : '', ci: String(r[6]), id: String(r[7]), by: String(r[4] || ''), m: String(r[5] || '') }))
+    .filter(x => x.ci && x.id);
+}
+function ciState() {
+  const L = ciLists();
+  const keep = {};
+  const dayAgo = Date.now() - 36 * 3600 * 1000;
+  L.forEach(l => { if (!l.closed || new Date(l.at).getTime() > dayAgo) keep[l.id] = true; });
+  return { lists: L.filter(l => keep[l.id]).map(l => { const o = Object.assign({}, l); delete o.row; return o; }),
+    recs: ciRecs().filter(r => keep[r.ci]).map(r => ({ at: r.at, ci: r.ci, id: r.id, by: r.by, m: r.m })) };
+}
+function ciSync(b) {
+  const lists = ciLists();
+  const known = {}; lists.forEach(l => { known[l.id] = l; });
+  const cl = tab(CIL, CIL_H);
+  (b.create || []).forEach(n => {
+    const id = String(n.id || '').slice(0, 20);
+    if (!id || known[id]) return;
+    const row = [id, String(n.name || 'Check-in').slice(0, 60), ['boys', 'girls'].includes(n.who) ? n.who : 'all',
+      String(n.region || '').slice(0, 60), String(n.bus || '').slice(0, 20), String(n.by || '').slice(0, 40), new Date(n.at || Date.now()), ''];
+    cl.appendRow(row);
+    known[id] = { id, name: row[1], row: cl.getLastRow() };
+  });
+  (b.close || []).forEach(id => { const l = known[id]; if (l && l.row && !l.closed) cl.getRange(l.row, 8).setValue(new Date()); });
+  const recs = ciRecs();
+  const have = {}; recs.forEach(r => { have[r.ci + '|' + r.id] = r; });
+  const kids = {}; links().forEach(k => { kids[k.id] = k; });
+  const sh = tab(CI, CI_H);
+  const add = [];
+  (b.items || []).forEach(it => {
+    const k = kids[it.id], l = known[it.ci];
+    if (!k || !l || have[it.ci + '|' + it.id]) return;
+    have[it.ci + '|' + it.id] = true;
+    add.push([new Date(it.at || Date.now()), l.name, k.name, k.g === 'boys' ? 'Boys' : 'Girls', String(it.by || '').slice(0, 40), it.m === 'hand' ? 'By hand' : 'Scan', it.ci, it.id]);
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+  // Undo: remove a check-in (bottom-up so row numbers stay right)
+  const del = [];
+  (b.undo || []).forEach(u => { const r = have[u.ci + '|' + u.id]; if (r && r.row) del.push(r.row); });
+  del.sort((a, c) => c - a).forEach(r => sh.deleteRow(r));
+  return Object.assign({ ok: true }, ciState());
+}
+// Staff roster for check-ins (codes are only sent with the staff password)
+function roster() {
+  return links().map(k => ({ id: k.id, name: k.name, g: k.g, region: k.region, bus: k.bus, phone: k.phone, code: normCode(k.code), login: k.login }));
+}
+
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 function doGet() {
@@ -215,21 +378,34 @@ function doGet() {
 }
 
 function doPost(e) {
+  const fail = msg => json({ ok: false, err: msg });
+  let b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
+  const isStaff = () => staffKey() && b.key === staffKey();
+  // Quick staff read for the check-in screen (no lock needed)
+  if (b.action === 'ciState') return isStaff() ? json(Object.assign({ ok: true }, ciState())) : fail('Wrong staff password.');
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(20000);
   try {
-    const fail = msg => json({ ok: false, err: msg });
-    let b;
-    try { b = JSON.parse(e.postData.contents); } catch (x) { return fail('Something went wrong. Please try again.'); }
+    if (b.action === 'login') return json(login(b));
+    if (b.action === 'ciSync') return isStaff() ? json(ciSync(b)) : fail('Wrong staff password.');
     const isAdmin = () => adminKey() && b.key === adminKey();
     if (b.action === 'adminCheck') return isAdmin() ? json({ ok: true }) : fail('Wrong admin password.');
     if (b.action === 'sendAlert') return isAdmin() ? json(sendAlert(b)) : fail('Wrong admin password.');
     if (b.action === 'adminLog') return isAdmin() ? json({ ok: true, alerts: alertRows(true) }) : fail('Wrong admin password.');
-    if (b.action === 'staff') return (staffKey() && b.key === staffKey()) ? json(Object.assign(state(true), { sched: staffRows() })) : fail('Wrong staff password.');
+    if (b.action === 'staff') return isStaff() ? json(Object.assign(state(true), { sched: staffRows(), roster: roster() }, ciState())) : fail('Wrong staff password.');
     if (!isOpen()) return fail('Visit choices are closed. Message Rabbi Locker if you need a change.');
-    const s = students().find(x => x.id === b.id);
-    if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');
-    if (norm(b.region) !== norm(s.region)) {
+    let s;
+    if (b.code) {
+      // Logged in with a personal link: the code proves who it is
+      const k = kidByCode(b.code);
+      s = k && students().find(x => x.id === k.id);
+      if (!s) return fail('Your login didn’t work. Open your personal link again, or message Rabbi Locker.');
+    } else {
+      s = students().find(x => x.id === b.id);
+      if (!s) return fail('We couldn’t find that name. Message Rabbi Locker.');
+    }
+    if (!b.code && norm(b.region) !== norm(s.region)) {
       return fail('We have a different region on file for ' + s.label + '. Double-check it, or message Rabbi Locker.');
     }
     const opts = options().filter(o => o.g === s.g);
@@ -269,6 +445,9 @@ function removeChoice(id) {
   if (r) book().getSheetByName(CH).deleteRow(r.row);
 }
 function removeTestRow() { removeChoice('b_alter_henry'); }
+
+// Run once from the editor to build the Student Links tab right away (it also builds itself on first use).
+function buildStudentLinks() { links(true); tab(CIL, CIL_H); tab(CI, CI_H); }
 
 // Run once from the editor after adding the alert feature, so Google asks for the "connect to an external service" permission.
 function authorizeAlerts() { UrlFetchApp.fetch('https://onesignal.com', { muteHttpExceptions: true }); alertSheet(); }
