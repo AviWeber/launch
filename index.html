@@ -93,6 +93,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .smenu button{display:flex;align-items:center;gap:7px;min-height:52px;padding:0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14.5px;text-align:left;color:#fff;white-space:nowrap;overflow:hidden}
 @media (max-width:430px){.smenu button{font-size:13px;gap:6px;padding:0 9px;letter-spacing:-.15px}.smenu button svg{width:16px;height:16px}}
 .smenu button svg{flex:none}
+.smenu button:nth-child(5){grid-column:1/-1;justify-content:center}
 .smenu button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
 .ssec-title{font-size:26px;margin:0 2px 12px}
 .sec-tight{margin-top:0}
@@ -124,6 +125,53 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .al{padding:12px 14px;margin-bottom:8px}.al-h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--or)}.al-h time{color:var(--mute)}
 .al p{margin:4px 0}
 .lockcard form{display:grid;gap:10px;margin-top:10px}
+.kidbar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none}
+.kidbar .kb-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--or);flex:none}
+.kidbar b{display:block;font-size:16px}.kidbar small{color:var(--mute);font-size:12.5px}
+.kidbar .kb-go{margin-left:auto;font-weight:800;font-size:13px;color:var(--pe);white-space:nowrap}
+.pass{background:#fff;color:#0B1C3A;border-radius:24px;padding:22px 20px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.pass-qr{width:min(78vw,300px);margin:0 auto}.pass-qr svg{width:100%;height:auto;display:block}
+.pass h2{margin:12px 0 2px;font-size:28px;color:#0B1C3A}.pass-meta{margin:0;color:#4a5875;font-weight:600}
+.pass-code{margin:10px 0 0;font:800 22px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;color:#0B1C3A}
+.pass-tip{text-align:center;margin-top:14px}
+.kidme{display:flex;align-items:center;gap:6px;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:120;background:#fff;color:#0B1C3A;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center;transition:opacity .5s}
+.toast.out{opacity:0}
+.ci-by{margin-bottom:12px}.ci-by label,.ci-new label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.ci-by select,.ci-new select,.ci-new input,.ci-search{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px;width:100%}
+.ci-new{display:grid;gap:14px}.ci-new h3{margin:0}.ci-lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}.ci-who{grid-template-columns:1fr 1fr 1fr}
+.ci-cards{display:grid;gap:10px}
+.ci-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;font:inherit}
+.ci-cn{flex:1;min-width:0}.ci-cn b{display:block;font-size:16px}.ci-cn small{color:var(--mute)}
+.ci-cc{font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}.ci-cc.ok{background:rgba(76,211,155,.18);color:var(--green)}.ci-cc.warn{background:rgba(255,184,77,.16);color:#FFB84D}
+.ci-closed{margin-top:12px}.ci-closed summary{color:var(--mute);font-weight:700;cursor:pointer;margin-bottom:10px}
+.ci-back{margin-bottom:10px}
+.ci-head h3{margin:0;font-size:22px}.ci-head p{margin:2px 0 10px}
+.ci-count{display:flex;align-items:baseline;gap:8px}.ci-count b{font:800 44px/1 var(--hd)}.ci-count span{color:var(--mute);font-weight:600}
+.ci-bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:10px 0 14px}.ci-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.ci-scanbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.ci-sync{margin:10px 0 0;font-size:13px;font-weight:700}.ci-sync.warn{color:#FFB84D}
+.ci-tabs{grid-template-columns:1fr 1fr 1fr;margin:14px 0 10px}.ci-n2{opacity:.75;font-weight:700}
+.ci-search{margin-bottom:10px}
+.ci-list{list-style:none;margin:0;padding:0}
+.ci-k{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ci-n{flex:1;min-width:0}.ci-n b{display:block}.ci-n small{color:var(--mute);font-size:12.5px}.ci-n em{color:#FFB84D;font-style:normal}
+.ci-t{text-align:right;white-space:nowrap}.ci-t b{display:block;color:var(--green)}.ci-t small{color:var(--mute);font-size:12px}
+.ci-hand{min-height:38px;padding:0 12px;border-radius:10px;background:var(--or);color:#fff;font-weight:800;white-space:nowrap}
+.ci-undo{min-height:34px;padding:0 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:12.5px}
+.ci-wa{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--bg2)}
+.ci-empty{padding:16px 0;color:var(--mute);text-align:center}
+.ci-close{margin-top:16px;width:100%}
+.ci-logins details{margin-top:6px}.ci-logins summary{font-weight:700;cursor:pointer;color:var(--pe)}
+.scanner{position:fixed;inset:0;z-index:130;background:#000;display:flex;flex-direction:column}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc-frame{position:absolute;left:50%;top:44%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.sc-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 18px 12px;color:#fff}
+.sc-top b{font-size:17px}.sc-count{font-weight:800;color:var(--green)}
+.sc-res{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 96px);padding:16px;border-radius:18px;background:rgba(11,28,58,.92);color:#fff;font-size:17px;text-align:center;display:grid;gap:10px}
+.sc-res.ok{background:#14804f}.sc-res.warn{background:#9a5b06}.sc-res.bad{background:#a32a2c}
+.sc-res button{min-height:42px;border-radius:12px;background:#fff;color:#0B1C3A;font-weight:800}
+.sc-done{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 28px);min-height:52px;padding:0 40px;border-radius:999px;background:#fff;color:#0B1C3A;font-weight:800;font-size:17px}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -131,7 +179,7 @@ window.PUSH_OK=location.hostname=='aviweber.github.io';
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 if(PUSH_OK)OneSignalDeferred.push(async function(OneSignal){
   await OneSignal.init({appId:"9928e184-2c25-40e0-b9c1-a90677184d52",serviceWorkerPath:"/launch/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/launch/"},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
-  window.OS=OneSignal; OneSignal.User.PushSubscription.addEventListener('change',()=>{pushTag();window.route&&route()}); typeof pushTag=='function'&&pushTag(); window.route&&route();
+  window.OS=OneSignal; OneSignal.User.PushSubscription.addEventListener('change',()=>{pushTag();window.route&&route()}); typeof pushTag=='function'&&pushTag(); typeof osLogin=='function'&&osLogin(); window.route&&route();
 });
 </script>
 </head>
@@ -660,6 +708,8 @@ const SAFETY = [
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
+qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
+scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
 home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
@@ -677,7 +727,7 @@ pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy
 const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const VIEWS=[
-['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
+['home','Home','home'],['pass','My Pass','qr'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
 ['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock'],['admin','Admin','shield']
 ];
 const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Contacts','users']];
@@ -686,7 +736,7 @@ let group='all';
 try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,staff:st?'yes':'no',visits:(()=>{try{return localStorage.getItem('launch-visit-id')?'done':'no'}catch(e){return 'no'}})()})}catch(e){}}
+function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,kid:KID?'yes':'no',staff:st?'yes':'no',visits:(()=>{try{return localStorage.getItem('launch-visit-id')?'done':'no'}catch(e){return 'no'}})()})}catch(e){}}
 function alertsCard(){
   if(!window.PUSH_OK) return '';
   if(isIOS&&!standalone) return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>On iPhone, tap Share → Add to Home Screen, open LAUNCH from your home screen, then turn on alerts here.</small></div></div>`;
@@ -697,7 +747,7 @@ function alertsCard(){
   return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>Schedule changes and updates, straight to your phone.</small></div><button data-push>Turn On</button></div>`;
 }
 
-function groupPicker(){let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
+function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
   const d=document.createElement('div');d.className='pick';
   const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
@@ -780,6 +830,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
+    ${KID?`<a class="kidbar" href="#pass"><span class="kb-ic">${ic('qr','#fff',22)}</span><span><b>Hi ${esc(KID.first)} 👋</b><small>Tap for My Pass, your check-in code</small></span><span class="kb-go">My Pass →</span></a>`:''}
     ${hero}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
@@ -928,6 +979,60 @@ let VS=null, vsErr=false, vsLoading=false, vsBusy=false, vsMsg='', vEdit=false, 
 let myVid=null; try{myVid=localStorage.getItem('launch-visit-id')}catch(e){}
 try{VS=JSON.parse(localStorage.getItem('launch-vs')||'null')}catch(e){}
 const vf={g:null,id:'',region:'',picks:{}};
+
+/* ---- personal link login (#k=CODE) + My Pass ---- */
+const APP_URL='https://aviweber.github.io/launch/';
+let KID=null, kidPending=null, kidErr='';
+try{KID=JSON.parse(localStorage.getItem('launch-kid')||'null')}catch(e){}
+{const m=(location.hash||'').match(/^#k=([A-Za-z0-9-]{6,8})/);if(m){kidPending=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){location.hash='home'}}}
+if(!kidPending){try{kidPending=localStorage.getItem('launch-kid-pending')}catch(e){}}
+function osLogin(){try{if(window.OS&&KID)OS.login(KID.id)}catch(e){}}
+function loadScript(src){return new Promise((ok,no)=>{const x=document.querySelector(`script[src="${src}"]`);if(x){if(x.dataset.ok)ok();else{x.addEventListener('load',ok);x.addEventListener('error',no)}return}const t=document.createElement('script');t.src=src;t.onload=()=>{t.dataset.ok=1;ok()};t.onerror=no;document.head.appendChild(t)})}
+async function makePass(){
+  if(!KID) return;
+  try{await loadScript('vendor/qrcode.min.js');const q=qrcode(0,'M');q.addData(APP_URL+'#k='+KID.code);q.make();
+    const svg=q.createSvgTag({cellSize:8,margin:2,scalable:true});localStorage.setItem('launch-pass',svg);if(location.hash=='#pass')route()}catch(e){}
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3200)}
+async function kidLogin(code,quiet){
+  try{
+    const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',code})});
+    const j=await r.json();
+    try{localStorage.removeItem('launch-kid-pending')}catch(x){}
+    kidPending=null;
+    if(j.ok){
+      const isNew=!KID||KID.id!=j.kid.id;
+      KID=j.kid;group=KID.g;myVid=KID.id;
+      try{localStorage.setItem('launch-kid',JSON.stringify(KID));localStorage.setItem('launch-group',group);localStorage.setItem('launch-visit-id',KID.id)}catch(x){}
+      document.querySelector('.pick')?.remove();
+      osLogin();pushTag();
+      if(isNew||!localStorage.getItem('launch-pass'))makePass();
+      if(!quiet)toast('Welcome, '+KID.first+' 👋 You’re logged in.');
+      route();
+    } else if(!quiet||j.err){
+      if(quiet&&KID&&normCode(KID.code)==normCode(code)){KID=null;try{localStorage.removeItem('launch-kid');localStorage.removeItem('launch-pass')}catch(x){}}
+      kidErr=j.err||'That link didn’t work.';route();if(!quiet){toast(kidErr);groupPicker()}
+    }
+  }catch(e){
+    // Offline: try again next time the app opens
+    if(!quiet){try{localStorage.setItem('launch-kid-pending',code)}catch(x){}toast('No connection. We’ll log you in once you’re online.');kidPending=null;groupPicker();kidPending=code}
+  }
+}
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+R.pass=()=>{
+  if(!KID) return `<div class="view"><div class="lockcard card">${ic('qr','#FF6B1F',36)}<h1>My Pass</h1><p class="muted">Open the personal link you got by text or email to log in. Your check-in code will show up here.</p></div></div>`;
+  let svg='';try{svg=localStorage.getItem('launch-pass')||''}catch(e){}
+  if(!svg) makePass();
+  return `<div class="view">
+  <div class="vh"><div><h1>My Pass</h1><p>Show this to staff at every check-in</p></div></div>
+  <section class="pass">
+    <div class="pass-qr">${svg||'<p class="muted">Loading your code…</p>'}</div>
+    <h2>${esc(KID.name)}</h2>
+    <p class="pass-meta">${KID.g=='boys'?'Boys':'Girls'}${KID.region?' · '+esc(KID.region):''}${KID.bus?' · '+esc(KID.bus):''}</p>
+    <p class="pass-code">${esc(KID.code)}</p>
+  </section>
+  <p class="muted pass-tip">Turn your screen brightness up so it scans fast. Keep this code to yourself: it’s your login.</p>
+</div>`};
 async function loadVS(force){
   if(!VISITS_API||vsLoading) return;
   if(!force&&VS&&Date.now()-vsAt<60000) return;
@@ -938,7 +1043,7 @@ async function loadVS(force){
   vsLoading=false;
   const h=location.hash||'#home';if(h.startsWith('#visits')||h=='#home'||h=='#news')route();
 }
-const vGroup=()=>group=='boys'||group=='girls'?group:vf.g;
+const vGroup=()=>KID?KID.g:group=='boys'||group=='girls'?group:vf.g;
 const vKind=g=>g=='boys'?'Yeshiva':'Seminary';
 const vTaken=(slot,school,except)=>VS.picks.filter(p=>p.id!=except&&p.picks[slot]==school).length;
 function chooseCard(){
@@ -957,10 +1062,10 @@ function chooseCard(){
   return `<section class="card choose">${head(`Pick which ${kind.toLowerCase()} you want to visit at each of the 4 visit times, then tap Submit. It takes one minute, and you can change your picks later.`)}
   <form id="vChoose" novalidate>
    <div class="ch-step"><span class="n">1</span><div><b>Who Are You?</b>
-    ${group=='boys'||group=='girls'?'':`<div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vg="${x}" aria-pressed="${g==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>`}
+    ${KID?`<p class="kidme">${ic('users','#4cd39b',16)} Signed in as <b>${esc(KID.name)}</b></p>`:`${group=='boys'||group=='girls'?'':`<div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vg="${x}" aria-pressed="${g==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>`}
     ${g?`<label>Your name<select id="vfName"><option value="">Choose your name…</option>${studs.map(s=>`<option value="${esc(s.id)}" ${vf.id==s.id?'selected':''}>${esc(s.label)}</option>`).join('')}</select></label>
     <label>Your region<select id="vfRegion"><option value="">Choose your region…</option>${VS.regions.map(r=>`<option ${vf.region==r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
-    <small class="muted">Don’t see your name? WhatsApp Rabbi Locker below.</small>`:'<small class="muted">Tap Boys or Girls first.</small>'}
+    <small class="muted">Don’t see your name? WhatsApp Rabbi Locker below.</small>`:'<small class="muted">Tap Boys or Girls first.</small>'}`}
    </div></div>
    ${g?`<div class="ch-step"><span class="n">2</span><div><b>Pick a ${kind} for Each Time</b>
     ${SLOTS.map(sl=>`<label>${sl.label}<select data-vslot="${sl.id}"><option value="">Choose…</option>${opts(sl.id).map(o=>{const full=o.spots!=null&&vTaken(sl.id,o.school,vf.id)>=o.spots;return `<option value="${esc(o.school)}" ${vf.picks[sl.id]==o.school?'selected':''} ${full&&vf.picks[sl.id]!=o.school?'disabled':''}>${esc(o.school)}${o.time?' · '+esc(o.time):''}${full?' (Full)':''}</option>`}).join('')}</select></label>`).join('')}
@@ -974,15 +1079,16 @@ function chooseCard(){
 }
 async function submitVisits(){
   const g=vGroup(); vsMsg='';
+  if(KID) vf.id=KID.id;
   if(!vf.id){vsMsg='Choose your name.';return route()}
-  if(!vf.region){vsMsg='Choose your region.';return route()}
+  if(!KID&&!vf.region){vsMsg='Choose your region.';return route()}
   const miss=SLOTS.find(sl=>!vf.picks[sl.id]);
   if(miss){vsMsg='Choose a '+vKind(g).toLowerCase()+' for '+miss.label+'.';return route()}
   const seen={};
   for(const sl of SLOTS){const v=vf.picks[sl.id];if(v!=NOT_GOING){if(seen[v]){vsMsg='You picked '+v+' twice. Choose a different one for '+sl.label+'.';return route()}seen[v]=1}}
   vsBusy=true;route();
   try{
-    const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:vf.id,region:vf.region,picks:vf.picks})});
+    const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(KID?{code:KID.code,picks:vf.picks}:{id:vf.id,region:vf.region,picks:vf.picks})});
     const j=await r.json();
     if(j.ok){
       myVid=j.id;try{localStorage.setItem('launch-visit-id',j.id)}catch(x){}
@@ -1172,7 +1278,7 @@ async function loadSVS(force){
   if(SVS&&!SVS.cached&&!force) return;
   svsBusy=true;
   try{const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staff',key:staffPwMem})});const j=await r.json();
-    if(j.ok&&j.students&&j.students.some(x=>x.region!==undefined)){SVS=j;svsErr='';try{localStorage.setItem('launch-staff-sched',JSON.stringify(j.sched||[]))}catch(x){}}else svsErr=j.err||'Couldn’t load student picks.'}
+    if(j.ok&&j.students&&j.students.some(x=>x.region!==undefined)){SVS=j;svsErr='';try{localStorage.setItem('launch-staff-sched',JSON.stringify(j.sched||[]))}catch(x){}if(j.roster){ROSTER=j.roster;try{localStorage.setItem('launch-roster',JSON.stringify(ROSTER))}catch(x){}}if(j.lists){CIS={lists:j.lists,recs:j.recs};saveCI()}}else svsErr=j.err||'Couldn’t load student picks.'}
   catch(e){svsErr='Couldn’t load student picks. Check your connection.'}
   svsBusy=false; if((location.hash||'')=='#staff') route();
 }
@@ -1206,6 +1312,203 @@ document.addEventListener('click',e=>{
   route();
 });
 document.addEventListener('change',e=>{if(e.target.id=='svRegion'){svR=e.target.value;try{localStorage.setItem('launch-sv-r',svR)}catch(x){}route()}});
+
+
+/* ---- Check-In & Attendance (staff scan each kid's My Pass) ---- */
+let ROSTER=[];try{ROSTER=JSON.parse(localStorage.getItem('launch-roster')||'[]')}catch(e){}
+let CIS={lists:[],recs:[]};try{CIS=JSON.parse(localStorage.getItem('launch-cis')||'null')||CIS}catch(e){}
+let CIQ={create:[],items:[],undo:[],close:[]};try{CIQ=Object.assign(CIQ,JSON.parse(localStorage.getItem('launch-ciq')||'{}'))}catch(e){}
+let ciOpen=null, ciTab='missing', ciNew=false, ciQ='', ciBusy=false, ciErr='', ciAt=0, ciWho='all', ciLoginsOpen=false;
+let ciBy='';try{ciBy=localStorage.getItem('launch-ci-by')||''}catch(e){}
+function saveCI(){try{localStorage.setItem('launch-cis',JSON.stringify(CIS));localStorage.setItem('launch-ciq',JSON.stringify(CIQ))}catch(e){}}
+const ciQueued=()=>CIQ.create.length+CIQ.items.length+CIQ.undo.length+CIQ.close.length;
+const STAFF_NAMES=()=>[...new Set(CONTACTS.filter(c=>c.group!='Security').flatMap(c=>c.people.map(p=>p.n)))].sort();
+// What this phone knows right now = last server copy + anything still waiting to upload
+function ciLists(){
+  const L=CIS.lists.concat(CIQ.create.filter(c=>!CIS.lists.some(l=>l.id==c.id)).map(c=>Object.assign({closed:false},c)));
+  return L.map(l=>CIQ.close.includes(l.id)?Object.assign({},l,{closed:true}):l);
+}
+function ciRecs(id){
+  const und=new Set(CIQ.undo.filter(u=>u.ci==id).map(u=>u.id));
+  const m=new Map();
+  CIS.recs.filter(r=>r.ci==id).forEach(r=>m.set(r.id,r));
+  CIQ.items.filter(r=>r.ci==id).forEach(r=>{if(!m.has(r.id))m.set(r.id,Object.assign({wait:true},r))});
+  und.forEach(k=>m.delete(k));
+  return m;
+}
+const ciExpected=l=>ROSTER.filter(k=>(l.who=='all'||k.g==l.who)&&(!l.region||k.region==l.region)&&(!l.bus||k.bus==l.bus));
+const hm=at=>{try{return new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+async function ciSync(){
+  if(ciBusy||!staffPwMem||!VISITS_API) return;
+  ciBusy=true;
+  const snap={create:CIQ.create.slice(),items:CIQ.items.slice(),undo:CIQ.undo.slice(),close:CIQ.close.slice()};
+  const any=snap.create.length+snap.items.length+snap.undo.length+snap.close.length;
+  try{
+    const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:any?'ciSync':'ciState',key:staffPwMem},any?snap:{}))});
+    const j=await r.json();
+    if(j.ok){
+      CIS={lists:j.lists,recs:j.recs};
+      CIQ.create=CIQ.create.filter(x=>!snap.create.includes(x));CIQ.items=CIQ.items.filter(x=>!snap.items.includes(x));
+      CIQ.undo=CIQ.undo.filter(x=>!snap.undo.includes(x));CIQ.close=CIQ.close.filter(x=>!snap.close.includes(x));
+      ciErr='';ciAt=Date.now();saveCI();
+    } else ciErr=j.err||'Couldn’t sync.';
+  }catch(e){ciErr='offline'}
+  ciBusy=false;
+  if((location.hash||'')=='#staff'&&staffSec=='checkin'&&!document.querySelector('.scanner')&&!document.activeElement?.matches('input,select'))route();
+  else ciScanCount();
+}
+let ciSyncT=null;const ciSoon=()=>{clearTimeout(ciSyncT);ciSyncT=setTimeout(ciSync,900)};
+setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&(location.hash||'')=='#staff'&&staffSec=='checkin')ciSync()},10000);
+addEventListener('online',()=>{if(ciQueued())ciSync()});
+
+function ciRow(k,rec,l){
+  const where=[k.g=='boys'?'Boys':'Girls',k.region,k.bus].filter(Boolean).join(' · ');
+  const off=l&&!ciExpected(l).some(x=>x.id==k.id);
+  if(rec) return `<li class="ci-k here"><span class="ci-n"><b>${esc(k.name)}</b><small>${esc(where)}${off?' · <em>Not on this list</em>':''}</small></span><span class="ci-t"><b>${hm(rec.at)}</b><small>${esc(rec.by||'')}${/hand/i.test(rec.m)?' · by hand':''}${rec.wait?' · ⏳':''}</small></span><button class="ci-undo" data-ciundo="${esc(k.id)}" aria-label="Undo check-in for ${esc(k.name)}">Undo</button></li>`;
+  const wa=k.phone?`<a class="ci-wa" href="https://wa.me/${k.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(k.name)}">${ic('chat','#4cd39b',18)}</a>`:'';
+  return `<li class="ci-k"><span class="ci-n"><b>${esc(k.name)}</b><small>${esc(where)}</small></span>${wa}<button class="ci-hand" data-cihand="${esc(k.id)}">Check In</button></li>`;
+}
+function checkinView(){
+  loadSVS();
+  const names=STAFF_NAMES();
+  const byPick=`<div class="card ci-by"><label>Checking in as<select id="ciBy"><option value="">Choose your name…</option>${names.map(n=>`<option ${n==ciBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`;
+  const sync=ciQueued()?`<p class="ci-sync warn">⏳ ${ciQueued()} change${ciQueued()==1?'':'s'} waiting to upload${ciErr=='offline'?' (no signal)':''}</p>`:ciErr&&ciErr!='offline'?`<p class="err">${esc(ciErr)}</p>`:'';
+  if(!ROSTER.length) return `<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading the student list…'}</p></div>`;
+  const L=ciLists();
+  // --- one check-in open ---
+  const l=ciOpen&&L.find(x=>x.id==ciOpen);
+  if(l){
+    const exp=ciExpected(l), recs=ciRecs(l.id);
+    const here=[...recs.values()].sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+    const missing=exp.filter(k=>!recs.has(k.id)).sort((a,b)=>a.name.localeCompare(b.name));
+    const hereN=exp.filter(k=>recs.has(k.id)).length;
+    const q=ciQ.trim().toLowerCase(), match=k=>!q||k.name.toLowerCase().includes(q);
+    const kidOf=id=>ROSTER.find(k=>k.id==id);
+    let list='';
+    if(ciTab=='missing') list=missing.filter(match).map(k=>ciRow(k,null,l)).join('')||`<li class="ci-empty">${missing.length?'No match.':'🎉 Everyone is here.'}</li>`;
+    else if(ciTab=='here') list=here.map(r=>[kidOf(r.id),r]).filter(([k])=>k&&match(k)).map(([k,r])=>ciRow(k,r,l)).join('')||'<li class="ci-empty">No one checked in yet.</li>';
+    else list=ROSTER.filter(k=>match(k)&&q).slice(0,30).map(k=>ciRow(k,recs.get(k.id),l)).join('')||'<li class="ci-empty">Type a name to find any student.</li>';
+    const pct=exp.length?Math.round(hereN/exp.length*100):0;
+    return `${byPick}
+    <button class="btn sm ci-back" data-ciback>← All Check-Ins</button>
+    <section class="card ci-head"><h3>${esc(l.name)}</h3><p class="muted">${ciDesc(l)}${l.closed?' · Closed':''}</p>
+      <div class="ci-count"><b>${hereN}</b><span>of ${exp.length} here</span></div>
+      <div class="ci-bar"><i style="width:${pct}%"></i></div>
+      ${l.closed?'':`<button class="btn or big ci-scanbtn" data-ciscan>${ic('scan','#fff',22)} Scan Passes</button>`}
+      ${sync}
+    </section>
+    <div class="vtabs ci-tabs" role="tablist">${[['missing','Missing',missing.length],['here','Here',here.length],['find','Find','']].map(([k,t,n])=>`<button role="tab" data-citab="${k}" aria-selected="${ciTab==k}">${t}${n!==''?` <span class="ci-n2">${n}</span>`:''}</button>`).join('')}</div>
+    <input class="ci-search" id="ciSearch" placeholder="${ciTab=='find'?'Find any student…':'Search names…'}" value="${esc(ciQ)}" autocomplete="off">
+    <ul class="ci-list">${list}</ul>
+    ${l.closed?'':`<button class="btn ci-close" data-ciclose>Close This Check-In</button>`}`;
+  }
+  // --- new check-in form ---
+  if(ciNew){
+    const regions=[...new Set(ROSTER.filter(k=>ciWho=='all'||k.g==ciWho).map(k=>k.region).filter(Boolean))].sort();
+    const buses=[...new Set(ROSTER.map(k=>k.bus).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    return `${byPick}<form class="card ci-new" id="ciNewForm">
+      <h3>New Check-In</h3>
+      <label>Name<input id="ciName" maxlength="60" placeholder="e.g. Bus 2 – Sunday Morning" required></label>
+      <div><b class="ci-lbl">Who should be there?</b><div class="ch-g ci-who">${[['all','Everyone'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-ciwho="${k}" aria-pressed="${ciWho==k}">${t}</button>`).join('')}</div></div>
+      <label>Region <span class="muted">(optional)</span><select id="ciRegion"><option value="">All regions</option>${regions.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>
+      ${buses.length?`<label>Bus <span class="muted">(optional)</span><select id="ciBus"><option value="">All buses</option>${buses.map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>`:''}
+      <div class="row"><button class="btn or" type="submit">Start Check-In</button><button class="btn" type="button" data-cicancel>Cancel</button></div>
+    </form>`;
+  }
+  // --- all check-ins (leadership view) ---
+  const open=L.filter(x=>!x.closed).sort((a,b)=>(b.at||'').localeCompare(a.at||'')), closed=L.filter(x=>x.closed);
+  const card=x=>{const e=ciExpected(x),r=ciRecs(x.id),n=e.filter(k=>r.has(k.id)).length,ok=e.length&&n>=e.length;
+    return `<button class="card ci-card ${ok?'ok':''}" data-ciopen="${esc(x.id)}"><span class="ci-cn"><b>${esc(x.name)}</b><small>${ciDesc(x)}${x.by?' · '+esc(x.by):''}</small></span><span class="ci-cc ${ok?'ok':'warn'}">${ok?'✓':'⚠'} ${n}/${e.length}</span></button>`};
+  const kids=ROSTER, inN=kids.filter(k=>k.login).length, notIn=kids.filter(k=>!k.login).sort((a,b)=>a.name.localeCompare(b.name));
+  return `${byPick}
+  <button class="btn or big" data-cinew>+ New Check-In</button>
+  ${sync}
+  <div class="sec"><h3>Active Check-Ins</h3><button class="btn sm" data-cisync>↻ Refresh</button></div>
+  <div class="ci-cards">${open.map(card).join('')||'<p class="muted">No check-ins running. Tap New Check-In to start one.</p>'}</div>
+  ${closed.length?`<details class="ci-closed"><summary>Recently Closed (${closed.length})</summary><div class="ci-cards">${closed.map(card).join('')}</div></details>`:''}
+  <div class="sec"><h3>App Logins</h3></div>
+  <section class="card ci-logins"><div class="ci-count"><b>${inN}</b><span>of ${kids.length} students have logged in with their link</span></div>
+    <div class="ci-bar"><i style="width:${kids.length?Math.round(inN/kids.length*100):0}%"></i></div>
+    ${notIn.length?`<details ${ciLoginsOpen?'open':''} id="ciLogins"><summary>Not logged in yet (${notIn.length})</summary><ul class="ci-list">${notIn.map(k=>`<li class="ci-k"><span class="ci-n"><b>${esc(k.name)}</b><small>${esc([k.g=='boys'?'Boys':'Girls',k.region].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul></details>`:''}
+    <p class="muted" style="margin:8px 0 0">Personal links are in the Student Links tab of the trip sheet.</p></section>`;
+}
+const ciDesc=l=>[l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Everyone',l.region,l.bus].filter(Boolean).map(esc).join(' · ');
+function ciNeedBy(){if(ciBy)return false;alert('Choose your name at the top first, so everyone knows who checked kids in.');return true}
+function ciMark(l,k,m){
+  if(ciRecs(l.id).has(k.id)) return 'already';
+  CIQ.undo=CIQ.undo.filter(u=>!(u.ci==l.id&&u.id==k.id));
+  CIQ.items.push({ci:l.id,id:k.id,at:new Date().toISOString(),by:ciBy,m});saveCI();ciSoon();return 'ok';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cinew],[data-cicancel],[data-ciopen],[data-ciback],[data-citab],[data-ciwho],[data-cihand],[data-ciundo],[data-ciclose],[data-cisync],[data-ciscan]');if(!b)return;
+  const l=ciOpen&&ciLists().find(x=>x.id==ciOpen);
+  if(b.hasAttribute('data-cinew')){ciNew=true;ciWho='all'}
+  else if(b.hasAttribute('data-cicancel')){ciNew=false}
+  else if(b.dataset.ciopen){ciOpen=b.dataset.ciopen;ciTab='missing';ciQ='';scrollTo(0,0)}
+  else if(b.hasAttribute('data-ciback')){ciOpen=null;ciQ=''}
+  else if(b.dataset.citab){ciTab=b.dataset.citab;ciQ=''}
+  else if(b.dataset.ciwho){ciWho=b.dataset.ciwho}
+  else if(b.dataset.cihand){if(ciNeedBy())return;const k=ROSTER.find(x=>x.id==b.dataset.cihand);if(l&&k){ciMark(l,k,'hand');toast('✓ '+k.name+' checked in')}}
+  else if(b.dataset.ciundo){const k=ROSTER.find(x=>x.id==b.dataset.ciundo);if(l&&k&&confirm('Undo check-in for '+k.name+'?')){
+    const q=CIQ.items.findIndex(x=>x.ci==l.id&&x.id==k.id);if(q>=0)CIQ.items.splice(q,1);else CIQ.undo.push({ci:l.id,id:k.id});saveCI();ciSoon()}}
+  else if(b.hasAttribute('data-ciclose')){if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and you can’t scan into it anymore.')){CIQ.close.push(l.id);saveCI();ciSoon();ciOpen=null}}
+  else if(b.hasAttribute('data-cisync')){ciSync();loadSVS(true)}
+  else if(b.hasAttribute('data-ciscan')){if(ciNeedBy())return;if(l)openScanner(l);return}
+  route();
+});
+document.addEventListener('submit',e=>{if(e.target.id!='ciNewForm')return;e.preventDefault();if(ciNeedBy())return;
+  const name=$('#ciName').value.trim();if(!name)return;
+  const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,who:ciWho,region:$('#ciRegion')?.value||'',bus:$('#ciBus')?.value||'',by:ciBy,at:new Date().toISOString()};
+  CIQ.create.push(c);saveCI();ciSoon();ciNew=false;ciOpen=c.id;ciTab='missing';route();scrollTo(0,0)});
+document.addEventListener('change',e=>{if(e.target.id=='ciBy'){ciBy=e.target.value;try{localStorage.setItem('launch-ci-by',ciBy)}catch(x){}route()}});
+document.addEventListener('input',e=>{if(e.target.id=='ciSearch'){ciQ=e.target.value;const pos=e.target.selectionStart;route();const i=$('#ciSearch');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}});
+document.addEventListener('toggle',e=>{if(e.target.id=='ciLogins')ciLoginsOpen=e.target.open},true);
+
+/* camera scanner: BarcodeDetector where the phone has it, otherwise jsQR */
+let scanStream=null, scanRaf=null, scanLast={}, scanList=null;
+function ciScanCount(){const c=document.querySelector('.scanner .sc-count');if(c&&scanList){const e=ciExpected(scanList),r=ciRecs(scanList.id);c.textContent=e.filter(k=>r.has(k.id)).length+' of '+e.length+' here'}}
+async function openScanner(l){
+  scanList=l;
+  const d=document.createElement('div');d.className='scanner';
+  d.innerHTML=`<video playsinline muted autoplay></video><div class="sc-frame"></div>
+   <div class="sc-top"><b>${esc(l.name)}</b><span class="sc-count"></span></div>
+   <div class="sc-res" aria-live="assertive"><span>Point the camera at a student’s My Pass</span></div>
+   <button class="sc-done">Done</button>`;
+  document.body.appendChild(d);ciScanCount();
+  d.querySelector('.sc-done').onclick=closeScanner;
+  const res=d.querySelector('.sc-res');
+  const show=(cls,html)=>{res.className='sc-res '+cls;res.innerHTML=html};
+  d.addEventListener('click',e=>{const a=e.target.closest('[data-scanany]');if(!a)return;const k=ROSTER.find(x=>x.id==a.dataset.scanany);if(k){ciMark(l,k,'scan');show('ok',`✓ <b>${esc(k.name)}</b> checked in`);ciScanCount();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}});
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}
+  catch(e){show('bad','Can’t open the camera. Allow camera access for this app in your phone settings, or check kids in by hand.');return}
+  const v=d.querySelector('video');v.srcObject=scanStream;try{await v.play()}catch(e){}
+  let det=null;
+  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+  if(!det){try{await loadScript('vendor/jsQR.min.js')}catch(e){show('bad','Couldn’t load the scanner. Check your connection once, then it works offline.');return}}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  let t0=0;
+  const tick=async ts=>{
+    if(!scanStream) return;
+    scanRaf=requestAnimationFrame(tick);
+    if(ts-t0<140||v.readyState<2) return; t0=ts;
+    let txt=null;
+    try{
+      if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue}
+      else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
+    }catch(e){}
+    if(!txt) return;
+    const m=String(txt).match(/#k=([A-Za-z0-9-]+)/), code=normCode(m?m[1]:txt);
+    const now=Date.now();if(scanLast[code]&&now-scanLast[code]<2500)return;scanLast[code]=now;
+    const k=ROSTER.find(x=>x.code==code);
+    if(!k){show('bad','That’s not a LAUNCH pass.');return}
+    const rec=ciRecs(l.id).get(k.id);
+    if(rec){show('warn',`<b>${esc(k.name)}</b> is already checked in (${hm(rec.at)})`);return}
+    if(!ciExpected(l).some(x=>x.id==k.id)){show('warn',`<b>${esc(k.name)}</b> isn’t on this list${k.bus?' ('+esc(k.bus)+')':''}.<button data-scanany="${esc(k.id)}">Check In Anyway</button>`);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(x){}return}
+    ciMark(l,k,'scan');show('ok',`✓ <b>${esc(k.name)}</b>`);ciScanCount();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}
+  };
+  scanRaf=requestAnimationFrame(tick);
+}
+function closeScanner(){cancelAnimationFrame(scanRaf);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}document.querySelector('.scanner')?.remove();scanList=null;route()}
 
 /* ---- staff ---- */
 let staffPwMem=null, staffSec='next';
@@ -1255,7 +1558,7 @@ R.staff=()=>{
   if(staffDay==null) staffDay=Math.min(Math.max(n.day,0),4);
   const dayActs=acts.filter(g=>g[0].d==staffDay);
   const legend='<div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>';
-  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal']];
+  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal'],['checkin','Check-In & Attendance','scan']];
   if(!SEC.some(x=>x[0]==staffSec)) staffSec='next';
   let body='';
   if(staffSec=='next') body=`${legend}<div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>`;
@@ -1263,6 +1566,7 @@ R.staff=()=>{
   ${staffMe?`<p class="muted" style="margin:0">Your jobs plus anything for all staff or advisors.</p>`:'<p class="muted" style="margin:0">Pick your name to see your jobs.</p>'}</div>
   ${staffMe?legend+`<div class="acts">${mineActs.map(g=>actCard(g)).join('')||'<p class="muted">No assignments yet.</p>'}</div>`:''}`;
   else if(staffSec=='visits') body=staffVisits();
+  else if(staffSec=='checkin') body=checkinView();
   else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
@@ -1295,7 +1599,7 @@ function route(){
   const key=R[v]?v:'home';
   $('#app').innerHTML=R[key]();fitTitles();
   $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
-  $('#drawerLinks').innerHTML=VIEWS.map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
+  $('#drawerLinks').innerHTML=VIEWS.filter(v=>v[0]!='pass'||KID).map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):key=='admin'?b.hasAttribute('data-admin'):b.dataset.g==group));
   document.body.dataset.g=key=='staff'?'staff':key=='admin'?'admin':group;
   $('meta[name=theme-color]').content='#0B1C3A';
@@ -1311,7 +1615,7 @@ document.addEventListener('click',e=>{
   const dl=e.target.closest('[data-day]'); if(dl){selDay=+dl.dataset.day}
   if(e.target.closest('#staffLock')){STAFF=null;staffPwMem=null;SVS=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
   const sl=e.target.closest('.slots button'); if(sl){vSlot=sl.dataset.slot;route();return}
-  const pk=e.target.closest('[data-pick]'); if(pk){me={typed:me.typed,pick:pk.dataset.pick};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route();return}
+  const pk=e.target.closest('[data-pick]'); if(pk&&me&&document.body.contains(pk)){me={typed:me.typed,pick:pk.dataset.pick};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route();return}
   if(e.target.closest('#vReset')){me=null;try{localStorage.removeItem('launch-me')}catch(x){}route();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id=='staffForm'){e.preventDefault();tryUnlock($('#staffPw').value,$('#staffRem').checked);return}});
@@ -1335,6 +1639,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classLi
 })();
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();groupPicker();loadVS();
+if(kidPending)kidLogin(kidPending,false);else if(KID){kidLogin(KID.code,true);if(!localStorage.getItem('launch-pass'))makePass()}
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
