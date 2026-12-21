@@ -397,7 +397,6 @@ function doPost(e) {
       r.regions = [...new Set(L.map(k => k.region).filter(Boolean))].sort();
       r.buses = [...new Set(L.map(k => k.bus).filter(Boolean))].sort();
       r.counts = {}; L.forEach(k => { r.counts[k.id] = { g: k.g, region: k.region, bus: k.bus }; });
-      if (b.kids) r.kids = L.map(k => ({ id: k.id, name: k.name, g: k.g, region: k.region, bus: k.bus, code: k.code, login: k.login }));
       if (b.notify && (b.create || []).length) {
         const n = b.create[0];
         sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is open. Open Staff Hub > Check-In to start scanning.', by: n.by });

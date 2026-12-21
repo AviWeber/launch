@@ -159,13 +159,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .faceoffer b{display:block;font-size:16px}.faceoffer small{display:block;color:var(--mute);margin:2px 0 10px}.faceoffer .row{display:flex;gap:8px}
 .faceLock{text-align:center}.faceLock .btn{margin-top:8px}
 .linkbtn{display:block;margin:16px auto 0;color:var(--mute);text-decoration:underline;font-size:14px;background:none}
-.okc{color:var(--green);font-weight:700}
-.passmodal .box{max-width:360px}.passmodal .pass{padding:18px 16px 16px}
-.pm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.passmodal .pass-meta{color:#4a5875;margin:0}.passmodal .pass-code{color:#0B1C3A;margin:10px 0 0}.pm-row .btn{justify-content:center;text-align:center}.pm-note{font-size:13px;margin:12px 0 0}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
-.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
+.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
 .adm-log{display:grid;gap:10px}
 .adm-ciform{display:grid;gap:14px;margin-top:6px}
 .adm .adm-sw{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);cursor:pointer}
@@ -1268,41 +1264,6 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-admciclose]');if(c){const l=admCI&&admCI.lists.find(x=>x.id==c.dataset.admciclose);if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and staff can’t scan into it anymore.'))adminCI({close:[l.id]});return}
   if(e.target.closest('[data-admcire]')){admCIMsg='';adminCI(null);route()}
 });
-/* Admin: look up any student's pass (dead phone, lost phone, resend a link) */
-let admKids=null, admKidsBusy=false, admKidsErr='', admKQ='', admKSel=null;
-async function loadAdmKids(){
-  if(admKidsBusy)return;admKidsBusy=true;admKidsErr='';
-  try{const j=await adminCall({action:'ciAdmin',kids:true});if(j.ok&&j.kids)admKids=j.kids;else admKidsErr=j.err||'Couldn’t load students.'}catch(e){admKidsErr='Couldn’t connect. Check your connection.'}
-  admKidsBusy=false;if(location.hash=='#admin')route();
-}
-function admPasses(){
-  if(!admKids){if(!admKidsBusy&&!admKidsErr)loadAdmKids();return `<section class="card adm"><h2>Student Passes</h2>${admKidsErr?`<p class="err">${esc(admKidsErr)}</p><button class="btn sm" data-admkre>Try Again</button>`:'<p class="muted">Loading students…</p>'}</section>`}
-  const q=admKQ.trim().toLowerCase();
-  const list=admKids.filter(k=>!q||k.name.toLowerCase().includes(q)||(k.region||'').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
-  const inN=admKids.filter(k=>k.login).length;
-  return `<section class="card adm"><h2>Student Passes</h2><p class="muted" style="margin:0">Pull up any student’s check-in QR, for example if their phone is dead, or copy their personal link to resend it.</p>
-    <p class="muted" style="margin:0"><b style="color:#fff">${inN} of ${admKids.length}</b> have logged in.</p>
-    <input class="ci-search" id="admKQ" placeholder="Search a name or region…" value="${esc(admKQ)}" autocomplete="off">
-    <ul class="ci-list">${list.slice(0,80).map(k=>`<li class="ci-k"><span class="ci-n"><b>${esc(k.name)}</b><small>${esc([k.g=='boys'?'Boys':'Girls',k.region,k.bus].filter(Boolean).join(' · '))} · ${k.login?'<span class="okc">Logged in</span>':'Not logged in yet'}</small></span><button class="ci-hand" data-admkid="${esc(k.id)}">Show Pass</button></li>`).join('')||'<li class="ci-empty">No match.</li>'}</ul></section>`;
-}
-async function admShowPass(k){
-  const link=APP_URL+'#k='+k.code;
-  const d=document.createElement('div');d.className='pick passmodal';
-  d.innerHTML=`<div class="box"><section class="pass"><div class="pass-qr"><p class="muted">Loading…</p></div><h2>${esc(k.name)}</h2><p class="pass-meta">${k.g=='boys'?'Boys':'Girls'}${k.region?' · '+esc(k.region):''}${k.bus?' · '+esc(k.bus):''}</p><p class="pass-code">${esc(k.code)}</p></section>
-    <div class="pm-row"><button class="btn" data-pmcopy>Copy Personal Link</button><button class="btn or" data-pmclose>Done</button></div><p class="muted pm-note">Staff can scan this screen to check ${esc(k.name.split(' ')[0])} in. Keep the link private: it logs in as them.</p></div>`;
-  document.body.appendChild(d);
-  d.addEventListener('click',async e=>{
-    if(e.target.closest('[data-pmclose]')||e.target===d){d.remove();return}
-    const c=e.target.closest('[data-pmcopy]');if(c){try{await navigator.clipboard.writeText(link);c.textContent='Copied ✓'}catch(x){prompt('Copy this link:',link)}}
-  });
-  try{await loadScript('vendor/qrcode.min.js');const q=qrcode(0,'M');q.addData(link);q.make();d.querySelector('.pass-qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
-  catch(e){d.querySelector('.pass-qr').innerHTML='<p class="err">Couldn’t draw the code. Check your connection.</p>'}
-}
-document.addEventListener('input',e=>{if(e.target.id=='admKQ'){admKQ=e.target.value;const pos=e.target.selectionStart;route();const i=$('#admKQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-admkid]');if(b){const k=admKids&&admKids.find(x=>x.id==b.dataset.admkid);if(k)admShowPass(k);return}
-  if(e.target.closest('[data-admkre]')){admKidsErr='';loadAdmKids();route()}
-});
 async function adminSend(){
   admBusy=true;admMsg='';route();
   try{const j=await adminCall({action:'sendAlert',title:admTitle.trim()||'LAUNCH',body:admBody.trim(),aud:admAud,by:admBy.trim()});
@@ -1319,7 +1280,7 @@ R.admin=()=>{
   const len=admBody.length;
   const prev=`<div class="adm-prev"><span class="ap-app">${ic('bell','#FF6B1F',14)} LAUNCH · now</span><b id="apT">${esc(admTitle.trim()||'LAUNCH')}</b><span id="apB">${esc(admBody.trim()||'Your message will appear here.')}</span></div>`;
   const msg=admMsg?`<p class="${admMsg.startsWith('ok:')?'okmsg':'err'}">${admMsg.startsWith('ok:')?'✓ ':''}${esc(admMsg.slice(admMsg.indexOf(':')+1))}</p>`:'';
-  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['passes','Student Passes','qr'],['history','Alert History','cal']];
+  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['history','Alert History','cal']];
   if(!SECS.some(x=>x[0]==admSec)) admSec='send';
   let body='';
   if(admSec=='send') body=`  <section class="card adm">
@@ -1334,7 +1295,6 @@ R.admin=()=>{
   </section>
 `;
   else if(admSec=='checkin') body=admCICard();
-  else if(admSec=='passes') body=admPasses();
   else body=`<div class="sec"><h3>Alert History</h3><button class="btn sm" data-admhist>↻ Refresh</button></div>
   <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc(AUD[a.g]?AUD[a.g][0]:'Everyone')}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
 `;
@@ -1356,7 +1316,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aud],[data
   else if(b.hasAttribute('data-admsend')){if(!admBy){admMsg='err:Choose your name first.'}else if(!admBody.trim()){admMsg='err:Write a message first.'}else{admMsg='';admConfirm=true}}
   else if(b.hasAttribute('data-admyes')){adminSend();return}
   else if(b.hasAttribute('data-admno')){admConfirm=false}
-  else if(b.hasAttribute('data-admlock')){faceOff('admin');admKids=null;admOk=false;admCI=null;admCITried=false;adminPw=null;admTried=true;admLog=null;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}
+  else if(b.hasAttribute('data-admlock')){faceOff('admin');admOk=false;admCI=null;admCITried=false;adminPw=null;admTried=true;admLog=null;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}
   route()});
 
 /* ---- live staff assignments from the master sheet's staff columns ---- */
