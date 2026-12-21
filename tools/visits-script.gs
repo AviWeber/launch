@@ -335,11 +335,11 @@ function ciState() {
   return { lists: L.filter(l => keep[l.id]).map(l => { const o = Object.assign({}, l); delete o.row; return o; }),
     recs: ciRecs().filter(r => keep[r.ci]).map(r => ({ at: r.at, ci: r.ci, id: r.id, by: r.by, m: r.m })) };
 }
-function ciSync(b) {
+function ciSync(b, admin) {
   const lists = ciLists();
   const known = {}; lists.forEach(l => { known[l.id] = l; });
   const cl = tab(CIL, CIL_H);
-  (b.create || []).forEach(n => {
+  (admin ? (b.create || []) : []).forEach(n => {
     const id = String(n.id || '').slice(0, 20);
     if (!id || known[id]) return;
     const row = [id, String(n.name || 'Check-in').slice(0, 60), ['boys', 'girls'].includes(n.who) ? n.who : 'all',
@@ -347,7 +347,7 @@ function ciSync(b) {
     cl.appendRow(row);
     known[id] = { id, name: row[1], row: cl.getLastRow() };
   });
-  (b.close || []).forEach(id => { const l = known[id]; if (l && l.row && !l.closed) cl.getRange(l.row, 8).setValue(new Date()); });
+  (admin ? (b.close || []) : []).forEach(id => { const l = known[id]; if (l && l.row && !l.closed) cl.getRange(l.row, 8).setValue(new Date()); });
   const recs = ciRecs();
   const have = {}; recs.forEach(r => { have[r.ci + '|' + r.id] = r; });
   const kids = {}; links().forEach(k => { kids[k.id] = k; });
@@ -388,7 +388,21 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     if (b.action === 'login') return json(login(b));
-    if (b.action === 'ciSync') return isStaff() ? json(ciSync(b)) : fail('Wrong staff password.');
+    if (b.action === 'ciSync') return isStaff() ? json(ciSync(b, false)) : fail('Wrong staff password.');
+    // Admins create and close check-ins; staff only scan into them
+    if (b.action === 'ciAdmin') {
+      if (!(adminKey() && b.key === adminKey())) return fail('Wrong admin password.');
+      const r = ciSync({ create: b.create, close: b.close }, true);
+      const L = links();
+      r.regions = [...new Set(L.map(k => k.region).filter(Boolean))].sort();
+      r.buses = [...new Set(L.map(k => k.bus).filter(Boolean))].sort();
+      r.counts = {}; L.forEach(k => { r.counts[k.id] = { g: k.g, region: k.region, bus: k.bus }; });
+      if (b.notify && (b.create || []).length) {
+        const n = b.create[0];
+        sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is open. Open Staff Hub > Check-In to start scanning.', by: n.by });
+      }
+      return json(r);
+    }
     const isAdmin = () => adminKey() && b.key === adminKey();
     if (b.action === 'adminCheck') return isAdmin() ? json({ ok: true }) : fail('Wrong admin password.');
     if (b.action === 'sendAlert') return isAdmin() ? json(sendAlert(b)) : fail('Wrong admin password.');
