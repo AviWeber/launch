@@ -222,7 +222,7 @@ function sendAlert(b) {
 
 
 // ---- Student Links: one private code per student (the personal login link) ----
-const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const CODE_CH = 'BCDFGHJKMNPQRSTVWXZ23456789'; // no vowels, so codes can't spell words
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 function newCode(used) {
   for (;;) {
