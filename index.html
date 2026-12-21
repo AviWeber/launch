@@ -1212,16 +1212,18 @@ document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefau
 let admSec='send';try{admSec=localStorage.getItem('launch-adm-sec')||'send'}catch(e){}
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
+if(adminPw){admOk=true;admTried=true;setTimeout(()=>adminVerify(true),1500)}
 const ADM_NAMES=(()=>{const P=g=>(CONTACTS.find(x=>x.group==g)||{people:[]}).people;return [['Launch admin',P('Launch admin').map(p=>p.n)],['Trip leadership',P('Trip leadership').map(p=>p.n)],['Staff',P('Boys advisors').concat(P('Girls advisors')).filter(p=>p.r=='Staff').map(p=>p.n)]].filter(x=>x[1].length)})();
 if(admBy&&!ADM_NAMES.some(x=>x[1].includes(admBy)))admBy='';
 const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Staff Only','Staff Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
-async function adminVerify(){admBusy=true;admErr='';route();
-  try{const j=await adminCall({action:'adminCheck'});admOk=!!j.ok;
-    if(j.ok){try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog()}
-    else{admErr=j.err||'Wrong password.';adminPw=null;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}}
-  catch(e){admErr='Couldn’t connect. Check your connection and try again.'}
-  admBusy=false;route()}
+// bg=true: a password already saved on this phone. Admin stays open; it only locks if the password was actually changed.
+async function adminVerify(bg){if(!bg){admBusy=true;admErr='';route()}
+  try{const j=await adminCall({action:'adminCheck'});
+    if(j.ok){admOk=true;try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog()}
+    else if(j.err){admOk=false;admErr=bg?'The admin password was changed. Enter the new one.':(j.err||'Wrong password.');adminPw=null;faceOff('admin');try{localStorage.removeItem('launch-admin-pw')}catch(x){}}}
+  catch(e){if(!bg)admErr='Couldn’t connect. Check your connection and try again.'}
+  admBusy=false;if(!bg||location.hash=='#admin')route()}
 async function loadAdminLog(){try{const j=await adminCall({action:'adminLog'});if(j.ok){admLog=j.alerts;if(location.hash=='#admin')route()}}catch(e){}}
 /* Admin: start and close check-ins (they appear in every Staff Hub) */
 let admCI=null, admCITried=false, admCIBusy=false, admCIMsg='', admCIWho='all', admCINotify=false, admCIName='';
