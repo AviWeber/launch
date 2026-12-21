@@ -135,7 +135,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .pass-code{margin:10px 0 0;font:800 22px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;color:#0B1C3A}
 .pass-tip{text-align:center;margin-top:14px}
 .kidme{display:flex;align-items:center;gap:6px;margin:6px 0 0}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:120;background:#fff;color:#0B1C3A;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center;transition:opacity .5s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:140;background:#fff;color:#0B1C3A;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center;transition:opacity .5s}
 .toast.out{opacity:0}
 .ci-by{margin-bottom:12px}.ci-by label,.ci-new label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
 .ci-by select,.ci-new select,.ci-new input,.ci-search{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px;width:100%}
@@ -147,6 +147,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ci-by{display:grid;gap:10px}
 .ci-regline{margin:0 0 6px;font-weight:800;color:#FFB84D}.ci-regline.ok{color:var(--green)}
 .ci-allline{margin:4px 0 0;font-size:13px}
+.ci-rdone{display:block;margin-top:3px;font-weight:700;color:var(--mute)}.ci-rdone.ok{color:var(--green)}
 .ci-mine{display:block;margin-top:3px;font-weight:700}.ci-mine.ok{color:var(--green)}.ci-mine.warn{color:#FFB84D}
 .ci-regs{margin-top:12px}.ci-regs summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.ci-regs summary span{color:var(--mute);font-size:13px;font-weight:600}
 .ci-regs ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
@@ -1003,7 +1004,7 @@ async function makePass(){
   try{await loadScript('vendor/qrcode.min.js');const q=qrcode(0,'M');q.addData(APP_URL+'#k='+KID.code);q.make();
     const svg=q.createSvgTag({cellSize:8,margin:2,scalable:true});localStorage.setItem('launch-pass',svg);if(location.hash=='#pass')route()}catch(e){}
 }
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3200)}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;const n=document.querySelectorAll('.toast').length;if(n)t.style.marginBottom=(n*58)+'px';document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3200)}
 async function kidLogin(code,quiet){
   try{
     const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',code})});
@@ -1344,6 +1345,15 @@ let ciOpen=null, ciTab='missing', ciNew=false, ciQ='', ciBusy=false, ciErr='', c
 let ciBy='';try{ciBy=localStorage.getItem('launch-ci-by')||''}catch(e){}
 let ciReg='';try{ciReg=localStorage.getItem('launch-ci-reg')||''}catch(e){}
 const ciRegions=()=>[...new Set(ROSTER.map(k=>k.region).filter(Boolean))].sort();
+let ciDoneSeen=null;
+function ciRegionWatch(){
+  const now=new Set();
+  ciLists().filter(l=>!l.closed).forEach(l=>{const e=ciExpected(l),r=ciRecs(l.id);
+    [...new Set(e.map(k=>k.region).filter(Boolean))].forEach(g=>{const m=e.filter(k=>k.region==g);if(m.length&&m.every(k=>r.has(k.id)))now.add(l.id+'|'+g)})});
+  if(ciDoneSeen){now.forEach(x=>{if(!ciDoneSeen.has(x)){const [id,g]=x.split('|');const l=ciLists().find(y=>y.id==id);
+    if(!ciReg||ciReg==g){toast('✓ '+g+' is all checked in'+(l?' · '+l.name:''));try{navigator.vibrate&&navigator.vibrate([60,80,60])}catch(e){}}}})}
+  ciDoneSeen=now;
+}
 function saveCI(){try{localStorage.setItem('launch-cis',JSON.stringify(CIS));localStorage.setItem('launch-ciq',JSON.stringify(CIQ))}catch(e){}}
 const ciQueued=()=>CIQ.create.length+CIQ.items.length+CIQ.undo.length+CIQ.close.length;
 const STAFF_NAMES=()=>[...new Set(CONTACTS.filter(c=>c.group!='Security').flatMap(c=>c.people.map(p=>p.n)))].sort();
@@ -1374,7 +1384,7 @@ async function ciSync(){
       CIS={lists:j.lists,recs:j.recs};
       CIQ.create=CIQ.create.filter(x=>!snap.create.includes(x));CIQ.items=CIQ.items.filter(x=>!snap.items.includes(x));
       CIQ.undo=CIQ.undo.filter(x=>!snap.undo.includes(x));CIQ.close=CIQ.close.filter(x=>!snap.close.includes(x));
-      ciErr='';ciAt=Date.now();saveCI();
+      ciErr='';ciAt=Date.now();saveCI();ciRegionWatch();
     } else ciErr=j.err||'Couldn’t sync.';
   }catch(e){ciErr='offline'}
   ciBusy=false;
@@ -1394,6 +1404,7 @@ function ciRow(k,rec,l){
 }
 function checkinView(){
   loadSVS();
+  if(!ciDoneSeen&&ROSTER.length)ciRegionWatch();
   const names=STAFF_NAMES();
   const byPick=`<div class="card ci-by"><label>Checking in as<select id="ciBy"><option value="">Choose your name…</option>${names.map(n=>`<option ${n==ciBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
     <label>My region<select id="ciReg"><option value="">All regions</option>${ciRegions().map(r=>`<option ${r==ciReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label></div>`;
@@ -1455,7 +1466,8 @@ function checkinView(){
   const open=L.filter(x=>!x.closed).sort((a,b)=>(b.at||'').localeCompare(a.at||'')), closed=L.filter(x=>x.closed);
   const card=x=>{const e=ciExpected(x),r=ciRecs(x.id),n=e.filter(k=>r.has(k.id)).length,ok=e.length&&n>=e.length;
     const me=ciReg?e.filter(k=>k.region==ciReg):[],mn=me.filter(k=>r.has(k.id)).length,mok=me.length&&mn>=me.length;
-    return `<button class="card ci-card ${ok?'ok':''}" data-ciopen="${esc(x.id)}"><span class="ci-cn"><b>${esc(x.name)}</b><small>${ciDesc(x)}${x.by?' · '+esc(x.by):''}</small>${me.length?`<small class="ci-mine ${mok?'ok':'warn'}">${mok?'✓':'⚠'} ${esc(ciReg)}: ${mn}/${me.length}</small>`:''}</span><span class="ci-cc ${ok?'ok':'warn'}">${ok?'✓':'⚠'} ${n}/${e.length}</span></button>`};
+    const rg=[...new Set(e.map(k=>k.region).filter(Boolean))],rdone=rg.filter(g=>e.filter(k=>k.region==g).every(k=>r.has(k.id))).length;
+    return `<button class="card ci-card ${ok?'ok':''}" data-ciopen="${esc(x.id)}"><span class="ci-cn"><b>${esc(x.name)}</b><small>${ciDesc(x)}${x.by?' · '+esc(x.by):''}</small>${rg.length>1?`<small class="ci-rdone ${rdone>=rg.length?'ok':''}">${rdone} of ${rg.length} regions complete</small>`:''}${me.length?`<small class="ci-mine ${mok?'ok':'warn'}">${mok?'✓':'⚠'} ${esc(ciReg)}: ${mn}/${me.length}</small>`:''}</span><span class="ci-cc ${ok?'ok':'warn'}">${ok?'✓':'⚠'} ${n}/${e.length}</span></button>`};
   const kids=ROSTER, inN=kids.filter(k=>k.login).length, notIn=kids.filter(k=>!k.login).sort((a,b)=>a.name.localeCompare(b.name));
   return `${byPick}
   <button class="btn or big" data-cinew>+ New Check-In</button>
@@ -1474,7 +1486,7 @@ function ciNeedBy(){if(ciBy)return false;alert('Choose your name at the top firs
 function ciMark(l,k,m){
   if(ciRecs(l.id).has(k.id)) return 'already';
   CIQ.undo=CIQ.undo.filter(u=>!(u.ci==l.id&&u.id==k.id));
-  CIQ.items.push({ci:l.id,id:k.id,at:new Date().toISOString(),by:ciBy,m});saveCI();ciSoon();return 'ok';
+  CIQ.items.push({ci:l.id,id:k.id,at:new Date().toISOString(),by:ciBy,m});saveCI();ciSoon();ciRegionWatch();return 'ok';
 }
 document.addEventListener('click',e=>{
   const rg=e.target.closest('[data-cireg]');if(rg){ciReg=ciReg==rg.dataset.cireg?'':rg.dataset.cireg;try{localStorage.setItem('launch-ci-reg',ciReg)}catch(x){}route();return}
