@@ -154,8 +154,15 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ci-regs li button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:#fff;font:600 15px Inter,sans-serif}
 .ci-regs li button[aria-pressed=true]{border-color:var(--or)}
 .ci-regs b.ok{color:var(--green)}.ci-regs b.warn{color:#FFB84D}
+.faceoffer{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;border-color:var(--or)}
+.faceoffer .fo-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--or);flex:none}
+.faceoffer b{display:block;font-size:16px}.faceoffer small{display:block;color:var(--mute);margin:2px 0 10px}.faceoffer .row{display:flex;gap:8px}
+.faceLock{text-align:center}.faceLock .btn{margin-top:8px}
+.linkbtn{display:block;margin:16px auto 0;color:var(--mute);text-decoration:underline;font-size:14px;background:none}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
+.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
+.adm-log{display:grid;gap:10px}
 .adm-ciform{display:grid;gap:14px;margin-top:6px}
 .adm-chk{flex-direction:row!important;align-items:center;gap:10px!important;font-size:14px!important;color:#fff!important}.adm-chk input{width:20px;height:20px;min-height:0}
 .adm-cilist{list-style:none;margin:0;padding:0}
@@ -725,6 +732,7 @@ const SAFETY = [
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
+scanface:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/>',
 qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
 scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
 home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1196,6 +1204,7 @@ document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefau
 
 
 /* ---- Admin: send alerts (separate password, checked by the Google script) ---- */
+let admSec='send';try{admSec=localStorage.getItem('launch-adm-sec')||'send'}catch(e){}
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
 const ADM_NAMES=(()=>{const P=g=>(CONTACTS.find(x=>x.group==g)||{people:[]}).people;return [['Launch admin',P('Launch admin').map(p=>p.n)],['Trip leadership',P('Trip leadership').map(p=>p.n)],['Staff',P('Boys advisors').concat(P('Girls advisors')).filter(p=>p.r=='Staff').map(p=>p.n)]].filter(x=>x[1].length)})();
@@ -1239,7 +1248,7 @@ function admCICard(){
   <ul class="adm-cilist">${open.map(row).join('')||'<li class="muted">Nothing running.</li>'}</ul></section>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id!='admCIForm')return;e.preventDefault();
-  if(!admBy){admCIMsg='err:Choose your name in Send Alert first, so staff know who started it.';return route()}
+  if(!admBy){admCIMsg='err:Choose your name under Signed in as first, so staff know who started it.';return route()}
   const name=($('#admCIName').value||'').trim();if(!name)return;
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,who:admCIWho,region:$('#admCIReg')?.value||'',bus:$('#admCIBus')?.value||'',by:admBy,at:new Date().toISOString()};
   admCIName='';adminCI({create:[c],notify:admCINotify})});
@@ -1262,27 +1271,37 @@ R.admin=()=>{
   if(!admOk) return `<div class="view"><div class="lockcard card">${ic('shield','#FF6B1F',36)}<h1>Admin</h1><p class="muted">Only for the people who send trip alerts.</p>
     <form id="admForm"><input type="password" id="admPw" placeholder="Admin password" autocomplete="current-password" required><button class="btn or big" ${admBusy?'disabled':''}>${admBusy?'Checking…':'Unlock'}</button></form>
     ${admErr?`<p class="err">${esc(admErr)}</p>`:''}</div></div>`;
+  {const fg=faceGate('admin');if(fg)return fg;}
   const len=admBody.length;
   const prev=`<div class="adm-prev"><span class="ap-app">${ic('bell','#FF6B1F',14)} LAUNCH · now</span><b id="apT">${esc(admTitle.trim()||'LAUNCH')}</b><span id="apB">${esc(admBody.trim()||'Your message will appear here.')}</span></div>`;
   const msg=admMsg?`<p class="${admMsg.startsWith('ok:')?'okmsg':'err'}">${admMsg.startsWith('ok:')?'✓ ':''}${esc(admMsg.slice(admMsg.indexOf(':')+1))}</p>`:'';
-  return `<div class="view">
-  <div class="vh"><div><h1>Admin</h1><p>Send alerts to the trip</p></div><button class="btn" data-admlock>${ic('lock','#fff',16)} Lock</button></div>
-  <section class="card adm">
-    <h2>Send Alert</h2>
-    <label>Headline <span class="muted">(optional)</span><input id="admTitle" maxlength="60" placeholder="LAUNCH" value="${esc(admTitle)}"></label>
+  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['history','Alert History','cal']];
+  if(!SECS.some(x=>x[0]==admSec)) admSec='send';
+  let body='';
+  if(admSec=='send') body=`  <section class="card adm">
+    <h2>Send a Push Alert</h2>
+    <label><span>Headline <span class="muted">(optional)</span></span><input id="admTitle" maxlength="60" placeholder="LAUNCH" value="${esc(admTitle)}"></label>
     <label>Message<textarea id="admBody" maxlength="400" rows="4" placeholder="e.g. Boys: meet in the Leonardo lobby in 5 minutes.">${esc(admBody)}</textarea><small class="muted" id="admLen">${len}/400</small></label>
     <div class="adm-aud"><b>Send to</b><div class="adm-g">${Object.entries(AUD).map(([k,[l,d]])=>`<button type="button" data-aud="${k}" aria-pressed="${k==admAud}"><span>${l}</span><small>${d}</small></button>`).join('')}</div></div>
-    <label>Your name <span class="muted">(required)</span><select id="admBy" required><option value="">Choose your name…</option>${ADM_NAMES.map(([grp,ns])=>`<optgroup label="${esc(grp)}">${ns.map(x=>`<option ${x==admBy?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">Shown on the alert so everyone knows who sent it.</small></label>
     <div><small class="muted">Preview</small>${prev}</div>
     ${msg}
     ${admConfirm?`<div class="adm-confirm"><b>Send to ${AUD[admAud][0]} now?</b><p>${AUD[admAud][1]}. It goes out right away and can’t be unsent.</p><div class="row"><button class="btn or" data-admyes ${admBusy?'disabled':''}>${admBusy?'Sending…':'Yes, Send Now'}</button><button class="btn" data-admno ${admBusy?'disabled':''}>Cancel</button></div></div>`
       :`<button class="btn or big" data-admsend>Review & Send</button>`}
   </section>
-  ${admCICard()}
-  <div class="sec"><h3>Recently Sent</h3></div>
+`;
+  else if(admSec=='checkin') body=admCICard();
+  else body=`<div class="sec"><h3>Alert History</h3><button class="btn sm" data-admhist>↻ Refresh</button></div>
   <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc(AUD[a.g]?AUD[a.g][0]:'Everyone')}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
+`;
+  return `<div class="view">
+  <div class="vh"><div><h1>Admin</h1><p>Alerts & check-ins</p></div><button class="btn" data-admlock>${ic('lock','#fff',16)} Lock</button></div>
+  ${faceOffer('admin')}
+  <section class="card adm adm-me"><label><span>Signed in as <span class="muted">(required)</span></span><select id="admBy" required><option value="">Choose your name…</option>${ADM_NAMES.map(([grp,ns])=>`<optgroup label="${esc(grp)}">${ns.map(x=>`<option ${x==admBy?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">Shown on every alert and check-in you start.</small></label></section>
+  <nav class="smenu adm-menu" aria-label="Admin sections">${SECS.map(([k,l,ic2])=>`<button data-admsec="${k}" aria-pressed="${k==admSec}">${ic(ic2,k==admSec?'#fff':'#FBCFE8',18)}<span>${l}</span></button>`).join('')}</nav>
+  ${body}
 </div>`};
-document.addEventListener('submit',e=>{if(e.target.id=='admForm'){e.preventDefault();adminPw=e.target.querySelector('#admPw').value;adminVerify()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-admhist]')){admLog=null;loadAdminLog();route();return}const b=e.target.closest('[data-admsec]');if(!b)return;admSec=b.dataset.admsec;try{localStorage.setItem('launch-adm-sec',admSec)}catch(x){}if(admSec=='history')loadAdminLog();if(admSec=='checkin'&&admCI)adminCI();route();scrollTo(0,0)});
+document.addEventListener('submit',e=>{if(e.target.id=='admForm'){e.preventDefault();FACE_OK.admin=true;adminPw=e.target.querySelector('#admPw').value;adminVerify()}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id=='admTitle'){admTitle=t.value;const x=document.getElementById('apT');if(x)x.textContent=admTitle.trim()||'LAUNCH'}
   else if(t.id=='admBody'){admBody=t.value;const x=document.getElementById('apB');if(x)x.textContent=admBody.trim()||'Your message will appear here.';const n=document.getElementById('admLen');if(n)n.textContent=admBody.length+'/400'}
@@ -1292,7 +1311,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aud],[data
   else if(b.hasAttribute('data-admsend')){if(!admBy){admMsg='err:Choose your name first.'}else if(!admBody.trim()){admMsg='err:Write a message first.'}else{admMsg='';admConfirm=true}}
   else if(b.hasAttribute('data-admyes')){adminSend();return}
   else if(b.hasAttribute('data-admno')){admConfirm=false}
-  else if(b.hasAttribute('data-admlock')){admOk=false;admCI=null;admCITried=false;adminPw=null;admTried=true;admLog=null;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}
+  else if(b.hasAttribute('data-admlock')){faceOff('admin');admOk=false;admCI=null;admCITried=false;adminPw=null;admTried=true;admLog=null;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}
   route()});
 
 /* ---- live staff assignments from the master sheet's staff columns ---- */
@@ -1609,6 +1628,61 @@ async function openScanner(l){
 }
 function closeScanner(){cancelAnimationFrame(scanRaf);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}document.querySelector('.scanner')?.remove();scanList=null;route()}
 
+
+/* ---- Face ID / fingerprint unlock for Staff Hub and Admin (a passkey that never leaves this phone) ---- */
+const FACE_OK={staff:false,admin:false};
+let faceAvail=false, faceErr='', faceHidAt=0;
+(async()=>{try{faceAvail=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());if(faceAvail&&/^#(staff|admin)/.test(location.hash))route()}catch(e){}})();
+const FACE_NAME=isIOS?'Face ID':'Fingerprint';
+const faceKey=r=>'launch-face-'+r;
+const faceOn=r=>{try{return !!localStorage.getItem(faceKey(r))}catch(e){return false}};
+const faceNo=r=>{try{return !!localStorage.getItem(faceKey(r)+'-no')}catch(e){return false}};
+const faceOff=r=>{try{localStorage.removeItem(faceKey(r))}catch(e){}FACE_OK[r]=false};
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function faceSetup(r){
+  faceErr='';
+  try{const nm=r=='admin'?'LAUNCH Admin':'LAUNCH Staff';
+    const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'LAUNCH',id:location.hostname},user:{id:rnd(16),name:nm,displayName:nm},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    localStorage.setItem(faceKey(r),b64(c.rawId));FACE_OK[r]=true;toast(FACE_NAME+' is on. Next time, no password needed.')}
+  catch(e){faceErr=FACE_NAME+' wasn’t turned on. You can try again.'}
+  route();
+}
+async function faceUnlock(r){
+  faceErr='';
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem(faceKey(r))),transports:['internal']}],userVerification:'required',timeout:60000}});FACE_OK[r]=true}
+  catch(e){faceErr=FACE_NAME+' didn’t work. Try again, or use your password.'}
+  route();
+}
+function faceOffer(r){
+  if(!faceAvail||faceOn(r)||faceNo(r)) return '';
+  return `<section class="card faceoffer"><span class="fo-ic">${ic('scanface','#fff',24)}</span><div><b>Use ${FACE_NAME}?</b><small>Open ${r=='admin'?'Admin':'Staff Hub'} with your face instead of the password.</small>
+    <div class="row"><button class="btn or sm" data-faceon="${r}">Turn On</button><button class="btn sm" data-faceno="${r}">Not Now</button></div>${faceErr?`<p class="err">${esc(faceErr)}</p>`:''}</div></section>`;
+}
+function faceGate(r){
+  if(!faceOn(r)||FACE_OK[r]) return '';
+  return `<div class="view"><div class="lockcard card faceLock">${ic('scanface','#FF6B1F',44)}<h1>${r=='admin'?'Admin':'Staff Hub'}</h1><p class="muted">Locked on this phone.</p>
+    <button class="btn or big" data-faceunlock="${r}">Unlock with ${FACE_NAME}</button>${faceErr?`<p class="err">${esc(faceErr)}</p>`:''}
+    <button class="linkbtn" data-facepw="${r}">Use password instead</button></div></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-faceon],[data-faceno],[data-faceunlock],[data-facepw]');if(!b)return;
+  if(b.dataset.faceon) return faceSetup(b.dataset.faceon);
+  if(b.dataset.faceunlock) return faceUnlock(b.dataset.faceunlock);
+  if(b.dataset.faceno){try{localStorage.setItem(faceKey(b.dataset.faceno)+'-no','1')}catch(x){}route();return}
+  if(b.dataset.facepw){const r=b.dataset.facepw;faceOff(r);faceErr='';
+    if(r=='staff'){STAFF=null;staffPwMem=null;SVS=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
+    else{admOk=false;adminPw=null;admTried=true;admCI=null;admCITried=false;try{localStorage.removeItem('launch-admin-pw')}catch(x){}}
+    route()}
+});
+// Lock again after 5 minutes away from the app
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState=='hidden'){faceHidAt=Date.now();return}
+  if(faceHidAt&&Date.now()-faceHidAt>5*60*1000){FACE_OK.staff=false;FACE_OK.admin=false;if(/^#(staff|admin)/.test(location.hash))route()}
+});
+
 /* ---- staff ---- */
 let staffPwMem=null, staffSec='next';
 try{staffSec=localStorage.getItem('launch-staff-sec')||'next'}catch(e){}
@@ -1623,7 +1697,7 @@ async function staffUnlock(pw){
 }
 async function tryUnlock(pw,remember){
   staffBusy=true;staffErr='';route();
-  try{STAFF=await staffUnlock(pw);staffPwMem=pw;if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
+  try{STAFF=await staffUnlock(pw);staffPwMem=pw;FACE_OK.staff=true;if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
   catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
   staffBusy=false;route();
 }
@@ -1647,6 +1721,7 @@ R.staff=()=>{
     <label class="rem"><input type="checkbox" id="staffRem" checked> Remember on this phone</label>
     <button class="btn or" type="submit" ${staffBusy?'disabled':''}>${staffBusy?'Unlocking…':'Unlock'}</button></form>
     ${staffErr?`<p class="err">${esc(staffErr)}</p>`:''}</div></div>`;
+  {const fg=faceGate('staff');if(fg)return fg;}
   loadSVS();
   const A=staffAssignments().slice().sort((x,y)=>sAbs(x)-sAbs(y));
   const n=israelNow(), now=n.day*1440+n.min;
@@ -1671,6 +1746,7 @@ R.staff=()=>{
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
   return `<div class="view">
   <div class="vh"><div><h1>Staff Hub</h1><p>Staff only · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
+  ${faceOffer('staff')}
   <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
   <h2 class="ssec-title">${SEC.find(x=>x[0]==staffSec)[1]}</h2>
   ${body}
@@ -1712,7 +1788,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
   const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}
   const dl=e.target.closest('[data-day]'); if(dl){selDay=+dl.dataset.day}
-  if(e.target.closest('#staffLock')){STAFF=null;staffPwMem=null;SVS=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
+  if(e.target.closest('#staffLock')){faceOff('staff');STAFF=null;staffPwMem=null;SVS=null;try{localStorage.removeItem('launch-staff-pw')}catch(x){}route();return}
   const sl=e.target.closest('.slots button'); if(sl){vSlot=sl.dataset.slot;route();return}
   const pk=e.target.closest('[data-pick]'); if(pk&&me&&document.body.contains(pk)){me={typed:me.typed,pick:pk.dataset.pick};try{localStorage.setItem('launch-me',JSON.stringify(me))}catch(x){}route();return}
   if(e.target.closest('#vReset')){me=null;try{localStorage.removeItem('launch-me')}catch(x){}route();return}
