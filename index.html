@@ -984,7 +984,8 @@ const vf={g:null,id:'',region:'',picks:{}};
 const APP_URL='https://aviweber.github.io/launch/';
 let KID=null, kidPending=null, kidErr='';
 try{KID=JSON.parse(localStorage.getItem('launch-kid')||'null')}catch(e){}
-{const m=(location.hash||'').match(/^#k=([A-Za-z0-9-]{6,8})/);if(m){kidPending=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){location.hash='home'}}}
+let kidFromLink=false;
+{const m=(location.hash||'').match(/^#k=([A-Za-z0-9-]{6,8})/);if(m){kidPending=m[1].toUpperCase();kidFromLink=true;try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){location.hash='home'}}}
 if(!kidPending){try{kidPending=localStorage.getItem('launch-kid-pending')}catch(e){}}
 function osLogin(){try{if(window.OS&&KID)OS.login(KID.id)}catch(e){}}
 function loadScript(src){return new Promise((ok,no)=>{const x=document.querySelector(`script[src="${src}"]`);if(x){if(x.dataset.ok)ok();else{x.addEventListener('load',ok);x.addEventListener('error',no)}return}const t=document.createElement('script');t.src=src;t.onload=()=>{t.dataset.ok=1;ok()};t.onerror=no;document.head.appendChild(t)})}
@@ -1010,13 +1011,25 @@ async function kidLogin(code,quiet){
       if(!quiet)toast('Welcome, '+KID.first+' 👋 You’re logged in.');
       route();
     } else if(!quiet||j.err){
+      if(!quiet)document.querySelector('.pick')?.remove();
       if(quiet&&KID&&normCode(KID.code)==normCode(code)){KID=null;try{localStorage.removeItem('launch-kid');localStorage.removeItem('launch-pass')}catch(x){}}
       kidErr=j.err||'That link didn’t work.';route();if(!quiet){toast(kidErr);groupPicker()}
     }
   }catch(e){
     // Offline: try again next time the app opens
-    if(!quiet){try{localStorage.setItem('launch-kid-pending',code)}catch(x){}toast('No connection. We’ll log you in once you’re online.');kidPending=null;groupPicker();kidPending=code}
+    if(!quiet){document.querySelector('.pick')?.remove();try{localStorage.setItem('launch-kid-pending',code)}catch(x){}toast('No connection. We’ll log you in once you’re online.');kidPending=null;groupPicker();kidPending=code}
   }
+}
+// A person has to tap to log in, so link checkers and previews that open the link never count as a login
+function kidConfirm(code){
+  if(KID&&normCode(KID.code)==normCode(code)){kidPending=null;return}
+  const d=document.createElement('div');d.className='pick';
+  d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>Welcome to Launch!</h2><p>This is your personal link. Tap below to log in on this phone.</p><div class="opts"><button class="s" data-kidgo>Log Me In</button></div><button class="skip" data-kidno>Not me</button></div>`;
+  document.querySelector('.pick')?.remove();document.body.appendChild(d);
+  d.addEventListener('click',e=>{
+    if(e.target.closest('[data-kidgo]')){const b=e.target.closest('[data-kidgo]');b.disabled=true;b.textContent='Logging in…';kidLogin(code,false)}
+    else if(e.target.closest('[data-kidno]')){d.remove();kidPending=null;groupPicker()}
+  });
 }
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 R.pass=()=>{
@@ -1639,7 +1652,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classLi
 })();
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();groupPicker();loadVS();
-if(kidPending)kidLogin(kidPending,false);else if(KID){kidLogin(KID.code,true);if(!localStorage.getItem('launch-pass'))makePass()}
+if(kidPending&&kidFromLink)kidConfirm(kidPending);else if(kidPending)kidLogin(kidPending,false);else if(KID){kidLogin(KID.code,true);if(!localStorage.getItem('launch-pass'))makePass()}
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
