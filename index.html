@@ -160,6 +160,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .faceLock{text-align:center}.faceLock .btn{margin-top:8px}
 .linkbtn{display:block;margin:16px auto 0;color:var(--mute);text-decoration:underline;font-size:14px;background:none}
 .person .nm small.ptel{white-space:nowrap}
+.person .nm .pn{display:block}
+.person .nm .pmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.person .nm .pmeta small{margin:0}
+.rpill{display:inline-block;vertical-align:2px;padding:2px 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
 .adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
@@ -884,11 +887,15 @@ R.news=()=>`<div class="view">
   <div class="news">${myNews().filter(x=>newsF=='all'||x.tag==newsF).map(x=>`<article class="card"><span class="tag t-${x.tag}">${x.tag=='fyi'?'FYI':x.tag[0].toUpperCase()+x.tag.slice(1)}</span>${x.g&&x.g!='all'?' '+gtag(x.g):''}<span class="when">Sent ${esc(sentAt(x.at))}</span><h3>${esc(tc(x.title))}</h3><p>${esc(x.body)}</p>${x.by?`<small class="from">From ${esc(x.by)}</small>`:''}</article>`).join('')}</div>
   <p class="sample">Sample announcements to show the layout.</p>
 </div>`;
+// One color per region so it's easy to spot at a glance
+const REGION_COLORS=['#F97316','#3B82F6','#A855F7','#10B981','#EAB308','#EC4899','#06B6D4','#EF4444','#84CC16','#6366F1'];
+const regionColor=r=>{if(/^all/i.test(r))return '#94A3B8';const all=[...new Set(CONTACTS.flatMap(c=>c.people.map(p=>p.r)).filter(x=>x&&!/^all/i.test(x)))].sort();const i=all.indexOf(r);return REGION_COLORS[(i<0?0:i)%REGION_COLORS.length]};
+const regionPill=r=>{const c=regionColor(r);return `<span class="rpill" style="color:${c};background:${c}22;border-color:${c}66">${esc(r)}</span>`};
 R.contacts=()=>{
   const fmtTel=t=>t.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3');
   return `<div class="view">
   <div class="vh"><div><h1>Key Contacts</h1><p>Tap to call or WhatsApp</p></div></div>
-  ${CONTACTS.map((c,i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('users','#FF6B1F')} ${esc(c.group)} <span class="muted" style="font-weight:500;font-size:13px">${c.people.filter(p=>!p.hide).length}</span></summary><div class="in">${c.people.filter(p=>!p.hide).map(p=>`<div class="person"><span class="av">${esc(p.n.replace(/^Rabbi /,'')[0])}</span><span class="nm">${esc(p.n)}<small>${esc(p.r||c.group)}</small><small class="ptel">${p.tel?fmtTel(p.tel):'Number to be added'}</small></span>${p.tel?`<a class="round" href="tel:${p.tel}" aria-label="Call ${esc(tc(p.n))}">${ic('phone','#fff',18)}</a><a class="round" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(tc(p.n))}">${ic('chat','#4cd39b',18)}</a>`:`<span class="round dis">${ic('phone','#fff',18)}</span><span class="round dis">${ic('chat','#fff',18)}</span>`}</div>`).join('')}</div></details>`).join('')}
+  ${CONTACTS.map((c,i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('users','#FF6B1F')} ${esc(c.group)} <span class="muted" style="font-weight:500;font-size:13px">${c.people.filter(p=>!p.hide).length}</span></summary><div class="in">${c.people.filter(p=>!p.hide).map(p=>`<div class="person"><span class="av">${esc(p.n.replace(/^Rabbi /,'')[0])}</span><span class="nm"><span class="pn">${esc(p.n)}</span><span class="pmeta">${p.r?regionPill(p.r):''}<small class="ptel">${p.tel?fmtTel(p.tel):'Number to be added'}</small></span></span>${p.tel?`<a class="round" href="tel:${p.tel}" aria-label="Call ${esc(tc(p.n))}">${ic('phone','#fff',18)}</a><a class="round" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(tc(p.n))}">${ic('chat','#4cd39b',18)}</a>`:`<span class="round dis">${ic('phone','#fff',18)}</span><span class="round dis">${ic('chat','#fff',18)}</span>`}</div>`).join('')}</div></details>`).join('')}
   <p class="sample">If a call button doesn’t work, dial the number shown.</p>
 </div>`};
 R.emergency=()=>`<div class="view">
