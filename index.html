@@ -626,17 +626,17 @@ const myNews=()=>NEWS.concat(liveNews()).filter(x=>x.g=='staff'?(typeof STAFF!==
 /* Contacts come from the Staff Roster tab of the trip sheet (live through the visits script; this copy is the offline fallback).
    Row: [first, last, role, region, gender M/F, phone]. Grouped by Role. Male Admin & Staff are listed as Rabbi. */
 const ROSTER_DEFAULT = [["Avi","Weber","Admin","All Regions","M","+15166425907"],["Yehuda","Maryles","Admin","All Regions","M","+15165269749"],["Dani","Locker","Admin","All Regions","M","+19176131037"],["David","Prince","Admin","All Regions","M",""],["Menachem","Deutsch","Admin","All Regions","M","+14044831360"],["Shlomo","Abrams","Admin","All Regions","M","+12147241007"],["Mordi","Spero","Staff","Atlantic Seaboard","M","+14432480634"],["Reouven","Fhima","Staff","Montreal","M","+14388875807"],["Rachelli","Krongold","Staff","Toronto","F","+14169974613"],["Aaron","Krongold","Staff","Toronto","M","+16476136613"],["BK","Katz","Staff","New Jersey","F","+19738038606"],["Shlomo","Simpser","Staff","West Coast","M","+19528433035"],["Dan","Grove","Staff","Atlantic Seaboard","M",""],["Gevura","Davis","Staff","Atlantic Seaboard","F","+19134815940"],["Marnie","Weingarten","Staff","","F","+16466301901"],["Sholom","Urra","Staff","New York","M","+15162422810"],["Michel","Lomner","Staff","Southwest","M","+14692220657"],["Caleb","Breda","Advisor","New Jersey","M","+12018882116"],["Shayna","Garner","Advisor","New Jersey","F","+18329181050"],["Moshe","Davidovics","Advisor","Midwest","M","+19014384415"],["Shua","Keslassy","Advisor","Toronto","M","+16475450142"],["Benny","Dishy","Advisor","Toronto","M","+16473286789"],["Sophie","Perez","Advisor","Toronto","F","+14169374599"],["Michael","Mirskiy","Advisor","Atlantic Seaboard","M","+14438130378"],["Eitan","Speyer","Advisor","Atlantic Seaboard","M","+19087052085"],["Shana","Kaplan","Advisor","Atlantic Seaboard","F","+14439772774"],["Aaron","Hekmati","Advisor","New York","M",""],["Paulina","Pearlman","Advisor","New York","F",""],["Jesse","Felder","Advisor","New York","M","+19176790613"],["Rivka","Caicedo","Advisor","New York","F","+19084568495"],["Jonathan","Sherman","Advisor","Southwest","M","+16462049372"],["Dina Sara","Robkin","Advisor","Southwest","F","+14698801744"],["Leba","Silver","Advisor","West Coast","F","+14243134812"],["Adam","Bohbot","Advisor","Montreal","M","+15149285598"],["Shani","Bensemana","Advisor","Montreal","F","+15142297987"]];
-const CONTACT_HIDE = ['menachem deutsch']; // kept off the Contacts page
-const ROLE_GROUPS = [['admin','Admin'],['staff','Staff'],['advisor','Advisors']];
+const CONTACT_ADMINS = ['avi weber','dani locker','yehuda maryles']; // the only admins shown on the Contacts page
+const ROLE_GROUPS = [['staff','Staff'],['advisor','Advisors'],['admin','Admin']]; // Contacts page order
 function buildContacts(rows){
   const out=ROLE_GROUPS.map(([k,label])=>({group:label,key:k,people:[]}));
   (rows||[]).forEach(([first,last,role,region,gender,tel])=>{
     if(!first&&!last) return;
     const rk=String(role||'').toLowerCase().replace(/s$/,'');
-    const grp=out.find(x=>x.key==rk)||out[2];
+    const grp=out.find(x=>x.key==rk)||out.find(x=>x.key=='advisor');
     const rabbi=/^m/i.test(gender||'')&&(rk=='admin'||rk=='staff');
     const n=((rabbi?'Rabbi ':'')+[first,last].filter(Boolean).join(' ')).trim();
-    grp.people.push({n,r:region||'',role:grp.group,tel:tel||'',hide:CONTACT_HIDE.includes([first,last].join(' ').toLowerCase())});
+    grp.people.push({n,r:region||'',role:grp.group,tel:tel||'',hide:grp.key=='admin'&&!CONTACT_ADMINS.includes([first,last].join(' ').toLowerCase())});
   });
   return out.filter(x=>x.people.length);
 }
@@ -1202,7 +1202,7 @@ let admSec='send';try{admSec=localStorage.getItem('launch-adm-sec')||'send'}catc
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
 if(adminPw){admOk=true;admTried=true;setTimeout(()=>adminVerify(true),1500)}
-const admNames=()=>CONTACTS.filter(c=>c.key=='admin'||c.key=='staff').map(c=>[c.group,c.people.map(p=>p.n)]);
+const admNames=()=>['admin','staff'].map(k=>CONTACTS.find(c=>c.key==k)).filter(Boolean).map(c=>[c.group,c.people.map(p=>p.n)]);
 if(admBy&&!admNames().some(x=>x[1].includes(admBy)))admBy='';
 const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Staff Only','Staff Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
