@@ -160,8 +160,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .faceLock{text-align:center}.faceLock .btn{margin-top:8px}
 .linkbtn{display:block;margin:16px auto 0;color:var(--mute);text-decoration:underline;font-size:14px;background:none}
 .person .nm small.ptel{white-space:nowrap}
-.person .nm .pn{display:block}
+.person .nm{min-width:0}.person .nm .pn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .person .nm .pmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.person .nm .pmeta small{margin:0}
+@media (max-width:430px){.person .av{display:none}.person{gap:8px}.person .round{width:40px;height:40px}}
 .rpill{display:inline-block;vertical-align:2px;padding:2px 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
@@ -1771,11 +1772,14 @@ R.arrivals=R.flights;
 
 /* ---- shell ---- */
 function fitTitles(){document.querySelectorAll('h1.fit').forEach(h=>{let fs=40;h.style.fontSize=fs+'px';const w=h.parentElement.clientWidth;while(h.scrollWidth>w&&fs>18){fs--;h.style.fontSize=fs+'px'}})}
-addEventListener('resize',()=>fitTitles());
+// Contact names stay on one line: shrink the text a little when a name is too long for the phone
+function fitNames(){document.querySelectorAll('.person .pn').forEach(n=>{if(!n.offsetParent)return;n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+1&&fs>13){fs-=.5;n.style.fontSize=fs+'px'}})}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.acc'))fitNames()},true);
+addEventListener('resize',()=>{fitTitles();fitNames()});
 function route(){
   const v=(location.hash||'#home').slice(1);
   const key=R[v]?v:'home';
-  $('#app').innerHTML=R[key]();fitTitles();
+  $('#app').innerHTML=R[key]();fitTitles();fitNames();
   $('#tabbar').innerHTML=TABS.map(([h,l,k])=>`<a href="#${h}" ${h==key?'aria-current="page"':''}>${ic(k,h==key?'#FF6B1F':'#a9b6d3',22)}${l}</a>`).join('')+`<a href="#emergency" class="sosTab" ${key=='emergency'?'aria-current="page"':''}><span class="b">${ic('phone','#fff',18)}</span>SOS</a>`;
   $('#drawerLinks').innerHTML=VIEWS.filter(v=>v[0]!='pass'||KID).map(([h,l,k])=>`<a href="#${h}" class="${h=='emergency'?'sos':''}" ${h==key?'aria-current="page"':''}><span class="ic">${ic(k,h=='emergency'?'#ff4d4f':'#fff',18)}</span>${l}</a>`).join('');
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',key=='staff'?b.hasAttribute('data-staff'):key=='admin'?b.hasAttribute('data-admin'):b.dataset.g==group));
