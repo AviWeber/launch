@@ -159,6 +159,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .faceoffer b{display:block;font-size:16px}.faceoffer small{display:block;color:var(--mute);margin:2px 0 10px}.faceoffer .row{display:flex;gap:8px}
 .faceLock{text-align:center}.faceLock .btn{margin-top:8px}
 .linkbtn{display:block;margin:16px auto 0;color:var(--mute);text-decoration:underline;font-size:14px;background:none}
+.person .nm small.ptel{white-space:nowrap}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
 .adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
@@ -622,42 +623,30 @@ const sentAt=iso=>{try{return new Date(iso).toLocaleString('en-US',{weekday:'sho
 const liveNews=()=>{let a=[];try{a=(typeof STAFF!=='undefined'&&STAFF&&typeof SVS!=='undefined'&&SVS&&SVS.alerts)||(typeof VS!=='undefined'&&VS&&VS.alerts)||[]}catch(e){}return a.map(x=>({tag:'fyi',at:x.at,title:x.title&&x.title!='LAUNCH'?x.title:'Trip Alert',body:x.body,g:x.g||'all',by:x.by||''}))};
 const myNews=()=>NEWS.concat(liveNews()).filter(x=>x.g=='staff'?(typeof STAFF!=='undefined'&&!!STAFF):(group=='all'||!x.g||x.g=='all'||x.g==group)).sort((x,y)=>(y.at||'').localeCompare(x.at||''));
 
-const CONTACTS = [
-{group:'Trip leadership',people:[
- {n:'BK Katz',r:'Girls leadership',g:'girls',tel:'+19738038606'},
- {n:'Rachelli Krongold',r:'Girls leadership',g:'girls',tel:'+14169974613'},
- {n:'Rabbi Reouven Fhima',r:'Boys leadership',g:'boys',tel:'+14388875807'},
- {n:'Rabbi Mordi Spero',r:'Boys leadership',g:'boys',tel:'+14432480634'},
- {n:'Rabbi Shalom Urra',r:'Boys leadership',g:'boys',tel:'+15162422810'},
- {n:'Rabbi Michel Lomner',r:'Trip leadership',tel:'+14692220657'},
- {n:'Marni Weingarten',r:'Girls leadership',g:'girls',tel:'+16466301901'}]},
-{group:'Boys advisors',people:[
- {n:'Adir Gabriel',r:'Advisor',g:'boys',tel:'+16475757729'},
- {n:'David Fhima',r:'Advisor',g:'boys',tel:'+14384085666'},
- {n:'Eliezer Cohen',r:'Staff',g:'boys',tel:'+19138328032'},
- {n:'Jack Benquesus',r:'Advisor',g:'boys',tel:'+16479795225'},
- {n:'Jesse Felder',r:'Advisor',g:'boys',tel:'+19176790613'},
- {n:'Judah Hafter',r:'Advisor',g:'boys',tel:'+17022455391'},
- {n:'Moshe Benhamou',r:'Advisor',g:'boys'},
- {n:'Moshe Borvick',r:'Staff',g:'boys',tel:'+15166550613'},
- {n:'Shabbos Kestenbaum',r:'Advisor',g:'boys',tel:'+19174464625'},
- {n:'Yonatan Noach',r:'Advisor',g:'boys',tel:'+17187497796'}]},
-{group:'Girls advisors',people:[
- {n:'Chanah Cramer',r:'Advisor',g:'girls',tel:'+18184195518'},
- {n:'Chana Grove',r:'Staff',g:'girls',tel:'+14044418715'},
- {n:'Devorah Gross',r:'Advisor',g:'girls'},
- {n:'Hayley Geiger',r:'Advisor',g:'girls',tel:'+13107956639'},
- {n:'Miriam Gruen',r:'Staff',g:'girls',tel:'+19292650961'},
- {n:'Puli Shulman',r:'Advisor',g:'girls',tel:'+16472151605'},
- {n:'Shira Abrams',r:'Advisor',g:'girls'},
- {n:'Shira Robkin',r:'Advisor',g:'girls',tel:'+19727500067'},
- {n:'Tamar Pollock',r:'Advisor',g:'girls',tel:'+15169844316'}]},
-{group:'Security',people:[{n:'Security lead',r:'Name & number to be added'}]},
-{group:'Launch admin',people:[
- {n:'Rabbi Yehuda Maryles',r:'Director, Olami Launch',tel:'+15165269749'},
- {n:'Rabbi Avi Weber',r:'Director of Operations',tel:'+15166425907'},
- {n:'Rabbi Dani Locker',r:'Director of Fellowship',tel:'+19176131037'}]}
-];
+/* Contacts come from the Staff Roster tab of the trip sheet (live through the visits script; this copy is the offline fallback).
+   Row: [first, last, role, region, gender M/F, phone]. Grouped by Role. Male Admin & Staff are listed as Rabbi. */
+const ROSTER_DEFAULT = [["Avi","Weber","Admin","All Regions","M","+15166425907"],["Yehuda","Maryles","Admin","All Regions","M","+15165269749"],["Dani","Locker","Admin","All Regions","M","+19176131037"],["David","Prince","Admin","All Regions","M",""],["Menachem","Deutsch","Admin","All Regions","M","+14044831360"],["Shlomo","Abrams","Admin","All Regions","M","+12147241007"],["Mordi","Spero","Staff","Atlantic Seaboard","M","+14432480634"],["Reouven","Fhima","Staff","Montreal","M","+14388875807"],["Rachelli","Krongold","Staff","Toronto","F","+14169974613"],["Aaron","Krongold","Staff","Toronto","M","+16476136613"],["BK","Katz","Staff","New Jersey","F","+19738038606"],["Shlomo","Simpser","Staff","West Coast","M","+19528433035"],["Dan","Grove","Staff","Atlantic Seaboard","M",""],["Gevura","Davis","Staff","Atlantic Seaboard","F","+19134815940"],["Marnie","Weingarten","Staff","","F","+16466301901"],["Sholom","Urra","Staff","New York","M","+15162422810"],["Michel","Lomner","Staff","Southwest","M","+14692220657"],["Caleb","Breda","Advisor","New Jersey","M","+12018882116"],["Shayna","Garner","Advisor","New Jersey","F","+18329181050"],["Moshe","Davidovics","Advisor","Midwest","M","+19014384415"],["Shua","Keslassy","Advisor","Toronto","M","+16475450142"],["Benny","Dishy","Advisor","Toronto","M","+16473286789"],["Sophie","Perez","Advisor","Toronto","F","+14169374599"],["Michael","Mirskiy","Advisor","Atlantic Seaboard","M","+14438130378"],["Eitan","Speyer","Advisor","Atlantic Seaboard","M","+19087052085"],["Shana","Kaplan","Advisor","Atlantic Seaboard","F","+14439772774"],["Aaron","Hekmati","Advisor","New York","M",""],["Paulina","Pearlman","Advisor","New York","F",""],["Jesse","Felder","Advisor","New York","M","+19176790613"],["Rivka","Caicedo","Advisor","New York","F","+19084568495"],["Jonathan","Sherman","Advisor","Southwest","M","+16462049372"],["Dina Sara","Robkin","Advisor","Southwest","F","+14698801744"],["Leba","Silver","Advisor","West Coast","F","+14243134812"],["Adam","Bohbot","Advisor","Montreal","M","+15149285598"],["Shani","Bensemana","Advisor","Montreal","F","+15142297987"]];
+const CONTACT_HIDE = ['menachem deutsch']; // kept off the Contacts page
+const ROLE_GROUPS = [['admin','Admin'],['staff','Staff'],['advisor','Advisors']];
+function buildContacts(rows){
+  const out=ROLE_GROUPS.map(([k,label])=>({group:label,key:k,people:[]}));
+  (rows||[]).forEach(([first,last,role,region,gender,tel])=>{
+    if(!first&&!last) return;
+    const rk=String(role||'').toLowerCase().replace(/s$/,'');
+    const grp=out.find(x=>x.key==rk)||out[2];
+    const rabbi=/^m/i.test(gender||'')&&(rk=='admin'||rk=='staff');
+    const n=((rabbi?'Rabbi ':'')+[first,last].filter(Boolean).join(' ')).trim();
+    grp.people.push({n,r:region||'',role:grp.group,tel:tel||'',hide:CONTACT_HIDE.includes([first,last].join(' ').toLowerCase())});
+  });
+  return out.filter(x=>x.people.length);
+}
+let CONTACTS = (()=>{try{const c=JSON.parse(localStorage.getItem('launch-contacts')||'null');if(c&&c.length)return buildContacts(c)}catch(e){}return buildContacts(ROSTER_DEFAULT)})();
+function setRoster(rows){
+  if(!Array.isArray(rows)||!rows.length) return;
+  const was=JSON.stringify(CONTACTS);CONTACTS=buildContacts(rows);
+  try{localStorage.setItem('launch-contacts',JSON.stringify(rows))}catch(e){}
+  if(JSON.stringify(CONTACTS)!=was&&/^#(contacts|admin|staff)/.test(location.hash||''))route();
+}
 
 
 /* ===== YESHIVA & SEMINARY VISITS — SAMPLE PLAN, replace with 2027 assignments ===== */
@@ -899,7 +888,7 @@ R.contacts=()=>{
   const fmtTel=t=>t.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3');
   return `<div class="view">
   <div class="vh"><div><h1>Key Contacts</h1><p>Tap to call or WhatsApp</p></div></div>
-  ${CONTACTS.map((c,i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('users','#FF6B1F')} ${esc(tc(c.group))} <span class="muted" style="font-weight:500;font-size:13px">${c.people.length}</span></summary><div class="in">${c.people.map(p=>`<div class="person"><span class="av">${esc(p.n[0])}</span><span class="nm">${esc(tc(p.n))} ${p.g&&c.group=='Trip leadership'?gtag(p.g):''}<small>${esc(tc(p.r))}${p.tel?' · '+fmtTel(p.tel):' · Number to be added'}</small></span>${p.tel?`<a class="round" href="tel:${p.tel}" aria-label="Call ${esc(tc(p.n))}">${ic('phone','#fff',18)}</a><a class="round" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(tc(p.n))}">${ic('chat','#4cd39b',18)}</a>`:`<span class="round dis">${ic('phone','#fff',18)}</span><span class="round dis">${ic('chat','#fff',18)}</span>`}</div>`).join('')}</div></details>`).join('')}
+  ${CONTACTS.map((c,i)=>`<details class="acc" ${i==0?'open':''}><summary>${ic('users','#FF6B1F')} ${esc(c.group)} <span class="muted" style="font-weight:500;font-size:13px">${c.people.filter(p=>!p.hide).length}</span></summary><div class="in">${c.people.filter(p=>!p.hide).map(p=>`<div class="person"><span class="av">${esc(p.n.replace(/^Rabbi /,'')[0])}</span><span class="nm">${esc(p.n)}<small>${esc(p.r||c.group)}</small><small class="ptel">${p.tel?fmtTel(p.tel):'Number to be added'}</small></span>${p.tel?`<a class="round" href="tel:${p.tel}" aria-label="Call ${esc(tc(p.n))}">${ic('phone','#fff',18)}</a><a class="round" href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(tc(p.n))}">${ic('chat','#4cd39b',18)}</a>`:`<span class="round dis">${ic('phone','#fff',18)}</span><span class="round dis">${ic('chat','#fff',18)}</span>`}</div>`).join('')}</div></details>`).join('')}
   <p class="sample">If a call button doesn’t work, dial the number shown.</p>
 </div>`};
 R.emergency=()=>`<div class="view">
@@ -1081,7 +1070,7 @@ async function loadVS(force){
   if(!force&&VS&&Date.now()-vsAt<60000) return;
   vsLoading=true;
   try{const r=await fetch(VISITS_API+'?t='+Date.now());const j=await r.json();
-    if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}}else vsErr=true}
+    if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}if(j.contacts)setRoster(j.contacts)}else vsErr=true}
   catch(e){vsErr=true}
   vsLoading=false;
   const h=location.hash||'#home';if(h.startsWith('#visits')||h=='#home'||h=='#news')route();
@@ -1213,8 +1202,8 @@ let admSec='send';try{admSec=localStorage.getItem('launch-adm-sec')||'send'}catc
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
 if(adminPw){admOk=true;admTried=true;setTimeout(()=>adminVerify(true),1500)}
-const ADM_NAMES=(()=>{const P=g=>(CONTACTS.find(x=>x.group==g)||{people:[]}).people;return [['Launch admin',P('Launch admin').map(p=>p.n)],['Trip leadership',P('Trip leadership').map(p=>p.n)],['Staff',P('Boys advisors').concat(P('Girls advisors')).filter(p=>p.r=='Staff').map(p=>p.n)]].filter(x=>x[1].length)})();
-if(admBy&&!ADM_NAMES.some(x=>x[1].includes(admBy)))admBy='';
+const admNames=()=>CONTACTS.filter(c=>c.key=='admin'||c.key=='staff').map(c=>[c.group,c.people.map(p=>p.n)]);
+if(admBy&&!admNames().some(x=>x[1].includes(admBy)))admBy='';
 const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Staff Only','Staff Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
 // bg=true: a password already saved on this phone. Admin stays open; it only locks if the password was actually changed.
@@ -1303,7 +1292,7 @@ R.admin=()=>{
   return `<div class="view">
   <div class="vh"><div><h1>Admin</h1><p>Alerts & check-ins</p></div><button class="btn" data-admlock>${ic('lock','#fff',16)} Lock</button></div>
   ${faceOffer('admin')}
-  <section class="card adm adm-me"><label><span>Signed in as <span class="muted">(required)</span></span><select id="admBy" required><option value="">Choose your name…</option>${ADM_NAMES.map(([grp,ns])=>`<optgroup label="${esc(grp)}">${ns.map(x=>`<option ${x==admBy?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">Shown on every alert and check-in you start.</small></label></section>
+  <section class="card adm adm-me"><label><span>Signed in as <span class="muted">(required)</span></span><select id="admBy" required><option value="">Choose your name…</option>${admNames().map(([grp,ns])=>`<optgroup label="${esc(grp)}">${ns.map(x=>`<option ${x==admBy?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">Shown on every alert and check-in you start.</small></label></section>
   <nav class="smenu adm-menu" aria-label="Admin sections">${SECS.map(([k,l,ic2])=>`<button data-admsec="${k}" aria-pressed="${k==admSec}">${ic(ic2,k==admSec?'#fff':'#FBCFE8',18)}<span>${l}</span></button>`).join('')}</nav>
   ${body}
 </div>`};
@@ -1431,7 +1420,7 @@ function ciRegionWatch(){
 }
 function saveCI(){try{localStorage.setItem('launch-cis',JSON.stringify(CIS));localStorage.setItem('launch-ciq',JSON.stringify(CIQ))}catch(e){}}
 const ciQueued=()=>CIQ.create.length+CIQ.items.length+CIQ.undo.length+CIQ.close.length;
-const STAFF_NAMES=()=>[...new Set(CONTACTS.filter(c=>c.group!='Security').flatMap(c=>c.people.map(p=>p.n)))].sort();
+const STAFF_NAMES=()=>[...new Set(CONTACTS.flatMap(c=>c.people.map(p=>p.n)))].sort((a,b)=>a.replace(/^Rabbi /,'').localeCompare(b.replace(/^Rabbi /,'')));
 // What this phone knows right now = last server copy + anything still waiting to upload
 function ciLists(){
   const L=CIS.lists.concat(CIQ.create.filter(c=>!CIS.lists.some(l=>l.id==c.id)).map(c=>Object.assign({closed:false},c)));

@@ -144,6 +144,7 @@ function state(staff) {
     students: (staff || PUBLIC_NAMES) ? st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })) : [],
     options: options(),
     picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
+    contacts: contactRows(),
     alerts: alertRows(!!staff),
   };
 }
@@ -369,6 +370,23 @@ function ciSync(b, admin) {
 // Staff roster for check-ins (codes are only sent with the staff password)
 function roster() {
   return links().map(k => ({ id: k.id, name: k.name, g: k.g, region: k.region, bus: k.bus, phone: k.phone, code: normCode(k.code), login: k.login }));
+}
+
+// ---- Staff Roster tab -> app Contacts (name, role, region, gender, phone; never email or notes) ----
+function contactRows() {
+  const sh = book().getSheetByName('Staff Roster');
+  if (!sh) return [];
+  const v = sh.getDataRange().getDisplayValues();
+  const hr = v.findIndex(r => r.some(c => norm(c) === 'lastname'));
+  if (hr < 0) return [];
+  const H = v[hr].map(norm);
+  const col = name => H.indexOf(name);
+  const c = { last: col('lastname'), first: col('firstname'), role: col('role'), region: col('region'), gender: col('gender'), phone: H.findIndex(h => h.indexOf('phone') >= 0) };
+  const get = (r, k) => c[k] >= 0 ? String(r[c[k]] || '').trim() : '';
+  return v.slice(hr + 1).filter(r => get(r, 'last') || get(r, 'first')).map(r => {
+    const d = get(r, 'phone').replace(/\D/g, '');
+    return [get(r, 'first'), get(r, 'last'), get(r, 'role'), get(r, 'region'), get(r, 'gender').slice(0, 1).toUpperCase(), d ? '+' + d : ''];
+  });
 }
 
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
