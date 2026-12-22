@@ -145,6 +145,7 @@ function state(staff) {
     options: options(),
     picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     contacts: contactRows(),
+    checkins: ciLists().filter(l => !l.closed).map(l => ({ id: l.id, name: l.name, who: l.who, region: l.region, bus: l.bus, at: l.at })),
     alerts: alertRows(!!staff),
   };
 }
@@ -402,6 +403,14 @@ function doPost(e) {
   const isStaff = () => staffKey() && b.key === staffKey();
   // Quick staff read for the check-in screen (no lock needed)
   if (b.action === 'ciState') return isStaff() ? json(Object.assign({ ok: true }, ciState())) : fail('Wrong staff password.');
+  // A logged-in kid: which open check-ins are for them, and are they checked in yet
+  if (b.action === 'kidCI') {
+    const k = kidByCode(b.code);
+    if (!k) return fail('Not logged in.');
+    const mine = ciLists().filter(l => !l.closed && (l.who === 'all' || l.who === k.g) && (!l.region || l.region === k.region) && (!l.bus || l.bus === k.bus));
+    const got = {}; ciRecs().forEach(r => { if (r.id === k.id) got[r.ci] = r.at; });
+    return json({ ok: true, lists: mine.map(l => ({ id: l.id, name: l.name, who: l.who, region: l.region, bus: l.bus, at: l.at, done: !!got[l.id], doneAt: got[l.id] || '' })) });
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
