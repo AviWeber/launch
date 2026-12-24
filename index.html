@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<meta name="build" content="20261224222426">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2094,6 +2095,19 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classLi
     else{set(0);ind.classList.remove('ready')}d=0});
 })();
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+// Self-update: if a newer version is published, reload into it (never while someone is typing or has unsaved taps)
+const BUILD=(document.querySelector('meta[name=build]')||{}).content||'';
+async function checkUpdate(){
+  try{
+    const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());
+    const m=t.match(/<meta name="build" content="([^"]+)">/);if(!m||m[1]==BUILD)return;
+    if(document.activeElement?.matches('input,textarea,select')||(typeof VPD=='object'&&Object.keys(VPD).length)||document.querySelector('.pick,.namepick'))return;
+    const k='launch-upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+    location.replace(location.pathname+'?v='+m[1]+(location.hash||''));
+  }catch(e){}
+}
+setTimeout(checkUpdate,2500);setInterval(checkUpdate,300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')checkUpdate()});
 route();groupPicker();loadVS();
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
