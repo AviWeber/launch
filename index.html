@@ -146,6 +146,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .cidone{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:18px;background:#14804f;color:#fff}
 .cidone b{display:block;font-size:16px}.cidone span{font-size:13.5px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.cil-front,.cil-badge i{animation:none}.cil-in{transition:none}}
+.vwhocard{margin-bottom:14px;display:grid;gap:12px}.vwho{display:flex;flex-direction:column;gap:8px;font-weight:700}.vwho span{display:flex;align-items:center;gap:6px}.vwho select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px}
+.vpending{display:flex;gap:12px;align-items:flex-start}.vpending b{display:block;font-size:16px}.vpending p{margin:4px 0 0}
 .kidbar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none}
 .kidbar .kb-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--or);flex:none}
 .kidbar b{display:block;font-size:16px}.kidbar small{color:var(--mute);font-size:12.5px}
@@ -1217,6 +1219,22 @@ function schedTrips(){
   return out;
 }
 let vTab=null;
+// Find your name -> see your whole visit schedule (visits are assigned by staff, not chosen)
+function visitWho(all,kind){
+  if(KID) myVid=KID.id;
+  const people=((VS&&VS.students)||[]).filter(x=>group=='all'||x.g==group);
+  const me=people.find(x=>x.id==myVid);
+  // Grouped by region (and Boys/Girls when viewing All), names A to Z
+  const gkey=x=>(x.region||'Other')+(group=='all'?' · '+(x.g=='boys'?'Boys':'Girls'):'');
+  const groups=[...new Set(people.map(gkey))].sort((a,b)=>a.localeCompare(b));
+  const opts=groups.map(k=>`<optgroup label="${esc(k)}">${people.filter(x=>gkey(x)==k).sort((a,b)=>a.label.localeCompare(b.label)).map(x=>`<option value="${esc(x.id)}" ${x.id==myVid?'selected':''}>${esc(x.label)}</option>`).join('')}</optgroup>`).join('');
+  const pick=KID?'':`<label class="vwho"><span>${ic('users','#FF6B1F',16)} See your schedule</span><select id="vWho"><option value="">Choose your name…</option>${opts}</select></label>`;
+  const card=myVisitsCard(all);
+  if(card) return `<div class="card vwhocard">${pick}</div>${card}`;
+  const who=me?me.label:'';
+  return `<div class="card vwhocard">${pick}${who||KID?`<div class="vpending">${ic('school','#FF6B1F',22)}<div><b>${who?esc(who)+'’s visits aren’t posted yet':'Your '+kind+' visits are being planned'}</b><p class="muted">Staff are assigning every student’s Sunday & Monday visits. Check back here once they’re posted.</p></div></div>`:''}</div>`;
+}
+document.addEventListener('change',e=>{if(e.target.id!='vWho')return;myVid=e.target.value;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}route()});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(!mine) return '';
@@ -1231,24 +1249,21 @@ R.visits=()=>{
   loadVS();
   const kind=group=='boys'?'Yeshiva':group=='girls'?'Seminary':'Yeshiva & Seminary';
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
-  if(!vTab) vTab=(group=='all'||mine)?'sched':'choose';
+  vTab='sched'; // students don't choose: visits are assigned by staff in the trip sheet
   if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
-  const tabs=`<div class="vtabs" role="tablist"><button role="tab" data-vtab="choose" aria-selected="${vTab=='choose'}">${ic('school',vTab=='choose'?'#fff':'#a9b6d3',16)} Choose Your Visits${mine?'':' <span class="dot-new"></span>'}</button><button role="tab" data-vtab="sched" aria-selected="${vTab=='sched'}">${ic('cal',vTab=='sched'?'#fff':'#a9b6d3',16)} Visit Schedule</button></div>`;
-  if(vTab=='choose') return `<div class="view">
-  <div class="vh"><div><h1 class="fit" style="--n:${('Choose Your '+(group=='all'?'':kind+' ')+'Visits').length}">Choose Your ${group=='all'?'':kind+' '}Visits</h1><p>Pick where you want to go · Sunday & Monday</p></div></div>
-  ${tabs}${chooseCard()}</div>`;
+  const tabs='';
   const all=schedTrips();
   const trips=all.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
   const total=trips.reduce((a,t)=>a+t.kids,0);
   return `<div class="view">
   <div class="vh"><div><h1 class="fit" style="--n:${(kind+' Visit Schedule').length}">${kind} Visit Schedule</h1><p>Sunday & Monday · Israel time</p></div></div>
   ${tabs}
-  ${myVisitsCard(all)}
-  <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups · ${total} signed up</span></div>
+  ${visitWho(all,kind)}
+  <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups${total?' · '+total+' students':''}</span></div>
   <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
   <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} going</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot yet.</p>'}</div>
   <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
-  <p class="sample">Meeting times, buses, staff leads and addresses are placeholders from last year’s plan until the 2027 plan is set. Student lists are real sign-ups.</p>
+  <p class="sample">Meeting times, buses, staff leads and addresses are placeholders from last year’s plan until the 2027 plan is set. Student assignments will be posted by staff.</p>
 </div>`};
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-vtab]');if(tb){vTab=tb.dataset.vtab;route();scrollTo(0,0);return}

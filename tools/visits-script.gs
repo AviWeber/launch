@@ -129,7 +129,9 @@ function choiceRows() {
   })).filter(c => c.id);
 }
 
-const isOpen = () => !DEADLINE || new Date() < new Date(DEADLINE);
+// Students no longer choose: visits are assigned by staff in the sheet, so submissions stay closed.
+const STUDENTS_CHOOSE = false;
+const isOpen = () => STUDENTS_CHOOSE && (!DEADLINE || new Date() < new Date(DEADLINE));
 
 function state(staff) {
   const st = students();
@@ -141,7 +143,7 @@ function state(staff) {
     open: isOpen(),
     deadline: DEADLINE,
     regions,
-    students: (staff || PUBLIC_NAMES) ? st.map(s => staff ? ({ id: s.id, label: s.label, g: s.g, region: s.region }) : ({ id: s.id, label: s.label, g: s.g })) : [],
+    students: (staff || PUBLIC_NAMES) ? st.map(s => ({ id: s.id, label: s.label, g: s.g, region: s.region })) : [],
     options: options(),
     picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     contacts: contactRows(),
