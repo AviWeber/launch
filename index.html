@@ -216,6 +216,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 4px 14px -6px var(--or)}
 .vp-submit{width:100%;margin-top:12px;min-height:48px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center}
 .vp-kid.dirty{border-color:var(--or)}.vp-kid.ready .vp-submit{background:var(--or);border-color:var(--or);color:#fff}
+.vp-prog{position:sticky;top:var(--toph,64px);z-index:15;margin:0 0 12px;padding:10px 14px 12px;border-radius:14px;background:rgba(11,28,58,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.vp-prog-t{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.vp-prog-t b{font:800 26px Inter,sans-serif;color:#fff;line-height:1}.vp-prog-t span{color:var(--mute);font-weight:700}
+.vp-prog-t em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px;color:#FFB84D}
 .vp-submit{gap:8px}
 .vp-act{display:flex;gap:10px;margin-top:12px}.vp-act .vp-submit{margin-top:0;flex:1}
 .vp-clear{flex:0 0 auto;min-height:48px;padding:0 16px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5)}
@@ -826,6 +829,7 @@ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 
 chat:'<path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/>',
 pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'
 };
+(()=>{const f=()=>{const h=document.querySelector('.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')};addEventListener('resize',f);addEventListener('load',f);setTimeout(f,0)})();
 const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const VIEWS=[
@@ -1602,8 +1606,7 @@ function planView(){
   const ctl=`<div class="card vp-ctl">
     <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
     <label class="vp-reg">My region<select id="vpReg"><option value="">Choose your region…</option>${regs.map(r=>`<option ${r==vpReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
-    ${vpReg?`<div class="ci-count"><b>${full}</b><span>of ${kids.length} fully placed</span></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div>`:''}
-  </div>`;
+  </div>${vpReg?`<div class="vp-prog"><div class="vp-prog-t"><b>${full}</b><span>of ${kids.length} fully placed</span><em>${kids.length-full?`${kids.length-full} left`:'✓ All done'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div></div>`:''}`;
   if(!vpReg) return ctl+`<p class="muted">Choose your region to see your ${vpG} and place them.</p>`;
   const val=(k,sl)=>vpVal(k,sl.id);
   const sel=(k,sl)=>{const cur=val(k,sl);const list=opts[sl.id].slice();if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
