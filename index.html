@@ -146,6 +146,19 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .cidone{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:18px;background:#14804f;color:#fff}
 .cidone b{display:block;font-size:16px}.cidone span{font-size:13.5px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.cil-front,.cil-badge i{animation:none}.cil-in{transition:none}}
+.vwho-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 16px Inter,sans-serif;text-align:left}
+.vwho-btn i{margin-left:auto;font-style:normal;color:var(--mute)}
+.namepick{position:fixed;inset:0;z-index:125;background:rgba(5,12,28,.7);display:flex;align-items:flex-end;justify-content:center}
+.np-box{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;background:var(--card,#13284d);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);border:1px solid var(--line)}
+.np-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px}.np-top b{font-size:18px}
+.np-x{width:38px;height:38px;border-radius:50%;background:var(--bg2);color:#fff;font-size:16px}
+.np-q{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px;margin-bottom:10px}
+.np-list{overflow:auto;-webkit-overflow-scrolling:touch}
+.np-g{margin-bottom:12px}
+.np-g h4{position:sticky;top:0;margin:0 0 6px;padding:8px 12px;border-radius:10px;color:#fff;font:800 15px Inter,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.np-g button{display:block;width:100%;text-align:left;min-height:46px;padding:0 12px;border-radius:10px;background:none;color:#fff;font:500 16px Inter,sans-serif;border-bottom:1px solid var(--line)}
+.np-g button.on{background:rgba(255,107,31,.18);font-weight:700}
+.np-none{text-align:center;padding:20px 0}
 .vwhocard{margin-bottom:14px;display:grid;gap:12px}.vwho{display:flex;flex-direction:column;gap:8px;font-weight:700}.vwho span{display:flex;align-items:center;gap:6px}.vwho select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px}
 .vpending{display:flex;gap:12px;align-items:flex-start}.vpending b{display:block;font-size:16px}.vpending p{margin:4px 0 0}
 .kidbar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none}
@@ -956,7 +969,7 @@ R.news=()=>`<div class="view">
 </div>`;
 // One color per region so it's easy to spot at a glance
 const REGION_COLORS=['#F97316','#3B82F6','#A855F7','#10B981','#EAB308','#EC4899','#06B6D4','#EF4444','#84CC16','#6366F1'];
-const regionColor=r=>{if(/^all/i.test(r))return '#94A3B8';const all=[...new Set(CONTACTS.flatMap(c=>c.people.map(p=>p.r)).filter(x=>x&&!/^all/i.test(x)))].sort();const i=all.indexOf(r);return REGION_COLORS[(i<0?0:i)%REGION_COLORS.length]};
+const regionColor=r=>{if(/^all/i.test(r))return '#94A3B8';const all=[...new Set(CONTACTS.flatMap(c=>c.people.map(p=>p.r)).filter(x=>x&&!/^all/i.test(x)))].sort();let i=all.indexOf(r);if(i<0){i=0;for(const ch of String(r))i=(i*31+ch.charCodeAt(0))>>>0}return REGION_COLORS[i%REGION_COLORS.length]};
 const regionPill=r=>{const c=regionColor(r);return `<span class="rpill" style="color:${c};background:${c}22;border-color:${c}66">${esc(r)}</span>`};
 R.contacts=()=>{
   const fmtTel=t=>t.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3');
@@ -1227,14 +1240,33 @@ function visitWho(all,kind){
   // Grouped by region (and Boys/Girls when viewing All), names A to Z
   const gkey=x=>(x.region||'Other')+(group=='all'?' · '+(x.g=='boys'?'Boys':'Girls'):'');
   const groups=[...new Set(people.map(gkey))].sort((a,b)=>a.localeCompare(b));
-  const opts=groups.map(k=>`<optgroup label="${esc(k)}">${people.filter(x=>gkey(x)==k).sort((a,b)=>a.label.localeCompare(b.label)).map(x=>`<option value="${esc(x.id)}" ${x.id==myVid?'selected':''}>${esc(x.label)}</option>`).join('')}</optgroup>`).join('');
-  const pick=KID?'':`<label class="vwho"><span>${ic('users','#FF6B1F',16)} See your schedule</span><select id="vWho"><option value="">Choose your name…</option>${opts}</select></label>`;
+  vwhoData={people,groups,gkey};
+  const pick=KID?'':`<div class="vwho"><span>${ic('users','#FF6B1F',16)} See your schedule</span><button class="vwho-btn" data-vwhoopen>${me?`<b>${esc(me.label)}</b>${me.region?regionPill(me.region):''}`:'<span class="muted">Choose your name…</span>'}<i>▾</i></button></div>`;
   const card=myVisitsCard(all);
   if(card) return `<div class="card vwhocard">${pick}</div>${card}`;
   const who=me?me.label:'';
   return `<div class="card vwhocard">${pick}${who||KID?`<div class="vpending">${ic('school','#FF6B1F',22)}<div><b>${who?esc(who)+'’s visits aren’t posted yet':'Your '+kind+' visits are being planned'}</b><p class="muted">Staff are assigning every student’s Sunday & Monday visits. Check back here once they’re posted.</p></div></div>`:''}</div>`;
 }
-document.addEventListener('change',e=>{if(e.target.id!='vWho')return;myVid=e.target.value;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}route()});
+let vwhoData=null;
+// Our own name picker: bold colored region headings (a phone's built-in dropdown can't be styled)
+function openNamePicker(){
+  if(!vwhoData) return;
+  const {people,groups,gkey}=vwhoData;
+  const d=document.createElement('div');d.className='namepick';
+  const list=q=>groups.map(k=>{const ppl=people.filter(x=>gkey(x)==k&&(!q||x.label.toLowerCase().includes(q))).sort((a,b)=>a.label.localeCompare(b.label));
+    if(!ppl.length) return '';const reg=k.split(' · ')[0],c=regionColor(reg);
+    return `<div class="np-g"><h4 style="background:${c};">${esc(k)}</h4>${ppl.map(x=>`<button data-npid="${esc(x.id)}" class="${x.id==myVid?'on':''}">${esc(x.label)}</button>`).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
+  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>Choose your name</b><button class="np-x" data-npclose aria-label="Close">✕</button></div>
+    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div></div>`;
+  document.body.appendChild(d);
+  const L=d.querySelector('.np-list');
+  d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
+  d.addEventListener('click',e=>{
+    if(e.target===d||e.target.closest('[data-npclose]')){d.remove();return}
+    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();route()}
+  });
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker()});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(!mine) return '';
