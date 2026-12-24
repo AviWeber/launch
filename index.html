@@ -1226,7 +1226,11 @@ const SLOT_AT={sunam:['09:30','12:00'],sunpm:['13:30','16:00'],monam:['09:30','1
 function schedTrips(){
   const live={};
   if(VS) VS.picks.forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+vnorm(sc);(live[k]=live[k]||{school:sc,roster:[]}).roster.push(p.label)}));
-  const out=TRIPS.map(t=>{const k=t.slot+'|'+t.g+'|'+vnorm(t.school),r=live[k]?live[k].roster.sort():[];delete live[k];return Object.assign({},t,{roster:r,kids:r.length,live:true})});
+  // Real plan from the Visit Details tab replaces last year's placeholders as soon as it has rows
+  const real=VS&&VS.visits&&VS.visits.length;
+  const base=real?VS.visits.map((v,i)=>({id:'V'+i,slot:v.slot,g:v.g,school:v.school,at:[v.start||SLOT_AT[v.slot][0],v.end||SLOT_AT[v.slot][1]],go:v.meet?[v.meet,v.spot||'Meeting spot to be announced']:null,
+    ride:v.bus||'To be announced',lead:v.lead||'To be announced',staff:v.also?v.also.split(/\s*[,;]\s*/).filter(Boolean):[],addr:v.addr||v.school,map:v.addr||(v.school+', Israel'),back:v.back||''})):TRIPS;
+  const out=base.map(t=>{const k=t.slot+'|'+t.g+'|'+vnorm(t.school),r=live[k]?live[k].roster.sort():[];delete live[k];return Object.assign({},t,{roster:r,kids:r.length,live:true})});
   Object.entries(live).forEach(([k,v],i)=>{const [slot,g]=k.split('|');const o=(VS.options||[]).find(o=>o.slot==slot&&o.g==g&&vnorm(o.school)==vnorm(v.school))||{};
     out.push({id:'L'+i,slot,g,school:v.school,at:SLOT_AT[slot],go:null,ride:'To be announced',lead:'To be announced',staff:[],addr:v.school,map:v.school+', Israel',roster:v.roster.sort(),kids:v.roster.length,live:true,time:o.time||''})});
   return out;
@@ -1295,7 +1299,7 @@ R.visits=()=>{
   <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
   <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} going</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot yet.</p>'}</div>
   <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
-  <p class="sample">Meeting times, buses, staff leads and addresses are placeholders from last year’s plan until the 2027 plan is set. Student assignments will be posted by staff.</p>
+  ${VS&&VS.visits&&VS.visits.length?'':'<p class="sample">Meeting times, buses, staff leads and addresses are placeholders from last year’s plan until the 2027 plan is posted.</p>'}
 </div>`};
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-vtab]');if(tb){vTab=tb.dataset.vtab;route();scrollTo(0,0);return}

@@ -129,6 +129,74 @@ function choiceRows() {
   })).filter(c => c.id);
 }
 
+
+// ---- Staff-assigned visits ----
+// Visit Assignments: one row per student; pick a school in each time slot (dropdowns come from Visit Details).
+// Visit Details: one row per school per time slot, with the logistics the app shows on each visit card.
+const VA = 'Visit Assignments', VD = 'Visit Details';
+const VA_H = ['Name', 'Group', 'Region', 'Sunday Morning', 'Sunday Afternoon', 'Monday Morning', 'Monday Afternoon', 'Student ID'];
+const VD_H = ['Slot', 'Group', 'School', 'Meet time', 'Meeting spot', 'Start', 'End', 'Address', 'Bus / transportation', 'Staff lead', 'Also with', 'Getting back'];
+const SLOT_ID = {}; SLOTS.forEach(([id, label]) => { SLOT_ID[norm(label)] = id; });
+function hm(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, book().getSpreadsheetTimeZone(), 'HH:mm');
+  const m = String(v || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?$/i);
+  if (!m) return '';
+  let h = +m[1]; const mi = m[2] || '00', ap = (m[3] || '').toLowerCase();
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  return (h < 10 ? '0' : '') + h + ':' + mi;
+}
+function buildVisitTabs() {
+  const ss = book();
+  let d = ss.getSheetByName(VD);
+  if (!d) {
+    d = ss.insertSheet(VD);
+    d.getRange(1, 1, 1, VD_H.length).setValues([VD_H]).setFontWeight('bold').setBackground('#0B1C3A').setFontColor('#ffffff');
+    d.setFrozenRows(1);
+    d.getRange('A2:A200').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(SLOTS.map(s => s[1]), true).build());
+    d.getRange('B2:B200').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Boys', 'Girls'], true).build());
+    [120, 70, 190, 85, 160, 70, 70, 240, 160, 170, 200, 200].forEach((w, i) => d.setColumnWidth(i + 1, w));
+    d.getRange('D2:D200').setNumberFormat('h:mm am/pm'); d.getRange('F2:G200').setNumberFormat('h:mm am/pm');
+  }
+  let a = ss.getSheetByName(VA);
+  if (!a) {
+    a = ss.insertSheet(VA);
+    a.getRange(1, 1, 1, VA_H.length).setValues([VA_H]).setFontWeight('bold').setBackground('#0B1C3A').setFontColor('#ffffff');
+    a.setFrozenRows(1); a.setFrozenColumns(1);
+    [180, 70, 150, 190, 190, 190, 190, 150].forEach((w, i) => a.setColumnWidth(i + 1, w));
+    a.hideColumns(8);
+  }
+  // School dropdowns in every slot column, from the Visit Details school list (typing is still allowed)
+  a.getRange('D2:G1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(d.getRange('C2:C200'), true).setAllowInvalid(true).build());
+  syncAssignments();
+}
+// Adds students who aren't listed yet (sorted Boys/Girls, region, name); never touches filled-in schools
+function syncAssignments() {
+  const a = book().getSheetByName(VA);
+  if (!a) return;
+  const have = {};
+  a.getDataRange().getValues().slice(1).forEach(r => { if (r[7]) have[String(r[7])] = true; });
+  const add = students().filter(s => !have[s.id])
+    .sort((x, y) => (x.g + x.region + x.label).localeCompare(y.g + y.region + y.label))
+    .map(s => [s.label, s.g === 'boys' ? 'Boys' : 'Girls', s.region, '', '', '', '', s.id]);
+  if (add.length) a.getRange(a.getLastRow() + 1, 1, add.length, VA_H.length).setValues(add);
+}
+function assignmentRows() {
+  const a = book().getSheetByName(VA);
+  if (!a) return null;
+  return a.getDataRange().getDisplayValues().slice(1).filter(r => r[7]).map(r => ({
+    id: String(r[7]), picks: { sunam: r[3].trim(), sunpm: r[4].trim(), monam: r[5].trim(), monpm: r[6].trim() } }))
+    .filter(c => c.picks.sunam || c.picks.sunpm || c.picks.monam || c.picks.monpm);
+}
+function visitDetails() {
+  const d = book().getSheetByName(VD);
+  if (!d) return [];
+  return d.getDataRange().getValues().slice(1).map(r => ({
+    slot: SLOT_ID[norm(r[0])] || '', g: norm(r[1]).indexOf('girl') === 0 ? 'girls' : norm(r[1]).indexOf('boy') === 0 ? 'boys' : '',
+    school: String(r[2] || '').trim(), meet: hm(r[3]), spot: String(r[4] || '').trim(), start: hm(r[5]), end: hm(r[6]),
+    addr: String(r[7] || '').trim(), bus: String(r[8] || '').trim(), lead: String(r[9] || '').trim(), also: String(r[10] || '').trim(), back: String(r[11] || '').trim(),
+  })).filter(v => v.slot && v.g && v.school);
+}
+
 // Students no longer choose: visits are assigned by staff in the sheet, so submissions stay closed.
 const STUDENTS_CHOOSE = false;
 const isOpen = () => STUDENTS_CHOOSE && (!DEADLINE || new Date() < new Date(DEADLINE));
@@ -145,7 +213,8 @@ function state(staff) {
     regions,
     students: (staff || PUBLIC_NAMES) ? st.map(s => ({ id: s.id, label: s.label, g: s.g, region: s.region })) : [],
     options: options(),
-    picks: choiceRows().filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
+    visits: (() => { try { syncAssignments(); } catch (x) {} return visitDetails(); })(),
+    picks: (assignmentRows() || choiceRows()).filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     contacts: contactRows(),
     checkins: ciLists().filter(l => !l.closed).map(l => ({ id: l.id, name: l.name, who: l.who, region: l.region, bus: l.bus, at: l.at })),
     alerts: alertRows(!!staff),
