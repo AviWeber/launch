@@ -220,6 +220,20 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-prog-t{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.vp-prog-t b{font:800 26px Inter,sans-serif;color:#fff;line-height:1}.vp-prog-t span{color:var(--mute);font-weight:700}
 .vp-prog-t em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px;color:#FFB84D}
 .vp-submit{gap:8px}
+.adm-ci{flex-wrap:wrap}.adm-regs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm-regs span{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,184,77,.12);color:#FFB84D;border:1px solid rgba(255,184,77,.35)}
+.adm-regs span.ok{background:rgba(76,211,155,.14);color:#4cd39b;border-color:rgba(76,211,155,.45)}.adm-regs b{color:#fff;margin-left:2px}
+.ci-taps{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none}
+.ci-tap{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:#fff;text-align:left;font:inherit;cursor:pointer}
+.ci-tap .ci-box{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.ci-tap .ci-n{flex:1;min-width:0}.ci-tap .ci-n b{display:block;font-size:16px}.ci-tap .ci-n small{color:var(--mute);font-size:12.5px}
+.ci-tap .ci-t{text-align:right}.ci-tap .ci-t b{display:block;color:#4cd39b;font-size:14px}.ci-tap .ci-t small{color:var(--mute);font-size:11.5px;white-space:nowrap}
+.ci-tap.on{background:rgba(76,211,155,.13);border-color:rgba(76,211,155,.6)}.ci-tap.on .ci-box{background:#22B07D;border-color:#22B07D}
+.ci-tap:disabled{opacity:.7;cursor:default}
+.ci-gh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--rc);color:#fff;font-weight:800;font-size:15px}
+.ci-head.alldone{border-color:#22B07D;box-shadow:0 0 0 1px #22B07D inset}
+.ci-alldone{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:#22B07D;color:#fff;font-weight:800;font-size:17px}
+.ci-gsel{margin:10px 0 4px;display:grid !important;grid-template-columns:repeat(3,1fr);gap:8px}.ci-gsel button{min-width:0}.ci-tip{margin:10px 0 0;font-size:13px}
 .vp-act{display:flex;gap:10px;margin-top:12px}.vp-act .vp-submit{margin-top:0;flex:1}
 .vp-clear{flex:0 0 auto;min-height:48px;padding:0 16px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5)}
 .vp-clear:disabled{opacity:.4;color:var(--mute);border-color:var(--line)}.vp-submit.locked{border-style:dashed}
@@ -246,7 +260,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-done{margin-top:10px;width:100%}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
-.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
+.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
 .adm-log{display:grid;gap:10px}
 .adm-ciform{display:grid;gap:14px;margin-top:6px}
 .adm .adm-sw{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);cursor:pointer}
@@ -833,7 +847,7 @@ pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy
 const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${c=='#FF6B1F'?'var(--or)':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const VIEWS=[
-['home','Home','home'],['pass','My Pass','qr'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
+['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
 ['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock'],['admin','Admin','shield']
 ];
 const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Contacts','users']];
@@ -925,39 +939,26 @@ async function loadKidCI(){
     if(j.ok){const was=JSON.stringify(KCI);KCI=j.lists;kciAt=Date.now();try{localStorage.setItem('launch-kci',JSON.stringify(KCI))}catch(x){}
       if(JSON.stringify(KCI)!=was&&(location.hash||'#home')=='#home')route()}}catch(e){}
 }
-// Which live check-ins apply to this phone
+// Which live check-ins apply to this phone (by group, and by region once they've picked their name)
 function liveCIs(){
-  if(KID) return KCI||[];
   const L=(VS&&VS.checkins)||[];
-  if(group!='boys'&&group!='girls') return [];
-  return L.filter(l=>(l.who=='all'||l.who==group)&&!l.region&&!l.bus).map(l=>Object.assign({done:false},l));
+  const me=myVid&&VS&&(VS.students||[]).find(x=>x.id==myVid);
+  const g=me?me.g:group;
+  if(g!='boys'&&g!='girls') return [];
+  return L.filter(l=>(l.who=='all'||l.who==g)&&(!l.region||(me&&me.region==l.region))&&!l.bus);
 }
 function ciLiveCard(){
-  const L=liveCIs(), todo=L.filter(l=>!l.done);
-  if(!todo.length){
-    const d=L.filter(l=>l.done);
-    return d.length?`<section class="cidone">${ic('check','#fff',22)}<div><b>You’re checked in</b><span>${esc(d.map(x=>x.name).join(', '))}${d[0].doneAt?' · '+hm(d[0].doneAt):''}</span></div></section>`:'';
-  }
+  const todo=liveCIs();if(!todo.length) return '';
   const l=todo[0];
-  let svg='';try{svg=localStorage.getItem('launch-pass')||''}catch(e){}
-  const front=`<div class="cil-face cil-front">
+  return `<section class="cilive" aria-live="assertive"><div class="cil-in"><div class="cil-face cil-front">
       <span class="cil-badge"><i></i> Check-In Live</span>
       <h2>${esc(l.name)}</h2>
       <p>Check-in is live right now. Please go to your advisors or staff to check in immediately.</p>
       ${todo.length>1?`<p class="cil-more">Also live: ${esc(todo.slice(1).map(x=>x.name).join(', '))}</p>`:''}
-      ${KID?`<button class="cil-btn" data-ciflip>${ic('qr','#B91C1C',22)} Show My Pass</button>`:`<p class="cil-more">Log in with your personal link so staff can scan your pass.</p>`}
-    </div>`;
-  const back=KID?`<div class="cil-face cil-back">
-      <div class="cil-qr">${svg||'<p>Loading your code…</p>'}</div>
-      <b>${esc(KID.name)}</b><span class="cil-code">${esc(KID.code)}</span>
-      <button class="cil-btn ghost" data-ciflip>↺ Flip Back</button>
-    </div>`:'';
-  return `<section class="cilive ${kciFlip&&KID?'flipped':''}" aria-live="assertive"><div class="cil-in">${front}${back}</div></section>`;
+    </div></div></section>`;
 }
-document.addEventListener('click',e=>{if(!e.target.closest('[data-ciflip]'))return;kciFlip=!kciFlip;if(kciFlip&&KID&&!localStorage.getItem('launch-pass'))makePass();const c=document.querySelector('.cilive');if(c)c.classList.toggle('flipped',kciFlip)});
 // Check often while the app is open on Home
-setInterval(()=>{if(document.visibilityState!='visible'||(location.hash||'#home')!='#home')return;if(KID)loadKidCI();else loadVS(true)},20000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&KID)loadKidCI()});
+setInterval(()=>{if(document.visibilityState!='visible'||(location.hash||'#home')!='#home')return;loadVS(true)},20000);
 
 /* ---- views ---- */
 const R={};
@@ -1134,11 +1135,11 @@ const vf={g:null,id:'',region:'',picks:{}};
 
 /* ---- personal link login (#k=CODE) + My Pass ---- */
 const APP_URL='https://aviweber.github.io/launch/';
+// Student logins and My Pass were retired: no one logs in, staff check kids off by name.
 let KID=null, kidPending=null, kidErr='';
-try{KID=JSON.parse(localStorage.getItem('launch-kid')||'null')}catch(e){}
+try{['launch-kid','launch-pass','launch-kid-pending','launch-kci'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 let kidFromLink=false;
-{const m=(location.hash||'').match(/^#k=([A-Za-z0-9-]{6,8})/);if(m){kidPending=m[1].toUpperCase();kidFromLink=true;try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){location.hash='home'}}}
-if(!kidPending){try{kidPending=localStorage.getItem('launch-kid-pending')}catch(e){}}
+if(/^#k=/.test(location.hash||'')){try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){location.hash='home'}}
 function osLogin(){try{if(window.OS&&KID)OS.login(KID.id)}catch(e){}}
 function loadScript(src){return new Promise((ok,no)=>{const x=document.querySelector(`script[src="${src}"]`);if(x){if(x.dataset.ok)ok();else{x.addEventListener('load',ok);x.addEventListener('error',no)}return}const t=document.createElement('script');t.src=src;t.onload=()=>{t.dataset.ok=1;ok()};t.onerror=no;document.head.appendChild(t)})}
 async function makePass(){
@@ -1185,20 +1186,7 @@ function kidConfirm(code){
   });
 }
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-R.pass=()=>{
-  if(!KID) return `<div class="view"><div class="lockcard card">${ic('qr','#FF6B1F',36)}<h1>My Pass</h1><p class="muted">Open the personal link you got by text or email to log in. Your check-in code will show up here.</p></div></div>`;
-  let svg='';try{svg=localStorage.getItem('launch-pass')||''}catch(e){}
-  if(!svg) makePass();
-  return `<div class="view">
-  <div class="vh"><div><h1>My Pass</h1><p>Show this to staff at every check-in</p></div></div>
-  <section class="pass">
-    <div class="pass-qr">${svg||'<p class="muted">Loading your code…</p>'}</div>
-    <h2>${esc(KID.name)}</h2>
-    <p class="pass-meta">${KID.g=='boys'?'Boys':'Girls'}${KID.region?' · '+esc(KID.region):''}${KID.bus?' · '+esc(KID.bus):''}</p>
-    <p class="pass-code">${esc(KID.code)}</p>
-  </section>
-  <p class="muted pass-tip">Turn your screen brightness up so it scans fast. Keep this code to yourself: it’s your login.</p>
-</div>`};
+R.pass=()=>{location.replace('#home');return ''};
 async function loadVS(force){
   if(!VISITS_API||vsLoading) return;
   if(!force&&VS&&Date.now()-vsAt<60000) return;
@@ -1398,9 +1386,10 @@ function admCICard(){
   const exp=l=>ids.filter(([,k])=>(l.who=='all'||k.g==l.who)&&(!l.region||k.region==l.region)&&(!l.bus||k.bus==l.bus)).map(([id])=>id);
   const open=admCI.lists.filter(l=>!l.closed).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   const row=l=>{const e=exp(l),got=new Set(admCI.recs.filter(r=>r.ci==l.id).map(r=>r.id)),n=e.filter(id=>got.has(id)).length;
-    return `<li class="adm-ci"><span><b>${esc(l.name)}</b><small>${esc([l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Everyone',l.region,l.bus].filter(Boolean).join(' · '))}${l.by?' · '+esc(l.by):''}</small></span><span class="ci-cc ${e.length&&n>=e.length?'ok':'warn'}">${n}/${e.length}</span><button class="btn sm" data-admciclose="${esc(l.id)}" ${admCIBusy?'disabled':''}>Close</button></li>`};
+    return `<li class="adm-ci"><span><b>${esc(l.name)}</b><small>${esc([l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Everyone',l.region,l.bus].filter(Boolean).join(' · '))}${l.by?' · '+esc(l.by):''}</small></span><span class="ci-cc ${e.length&&n>=e.length?'ok':'warn'}">${n}/${e.length}</span><button class="btn sm" data-admciclose="${esc(l.id)}" ${admCIBusy?'disabled':''}>Close</button>${(()=>{const rg=[...new Set(e.map(id=>admCI.counts[id].region).filter(Boolean))].sort();if(rg.length<2)return '';
+      return `<div class="adm-regs">${rg.map(g=>{const m=e.filter(id=>admCI.counts[id].region==g),c=m.filter(id=>got.has(id)).length,ok=c>=m.length;return `<span class="${ok?'ok':''}">${ok?'✓ ':''}${esc(g)} <b>${c}/${m.length}</b></span>`}).join('')}</div>`})()}</li>`};
   const msg=admCIMsg?`<p class="${admCIMsg.startsWith('ok:')?'okmsg':'err'}">${admCIMsg.startsWith('ok:')?'✓ ':''}${esc(admCIMsg.slice(admCIMsg.indexOf(':')+1))}</p>`:'';
-  return `<section class="card adm"><h2>Check-Ins</h2><p class="muted" style="margin:0">Start a check-in or curfew here. It appears in every staff member’s Staff Hub for scanning.</p>
+  return `<section class="card adm"><h2>Check-Ins</h2><p class="muted" style="margin:0">Start a check-in or curfew here. It appears in every staff member’s Staff Hub, where they tap each student as present.</p>
   <form id="admCIForm" class="adm-ciform">
     <label>Name<input id="admCIName" maxlength="60" placeholder="e.g. Thursday Curfew" value="${esc(admCIName)}" required></label>
     <div><b class="ci-lbl">Who should be there?</b><div class="ch-g ci-who">${[['all','Everyone'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-admciwho="${k}" aria-pressed="${admCIWho==k}">${t}</button>`).join('')}</div></div>
@@ -1422,7 +1411,7 @@ document.addEventListener('input',e=>{if(e.target.id=='admCIName')admCIName=e.ta
 document.addEventListener('change',e=>{if(e.target.id=='admCINotify')admCINotify=e.target.checked});
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-admciwho]');if(w){admCIWho=w.dataset.admciwho;route();return}
-  const c=e.target.closest('[data-admciclose]');if(c){const l=admCI&&admCI.lists.find(x=>x.id==c.dataset.admciclose);if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and staff can’t scan into it anymore.'))adminCI({close:[l.id]});return}
+  const c=e.target.closest('[data-admciclose]');if(c){const l=admCI&&admCI.lists.find(x=>x.id==c.dataset.admciclose);if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and staff can’t check kids into it anymore.'))adminCI({close:[l.id]});return}
   if(e.target.closest('[data-admcire]')){admCIMsg='';adminCI(null);route()}
 });
 async function adminSend(){
@@ -1740,11 +1729,11 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-vpreload')){vpErr='';VP=null;loadVP();route()}
 });
 
-/* ---- Check-In & Attendance (staff scan each kid's My Pass) ---- */
+/* ---- Check-In & Attendance (staff tap each kid's name) ---- */
 let ROSTER=[];try{ROSTER=JSON.parse(localStorage.getItem('launch-roster')||'[]')}catch(e){}
 let CIS={lists:[],recs:[]};try{CIS=JSON.parse(localStorage.getItem('launch-cis')||'null')||CIS}catch(e){}
 let CIQ={create:[],items:[],undo:[],close:[]};try{CIQ=Object.assign(CIQ,JSON.parse(localStorage.getItem('launch-ciq')||'{}'))}catch(e){}
-let ciOpen=null, ciTab='missing', ciNew=false, ciQ='', ciBusy=false, ciErr='', ciAt=0, ciWho='all', ciLoginsOpen=false;
+let ciG='all', ciOpen=null, ciTab='missing', ciNew=false, ciQ='', ciBusy=false, ciErr='', ciAt=0, ciWho='all', ciLoginsOpen=false;
 let ciBy='';try{ciBy=localStorage.getItem('launch-ci-by')||''}catch(e){}
 let ciReg='';try{ciReg=localStorage.getItem('launch-ci-reg')||''}catch(e){}
 const ciRegions=()=>[...new Set(ROSTER.map(k=>k.region).filter(Boolean))].sort();
@@ -1791,8 +1780,7 @@ async function ciSync(){
     } else ciErr=j.err||'Couldn’t sync.';
   }catch(e){ciErr='offline'}
   ciBusy=false;
-  if((location.hash||'')=='#staff'&&staffSec=='checkin'&&!document.querySelector('.scanner')&&!document.activeElement?.matches('input,select'))route();
-  else ciScanCount();
+  if((location.hash||'')=='#staff'&&staffSec=='checkin'&&!document.activeElement?.matches('input,select')){const y=scrollY;route();scrollTo(0,y)}
 }
 let ciSyncT=null;const ciSoon=()=>{clearTimeout(ciSyncT);ciSyncT=setTimeout(ciSync,900)};
 setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&(location.hash||'')=='#staff'&&staffSec=='checkin')ciSync()},10000);
@@ -1818,38 +1806,40 @@ function checkinView(){
   const l=ciOpen&&L.find(x=>x.id==ciOpen);
   if(l){
     const expAll=ciExpected(l), recs=ciRecs(l.id);
-    const inReg=k=>!ciReg||k.region==ciReg;
-    const exp=expAll.filter(inReg);
-    const here=[...recs.values()].filter(r=>{const k=ROSTER.find(x=>x.id==r.id);return k&&inReg(k)}).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+    const gOk=k=>l.who!='all'||ciG=='all'||k.g==ciG;
+    const inReg=k=>(!ciReg||k.region==ciReg)&&gOk(k);
+    const exp=expAll.filter(inReg).sort((a,b)=>a.name.localeCompare(b.name));
     const regs=[...new Set(expAll.map(k=>k.region).filter(Boolean))].sort();
     const regRows=regs.map(r=>{const e=expAll.filter(k=>k.region==r),n=e.filter(k=>recs.has(k.id)).length;return {r,n,t:e.length}});
     const allN=expAll.filter(k=>recs.has(k.id)).length;
-    const regCard=regs.length>1?`<details class="card ci-regs" ${ciReg?'':'open'}><summary><b>By Region</b><span>${regRows.filter(x=>x.n>=x.t).length} of ${regRows.length} regions fully here</span></summary>
+    const regCard=regs.length>1?`<details class="card ci-regs" ${ciReg?'':'open'}><summary><b>By Region</b><span>${regRows.filter(x=>x.n>=x.t).length} of ${regRows.length} regions all present</span></summary>
       <ul>${regRows.map(x=>`<li><button data-cireg="${esc(x.r)}" aria-pressed="${x.r==ciReg}"><span>${esc(x.r)}</span><b class="${x.n>=x.t?'ok':'warn'}">${x.n>=x.t?'✓':'⚠'} ${x.n}/${x.t}</b></button></li>`).join('')}</ul></details>`:'';
-    const missing=exp.filter(k=>!recs.has(k.id)).sort((a,b)=>a.name.localeCompare(b.name));
     const hereN=exp.filter(k=>recs.has(k.id)).length;
     const q=ciQ.trim().toLowerCase(), match=k=>!q||k.name.toLowerCase().includes(q);
-    const kidOf=id=>ROSTER.find(k=>k.id==id);
-    let list='';
-    if(ciTab=='missing') list=missing.filter(match).map(k=>ciRow(k,null,l)).join('')||`<li class="ci-empty">${missing.length?'No match.':'🎉 Everyone is here.'}</li>`;
-    else if(ciTab=='here') list=here.map(r=>[kidOf(r.id),r]).filter(([k])=>k&&match(k)).map(([k,r])=>ciRow(k,r,l)).join('')||'<li class="ci-empty">No one checked in yet.</li>';
-    else list=ROSTER.filter(k=>match(k)&&q).slice(0,30).map(k=>ciRow(k,recs.get(k.id),l)).join('')||'<li class="ci-empty">Type a name to find any student.</li>';
     const pct=exp.length?Math.round(hereN/exp.length*100):0;
     const done=exp.length&&hereN>=exp.length;
+    const row=k=>{const r=recs.get(k.id);
+      return `<li><button class="ci-tap ${r?'on':''}" data-citap="${esc(k.id)}" ${l.closed?'disabled':''}><span class="ci-box">${r?ic('check','#fff',20):''}</span><span class="ci-n"><b>${esc(k.name)}</b><small>${esc([k.g=='boys'?'Boys':'Girls',ciReg?'':k.region].filter(Boolean).join(' · '))}</small></span>${r?`<span class="ci-t"><b>Present</b><small>${hm(r.at)}${r.by?' · '+esc(r.by.replace(/^Rabbi /,'R. ')):''}${r.wait?' · ⏳':''}</small></span>`:''}</button></li>`};
+    const shown=exp.filter(match);
+    let list;
+    if(!shown.length) list=`<li class="ci-empty">${exp.length?'No match.':'No students on this list'+(ciReg?' in '+esc(ciReg):'')+'.'}</li>`;
+    else if(ciReg) list=shown.map(row).join('');
+    else list=regs.concat(['']).map(r=>{const m=shown.filter(k=>(k.region||'')==r);if(!m.length)return '';const n=m.filter(k=>recs.has(k.id)).length;
+      return `<li class="ci-gh" style="--rc:${regionColor(r||'Other')}"><span>${esc(r||'Other')}</span><b>${n}/${m.length}</b></li>`+m.map(row).join('')}).join('');
     return `${byPick}
     <button class="btn sm ci-back" data-ciback>← All Check-Ins</button>
-    <section class="card ci-head"><h3>${esc(l.name)}</h3><p class="muted">${ciDesc(l)}${l.closed?' · Closed':''}</p>
-      ${ciReg?`<p class="ci-regline ${done?'ok':''}">${done?'✓ All of ':''}${esc(ciReg)}${done?' is here':''}</p>`:''}
-      <div class="ci-count"><b>${hereN}</b><span>of ${exp.length} ${ciReg?'from '+esc(ciReg)+' ':''}here</span></div>
-      ${ciReg?`<p class="muted ci-allline">Whole list: ${allN} of ${expAll.length} here</p>`:''}
+    <section class="card ci-head ${done?'alldone':''}"><h3>${esc(l.name)}</h3><p class="muted">${ciDesc(l)}${l.closed?' · Closed':''}</p>
+      ${l.who=='all'?`<div class="ch-g ci-gsel">${[['all','Both'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-cig="${k}" aria-pressed="${ciG==k}">${t}</button>`).join('')}</div>`:''}
+      ${done?`<div class="ci-alldone">${ic('check','#fff',22)} All present${ciReg?' · '+esc(ciReg):''}</div>`:''}
+      <div class="ci-count"><b>${hereN}</b><span>of ${exp.length} ${ciReg?'from '+esc(ciReg)+' ':''}present</span></div>
+      ${ciReg?`<p class="muted ci-allline">Whole list: ${allN} of ${expAll.length} present</p>`:''}
       <div class="ci-bar"><i style="width:${pct}%"></i></div>
-      ${l.closed?'':`<button class="btn or big ci-scanbtn" data-ciscan>${ic('scan','#fff',22)} Scan Passes</button>`}
+      ${l.closed?'':`<p class="muted ci-tip">Tap a name as soon as you see them.</p>`}
       ${sync}
     </section>
     ${regCard}
-    <div class="vtabs ci-tabs" role="tablist">${[['missing','Missing',missing.length],['here','Here',here.length],['find','Find','']].map(([k,t,n])=>`<button role="tab" data-citab="${k}" aria-selected="${ciTab==k}">${t}${n!==''?` <span class="ci-n2">${n}</span>`:''}</button>`).join('')}</div>
-    <input class="ci-search" id="ciSearch" placeholder="${ciTab=='find'?'Find any student…':'Search names…'}" value="${esc(ciQ)}" autocomplete="off">
-    <ul class="ci-list">${list}</ul>
+    <input class="ci-search" id="ciSearch" placeholder="Search names…" value="${esc(ciQ)}" autocomplete="off">
+    <ul class="ci-list ci-taps">${list}</ul>
     `;
   }
   // --- new check-in form ---
@@ -1871,18 +1861,13 @@ function checkinView(){
     const me=ciReg?e.filter(k=>k.region==ciReg):[],mn=me.filter(k=>r.has(k.id)).length,mok=me.length&&mn>=me.length;
     const rg=[...new Set(e.map(k=>k.region).filter(Boolean))],rdone=rg.filter(g=>e.filter(k=>k.region==g).every(k=>r.has(k.id))).length;
     return `<button class="card ci-card ${ok?'ok':''}" data-ciopen="${esc(x.id)}"><span class="ci-cn"><b>${esc(x.name)}</b><small>${ciDesc(x)}${x.by?' · '+esc(x.by):''}</small>${rg.length>1?`<small class="ci-rdone ${rdone>=rg.length?'ok':''}">${rdone} of ${rg.length} regions complete</small>`:''}${me.length?`<small class="ci-mine ${mok?'ok':'warn'}">${mok?'✓':'⚠'} ${esc(ciReg)}: ${mn}/${me.length}</small>`:''}</span><span class="ci-cc ${ok?'ok':'warn'}">${ok?'✓':'⚠'} ${n}/${e.length}</span></button>`};
-  const kids=ROSTER, inN=kids.filter(k=>k.login).length, notIn=kids.filter(k=>!k.login).sort((a,b)=>a.name.localeCompare(b.name));
   return `${byPick}
-  <p class="muted ci-note">${ic('shield','#EC4899',15)} Check-ins are started by admins. They show up here for everyone to scan.</p>
+  <p class="muted ci-note">${ic('shield','#EC4899',15)} Check-ins are started by admins. Open one, choose your region, and tap each student as you see them.</p>
   ${sync}
   <div class="sec"><h3>Active Check-Ins</h3><button class="btn sm" data-cisync>↻ Refresh</button></div>
   <div class="ci-cards">${open.map(card).join('')||'<p class="muted">No check-ins running right now.</p>'}</div>
   ${closed.length?`<details class="ci-closed"><summary>Recently Closed (${closed.length})</summary><div class="ci-cards">${closed.map(card).join('')}</div></details>`:''}
-  <div class="sec"><h3>App Logins</h3></div>
-  <section class="card ci-logins"><div class="ci-count"><b>${inN}</b><span>of ${kids.length} students have logged in with their link</span></div>
-    <div class="ci-bar"><i style="width:${kids.length?Math.round(inN/kids.length*100):0}%"></i></div>
-    ${notIn.length?`<details ${ciLoginsOpen?'open':''} id="ciLogins"><summary>Not logged in yet (${notIn.length})</summary><ul class="ci-list">${notIn.map(k=>`<li class="ci-k"><span class="ci-n"><b>${esc(k.name)}</b><small>${esc([k.g=='boys'?'Boys':'Girls',k.region].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul></details>`:''}
-    <p class="muted" style="margin:8px 0 0">Personal links are in the Student Links tab of the trip sheet.</p></section>`;
+`;
 }
 const ciDesc=l=>[l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Everyone',l.region,l.bus].filter(Boolean).map(esc).join(' · ');
 function ciNeedBy(){if(ciBy)return false;alert('Choose your name at the top first, so everyone knows who checked kids in.');return true}
@@ -1893,7 +1878,7 @@ function ciMark(l,k,m){
 }
 document.addEventListener('click',e=>{
   const rg=e.target.closest('[data-cireg]');if(rg){ciReg=ciReg==rg.dataset.cireg?'':rg.dataset.cireg;try{localStorage.setItem('launch-ci-reg',ciReg)}catch(x){}route();return}
-  const b=e.target.closest('[data-cinew],[data-cicancel],[data-ciopen],[data-ciback],[data-citab],[data-ciwho],[data-cihand],[data-ciundo],[data-ciclose],[data-cisync],[data-ciscan]');if(!b)return;
+  const b=e.target.closest('[data-cinew],[data-cicancel],[data-ciopen],[data-ciback],[data-citab],[data-ciwho],[data-cihand],[data-ciundo],[data-ciclose],[data-cisync],[data-citap],[data-cig]');if(!b)return;
   const l=ciOpen&&ciLists().find(x=>x.id==ciOpen);
   if(b.hasAttribute('data-cinew')){ciNew=true;ciWho='all'}
   else if(b.hasAttribute('data-cicancel')){ciNew=false}
@@ -1904,9 +1889,14 @@ document.addEventListener('click',e=>{
   else if(b.dataset.cihand){if(ciNeedBy())return;const k=ROSTER.find(x=>x.id==b.dataset.cihand);if(l&&k){ciMark(l,k,'hand');toast('✓ '+k.name+' checked in')}}
   else if(b.dataset.ciundo){const k=ROSTER.find(x=>x.id==b.dataset.ciundo);if(l&&k&&confirm('Undo check-in for '+k.name+'?')){
     const q=CIQ.items.findIndex(x=>x.ci==l.id&&x.id==k.id);if(q>=0)CIQ.items.splice(q,1);else CIQ.undo.push({ci:l.id,id:k.id});saveCI();ciSoon()}}
-  else if(b.hasAttribute('data-ciclose')){if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and you can’t scan into it anymore.')){CIQ.close.push(l.id);saveCI();ciSoon();ciOpen=null}}
+  else if(b.hasAttribute('data-ciclose')){if(l&&confirm('Close "'+l.name+'"? It stays in the attendance record, and no one can check kids into it anymore.')){CIQ.close.push(l.id);saveCI();ciSoon();ciOpen=null}}
   else if(b.hasAttribute('data-cisync')){ciSync();loadSVS(true)}
-  else if(b.hasAttribute('data-ciscan')){if(ciNeedBy())return;if(l)openScanner(l);return}
+  else if(b.dataset.cig){ciG=b.dataset.cig}
+  else if(b.dataset.citap){const k=ROSTER.find(x=>x.id==b.dataset.citap);if(!l||!k||l.closed)return;
+    if(ciRecs(l.id).has(k.id)){if(!confirm('Mark '+k.name+' as not present?'))return;
+      const q=CIQ.items.findIndex(x=>x.ci==l.id&&x.id==k.id);if(q>=0)CIQ.items.splice(q,1);else CIQ.undo.push({ci:l.id,id:k.id});saveCI();ciSoon()}
+    else{if(ciNeedBy())return;ciMark(l,k,'hand');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}}
+    const y=scrollY;route();scrollTo(0,y);return}
   route();
 });
 document.addEventListener('submit',e=>{if(e.target.id!='ciNewForm')return;e.preventDefault();if(ciNeedBy())return;
@@ -1916,53 +1906,6 @@ document.addEventListener('submit',e=>{if(e.target.id!='ciNewForm')return;e.prev
 document.addEventListener('change',e=>{if(e.target.id=='ciReg'){ciReg=e.target.value;try{localStorage.setItem('launch-ci-reg',ciReg)}catch(x){}route();return}if(e.target.id=='ciBy'){ciBy=e.target.value;try{localStorage.setItem('launch-ci-by',ciBy)}catch(x){}route()}});
 document.addEventListener('input',e=>{if(e.target.id=='ciSearch'){ciQ=e.target.value;const pos=e.target.selectionStart;route();const i=$('#ciSearch');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}});
 document.addEventListener('toggle',e=>{if(e.target.id=='ciLogins')ciLoginsOpen=e.target.open},true);
-
-/* camera scanner: BarcodeDetector where the phone has it, otherwise jsQR */
-let scanStream=null, scanRaf=null, scanLast={}, scanList=null;
-function ciScanCount(){const c=document.querySelector('.scanner .sc-count');if(c&&scanList){const e=ciExpected(scanList),r=ciRecs(scanList.id);let t=e.filter(k=>r.has(k.id)).length+' of '+e.length+' here';if(ciReg){const m=e.filter(k=>k.region==ciReg);if(m.length)t=ciReg+': '+m.filter(k=>r.has(k.id)).length+'/'+m.length+' · All: '+t}c.textContent=t}}
-async function openScanner(l){
-  scanList=l;
-  const d=document.createElement('div');d.className='scanner';
-  d.innerHTML=`<video playsinline muted autoplay></video><div class="sc-frame"></div>
-   <div class="sc-top"><b>${esc(l.name)}</b><span class="sc-count"></span></div>
-   <div class="sc-res" aria-live="assertive"><span>Point the camera at a student’s My Pass</span></div>
-   <button class="sc-done">Done</button>`;
-  document.body.appendChild(d);ciScanCount();
-  d.querySelector('.sc-done').onclick=closeScanner;
-  const res=d.querySelector('.sc-res');
-  const show=(cls,html)=>{res.className='sc-res '+cls;res.innerHTML=html};
-  d.addEventListener('click',e=>{const a=e.target.closest('[data-scanany]');if(!a)return;const k=ROSTER.find(x=>x.id==a.dataset.scanany);if(k){ciMark(l,k,'scan');show('ok',`✓ <b>${esc(k.name)}</b> checked in`);ciScanCount();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}});
-  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}
-  catch(e){show('bad','Can’t open the camera. Allow camera access for this app in your phone settings, or check kids in by hand.');return}
-  const v=d.querySelector('video');v.srcObject=scanStream;try{await v.play()}catch(e){}
-  let det=null;
-  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
-  if(!det){try{await loadScript('vendor/jsQR.min.js')}catch(e){show('bad','Couldn’t load the scanner. Check your connection once, then it works offline.');return}}
-  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-  let t0=0;
-  const tick=async ts=>{
-    if(!scanStream) return;
-    scanRaf=requestAnimationFrame(tick);
-    if(ts-t0<140||v.readyState<2) return; t0=ts;
-    let txt=null;
-    try{
-      if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue}
-      else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
-    }catch(e){}
-    if(!txt) return;
-    const m=String(txt).match(/#k=([A-Za-z0-9-]+)/), code=normCode(m?m[1]:txt);
-    const now=Date.now();if(scanLast[code]&&now-scanLast[code]<2500)return;scanLast[code]=now;
-    const k=ROSTER.find(x=>x.code==code);
-    if(!k){show('bad','That’s not a LAUNCH pass.');return}
-    const rec=ciRecs(l.id).get(k.id);
-    if(rec){show('warn',`<b>${esc(k.name)}</b> is already checked in (${hm(rec.at)})`);return}
-    if(!ciExpected(l).some(x=>x.id==k.id)){show('warn',`<b>${esc(k.name)}</b> isn’t on this list${k.bus?' ('+esc(k.bus)+')':''}.<button data-scanany="${esc(k.id)}">Check In Anyway</button>`);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(x){}return}
-    ciMark(l,k,'scan');show('ok',`✓ <b>${esc(k.name)}</b>`);ciScanCount();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}
-  };
-  scanRaf=requestAnimationFrame(tick);
-}
-function closeScanner(){cancelAnimationFrame(scanRaf);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}document.querySelector('.scanner')?.remove();scanList=null;route()}
-
 
 /* ---- Face ID / fingerprint unlock for Staff Hub and Admin (a passkey that never leaves this phone) ---- */
 const FACE_OK={staff:false,admin:false};
@@ -2152,8 +2095,6 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classLi
 })();
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();groupPicker();loadVS();
-if(KID)setTimeout(loadKidCI,800);
-if(kidPending&&kidFromLink)kidConfirm(kidPending);else if(kidPending)kidLogin(kidPending,false);else if(KID){kidLogin(KID.code,true);if(!localStorage.getItem('launch-pass'))makePass()}
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
