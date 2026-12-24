@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261224222426">
+<meta name="build" content="20261224223340">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -147,6 +147,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .cidone{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:18px;background:#14804f;color:#fff}
 .cidone b{display:block;font-size:16px}.cidone span{font-size:13.5px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.cil-front,.cil-badge i{animation:none}.cil-in{transition:none}}
+.vwho{position:relative}.np-clr{margin:10px 0 0;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 15px Inter,sans-serif}
+.vwho-clr{align-self:flex-end;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 14px Inter,sans-serif}
 .vwho-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 16px Inter,sans-serif;text-align:left}
 .vwho-btn i{margin-left:auto;font-style:normal;color:var(--mute)}
 .namepick{position:fixed;inset:0;z-index:125;background:rgba(5,12,28,.7);display:flex;align-items:flex-end;justify-content:center}
@@ -1280,7 +1282,7 @@ function visitWho(all,kind){
   const gkey=x=>(x.region||'Other')+(group=='all'?' · '+(x.g=='boys'?'Boys':'Girls'):'');
   const groups=[...new Set(people.map(gkey))].sort((a,b)=>a.localeCompare(b));
   vwhoData={people,groups,gkey};
-  const pick=KID?'':`<div class="vwho"><span>${ic('users','#FF6B1F',16)} See your schedule</span><button class="vwho-btn" data-vwhoopen>${me?`<b>${esc(me.label)}</b>${me.region?regionPill(me.region):''}`:'<span class="muted">Choose your name…</span>'}<i>▾</i></button></div>`;
+  const pick=KID?'':`<div class="vwho"><span>${ic('users','#FF6B1F',16)} See your schedule</span><button class="vwho-btn" data-vwhoopen>${me?`<b>${esc(me.label)}</b>${me.region?regionPill(me.region):''}`:'<span class="muted">Choose your name…</span>'}<i>▾</i></button>${me?`<button class="vwho-clr" data-vwhoclear aria-label="Clear name">✕ Clear</button>`:''}</div>`;
   const card=myVisitsCard(all);
   if(card) return `<div class="card vwhocard">${pick}</div>${card}`;
   const who=me?me.label:'';
@@ -1296,16 +1298,18 @@ function openNamePicker(){
     if(!ppl.length) return '';const reg=k.split(' · ')[0],c=regionColor(reg);
     return `<div class="np-g"><h4 style="background:${c};">${esc(k)}</h4>${ppl.map(x=>`<button data-npid="${esc(x.id)}" class="${x.id==myVid?'on':''}">${esc(x.label)}</button>`).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
   d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>Choose your name</b><button class="np-x" data-npclose aria-label="Close">✕</button></div>
-    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div></div>`;
+    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div>${myVid?'<button class="np-clr" data-npclear>✕ Clear my name</button>':''}</div>`;
   document.body.appendChild(d);
   const L=d.querySelector('.np-list');
   d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
   d.addEventListener('click',e=>{
     if(e.target===d||e.target.closest('[data-npclose]')){d.remove();return}
+    if(e.target.closest('[data-npclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}d.remove();route();return}
     const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();route()}
   });
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
+  if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(!mine) return '';
