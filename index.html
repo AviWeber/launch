@@ -93,7 +93,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .smenu button{display:flex;align-items:center;gap:7px;min-height:52px;padding:0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14.5px;text-align:left;color:#fff;white-space:nowrap;overflow:hidden}
 @media (max-width:430px){.smenu button{font-size:13px;gap:6px;padding:0 9px;letter-spacing:-.15px}.smenu button svg{width:16px;height:16px}}
 .smenu button svg{flex:none}
-.smenu button:nth-child(5){grid-column:1/-1;justify-content:center}
+.smenu button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
 .smenu button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
 .ssec-title{font-size:26px;margin:0 2px 12px}
 .sec-tight{margin-top:0}
@@ -200,6 +200,21 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .person .nm .pmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.person .nm .pmeta small{margin:0}
 @media (max-width:430px){.person .av{display:none}.person{gap:8px}.person .round{width:40px;height:40px}}
 .rpill{display:inline-block;vertical-align:2px;padding:2px 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.vp-ctl{display:grid;gap:12px;margin-bottom:14px}.vp-ctl .ch-g{grid-template-columns:1fr 1fr}.vp-slots{margin:0}
+.vp-school{margin-bottom:12px;display:grid;gap:10px}.vp-sh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.vp-sh b{display:block;font-size:18px}.vp-sh small{color:var(--mute);font-size:13px}
+.vp-n{flex:none;min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--or);color:#fff;font-weight:800}
+.vp-ppl summary{cursor:pointer;color:var(--pe);font-weight:700}.vp-ppl ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.vp-act{display:flex;gap:8px;flex-wrap:wrap}
+.vp-add{width:100%;margin:4px 0 16px}
+.vp-un h3{margin:0 0 10px}.vp-ur{margin-bottom:10px}.vp-ur h4{margin:0 0 6px;padding:6px 10px;border-radius:9px;color:#fff;font:800 14px Inter,sans-serif}.vp-ur p{margin:0;font-size:14px;line-height:1.5}
+.vp-note{font-size:13px;margin-top:12px}
+.vp-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:12px}
+.vp-form input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:16px Inter,sans-serif;padding:0 12px;width:100%}
+.vp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vp-fbtn{display:grid;gap:10px;margin-top:4px}.vp-del{color:#FCA5A5}
+.vp-ck{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px;border-bottom:1px solid var(--line);font-size:16px}
+.vp-ck input{width:22px;height:22px;accent-color:var(--or);flex:none}.vp-ck small{display:block;color:#FFB84D;font-size:12px}
+.np-g h4{display:flex;align-items:center;justify-content:space-between;gap:8px}.np-g h4 .vp-all{display:inline-block;width:auto;min-height:0;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:4px 10px;font:700 12px Inter,sans-serif;text-shadow:none}
+.vp-done{margin-top:10px;width:100%}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
 .adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
@@ -749,7 +764,7 @@ const HOTELS = [
 {name:'Leonardo Hotel Jerusalem',who:'boys',area:'Jerusalem',addr:'9 St George St, Jerusalem',q:'Leonardo Hotel Jerusalem',link:'https://maps.app.goo.gl/pruco99mcX4zgZgF9',waze:'https://waze.com/ul?ll=31.7885883,35.2271896&navigate=yes'}
 ];
 
-const REGIONS = ['Southwest','Toronto','Montreal','New York','New Jersey','Atlantic Seaboard','West Coast'];
+const REGIONS = ['Atlantic Seaboard','Midwest','Montreal','New Jersey','New York','Southwest','Toronto','West Coast'];
 // fill in as confirmed: time (Israel time), airline, flight number
 const ARRIVALS = REGIONS.map(region=>({region,time:'',airline:'',flight:''}));
 const DEPARTURES = REGIONS.map(region=>({region,time:'',airline:'',flight:''}));
@@ -1525,6 +1540,119 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id=='svRegion'){svR=e.target.value;try{localStorage.setItem('launch-sv-r',svR)}catch(x){}route()}});
 
 
+
+/* ---- Plan Visits (staff assign yeshiva & seminary visits; saves to the Visit Details / Visit Assignments tabs) ---- */
+let VP=null, vpBusy=false, vpErr='', vpSlot='sunam', vpG='boys';
+try{vpG=localStorage.getItem('launch-vp-g')||'boys';vpSlot=localStorage.getItem('launch-vp-slot')||'sunam'}catch(e){}
+async function vpCall(body){
+  const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:staffPwMem},body))});
+  return r.json();
+}
+async function loadVP(){
+  if(vpBusy||!staffPwMem) return; vpBusy=true;vpErr='';
+  try{const j=await vpCall({action:'visitPlan'});if(j.ok)VP=j;else vpErr=j.err||'Couldn’t load the plan.'}catch(e){vpErr='Couldn’t connect. Check your connection.'}
+  vpBusy=false;if((location.hash||'')=='#staff'&&staffSec=='plan')route();
+}
+async function saveVP(body,okMsg){
+  vpBusy=true;route();
+  try{const j=await vpCall(Object.assign({action:'visitSave'},body));if(j.ok){VP=j;toast(okMsg);try{loadVS(true)}catch(x){}}else{toast(j.err||'Couldn’t save.');vpErr=''}}
+  catch(e){toast('Couldn’t save: no connection. Try again.')}
+  vpBusy=false;route();
+}
+const vpSlotLabel=id=>(SLOTS.find(x=>x.id==id)||{}).label||id;
+const vpHM=t=>t?fmt(t):'';
+function planView(){
+  if(!VP){if(!vpBusy&&!vpErr)loadVP();return `<div class="card"><p class="muted" style="margin:0">${vpErr?esc(vpErr):'Loading the visit plan…'}</p>${vpErr?'<button class="btn sm" data-vpreload style="margin-top:10px">Try Again</button>':''}</div>`}
+  const kids=VP.assign.filter(k=>k.g==vpG);
+  const schools=VP.details.filter(d=>d.slot==vpSlot&&d.g==vpG);
+  const at=k=>k.picks[vpSlot]||'';
+  const done=kids.filter(at).length;
+  const un=kids.filter(k=>!at(k));
+  const regs=[...new Set(un.map(k=>k.region||'Other'))].sort();
+  const card=d=>{const ppl=kids.filter(k=>vnorm(at(k))==vnorm(d.school)).sort((a,b)=>a.name.localeCompare(b.name));
+    const line=[d.meet?'Meet '+vpHM(d.meet)+(d.spot?' · '+d.spot:''):'',d.start?vpHM(d.start)+(d.end?'–'+vpHM(d.end):''):'',d.bus,d.lead?'Lead: '+d.lead:''].filter(Boolean).join(' · ');
+    return `<section class="card vp-school"><div class="vp-sh"><div><b>${esc(d.school)}</b><small>${esc(line||'Add the meeting time, bus and staff lead')}</small></div><span class="vp-n">${ppl.length}</span></div>
+      ${ppl.length?`<details class="vp-ppl"><summary>${ppl.length} student${ppl.length==1?'':'s'}</summary><ul>${ppl.map(k=>`<li>${esc(k.name)} ${k.region?regionPill(k.region):''}</li>`).join('')}</ul></details>`:''}
+      <div class="vp-act"><button class="btn or sm" data-vpassign="${esc(d.school)}">${ic('users','#fff',15)} Assign Students</button><button class="btn sm" data-vpedit="${esc(d.school)}">Edit Details</button></div></section>`};
+  return `<div class="card vp-ctl">
+    <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys (Yeshivas)':'Girls (Seminaries)'}</button>`).join('')}</div>
+    <div class="slots vp-slots">${SLOTS.map(sl=>`<button data-vpslot="${sl.id}" aria-pressed="${sl.id==vpSlot}">${sl.short}</button>`).join('')}</div>
+    <div class="ci-count"><b>${done}</b><span>of ${kids.length} ${vpG} assigned for ${esc(vpSlotLabel(vpSlot))}</span></div>
+    <div class="ci-bar"><i style="width:${kids.length?Math.round(done/kids.length*100):0}%"></i></div>
+    ${vpBusy?'<p class="muted" style="margin:0">Saving…</p>':''}
+  </div>
+  ${schools.map(card).join('')||`<p class="muted">No ${vpG=='boys'?'yeshivas':'seminaries'} added for ${esc(vpSlotLabel(vpSlot))} yet.</p>`}
+  <button class="btn big vp-add" data-vpnew>+ Add a ${vpG=='boys'?'Yeshiva':'Seminary'} for ${esc(vpSlotLabel(vpSlot))}</button>
+  ${un.length?`<section class="card vp-un"><h3>Not Assigned Yet <span class="muted">${un.length}</span></h3>${regs.map(r=>`<div class="vp-ur"><h4 style="background:${regionColor(r)}">${esc(r)}</h4><p>${un.filter(k=>(k.region||'Other')==r).sort((a,b)=>a.name.localeCompare(b.name)).map(k=>esc(k.name)).join(', ')}</p></div>`).join('')}</section>`:`<p class="okmsg">✓ Every ${vpG=='boys'?'boy':'girl'} has a ${esc(vpSlotLabel(vpSlot))} assignment.</p>`}
+  <p class="muted vp-note">Everything here saves straight to the Visit Details and Visit Assignments tabs of the trip sheet, and shows up for students right away.</p>`;
+}
+// Edit or add a school's details
+function vpEditSheet(name){
+  const d=name?VP.details.find(x=>x.slot==vpSlot&&x.g==vpG&&x.school==name):null;
+  const v=d||{school:'',meet:'',spot:'',start:SLOT_AT[vpSlot][0],end:SLOT_AT[vpSlot][1],addr:'',bus:'',lead:'',also:'',back:''};
+  const box=document.createElement('div');box.className='namepick';
+  const f=(id,label,val,type,ph)=>`<label>${label}<input id="${id}" type="${type||'text'}" value="${esc(val||'')}" ${ph?`placeholder="${esc(ph)}"`:''} autocomplete="off"${id=='vpLead'?' list="vpStaffList"':''}></label>`;
+  box.innerHTML=`<div class="np-box vp-form" role="dialog" aria-label="School details"><div class="np-top"><b>${d?'Edit '+esc(d.school):'Add a '+(vpG=='boys'?'Yeshiva':'Seminary')}</b><button class="np-x" data-npclose aria-label="Close">✕</button></div>
+   <div class="np-list"><p class="muted" style="margin:0 0 10px">${esc(vpSlotLabel(vpSlot))} · ${vpG=='boys'?'Boys':'Girls'}</p>
+   ${f('vpSchool','School name',v.school,'text','e.g. Derech')}
+   <div class="vp-2">${f('vpMeet','Meet time',v.meet,'time')}${f('vpSpot','Meeting spot',v.spot,'text','e.g. Leonardo lobby')}</div>
+   <div class="vp-2">${f('vpStart','At school from',v.start,'time')}${f('vpEnd','Until',v.end,'time')}</div>
+   ${f('vpAddr','Address',v.addr,'text','Street, city')}
+   ${f('vpBus','Bus / transportation',v.bus,'text','e.g. Big Bus')}
+   ${f('vpLead','Staff lead',v.lead,'text','Choose or type a name')}
+   ${f('vpAlso','Also with (other staff)',v.also,'text','Names, separated by commas')}
+   ${f('vpBack','Getting back',v.back,'text','e.g. Bus back to hotel 12:15')}
+   <datalist id="vpStaffList">${STAFF_NAMES().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <div class="vp-fbtn"><button class="btn or big" data-vpsave>Save</button>${d?'<button class="btn vp-del" data-vpdel>Remove This School</button>':''}</div></div></div>`;
+  document.body.appendChild(box);
+  const g=id=>box.querySelector('#'+id).value.trim();
+  box.addEventListener('click',e=>{
+    if(e.target===box||e.target.closest('[data-npclose]')){box.remove();return}
+    if(e.target.closest('[data-vpsave]')){
+      if(!g('vpSchool')){toast('Add the school name.');return}
+      box.remove();
+      saveVP({details:[{old:d?{slot:vpSlot,g:vpG,school:d.school}:null,slot:vpSlot,g:vpG,school:g('vpSchool'),meet:g('vpMeet'),spot:g('vpSpot'),start:g('vpStart'),end:g('vpEnd'),addr:g('vpAddr'),bus:g('vpBus'),lead:g('vpLead'),also:g('vpAlso'),back:g('vpBack')}]},'✓ Saved '+g('vpSchool'));
+    }
+    if(e.target.closest('[data-vpdel]')&&confirm('Remove '+d.school+' from '+vpSlotLabel(vpSlot)+'? Students assigned to it will go back to Not Assigned.')){box.remove();saveVP({details:[{old:{slot:vpSlot,g:vpG,school:d.school},del:true}]},'Removed '+d.school)}
+  });
+}
+// Choose which students go to a school in this slot
+function vpAssignSheet(school){
+  const kids=VP.assign.filter(k=>k.g==vpG);
+  const chosen=new Set(kids.filter(k=>vnorm(k.picks[vpSlot])==vnorm(school)).map(k=>k.id));
+  const regs=[...new Set(kids.map(k=>k.region||'Other'))].sort();
+  const box=document.createElement('div');box.className='namepick';
+  const list=q=>regs.map(r=>{const ppl=kids.filter(k=>(k.region||'Other')==r&&(!q||k.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!ppl.length)return '';
+    return `<div class="np-g"><h4 style="background:${regionColor(r)}">${esc(r)} <button class="vp-all" data-vpall="${esc(r)}">Select all</button></h4>${ppl.map(k=>{const other=k.picks[vpSlot]&&vnorm(k.picks[vpSlot])!=vnorm(school)?k.picks[vpSlot]:'';
+      return `<label class="vp-ck"><input type="checkbox" data-vpk="${esc(k.id)}" ${chosen.has(k.id)?'checked':''}><span>${esc(k.name)}${other?`<small>now at ${esc(other)}</small>`:''}</span></label>`}).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
+  box.innerHTML=`<div class="np-box" role="dialog" aria-label="Assign students"><div class="np-top"><b>${esc(school)} · ${esc(vpSlotLabel(vpSlot))}</b><button class="np-x" data-npclose aria-label="Close">✕</button></div>
+    <input class="np-q" placeholder="Search a name…" autocomplete="off"><div class="np-list">${list('')}</div>
+    <button class="btn or big vp-done" data-vpdone>Save · <span class="vp-cnt">${chosen.size}</span> selected</button></div>`;
+  document.body.appendChild(box);
+  const L=box.querySelector('.np-list'),cnt=()=>box.querySelector('.vp-cnt').textContent=chosen.size;
+  box.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
+  box.addEventListener('change',e=>{const c=e.target.closest('[data-vpk]');if(!c)return;c.checked?chosen.add(c.dataset.vpk):chosen.delete(c.dataset.vpk);cnt()});
+  box.addEventListener('click',e=>{
+    if(e.target===box||e.target.closest('[data-npclose]')){box.remove();return}
+    const a=e.target.closest('[data-vpall]');if(a){e.preventDefault();box.querySelectorAll('.np-g').forEach(g=>{if(g.querySelector('[data-vpall]')===a)g.querySelectorAll('[data-vpk]').forEach(c=>{c.checked=true;chosen.add(c.dataset.vpk)})});cnt();return}
+    if(e.target.closest('[data-vpdone]')){
+      const changes=[];
+      kids.forEach(k=>{const isHere=vnorm(k.picks[vpSlot])==vnorm(school);if(chosen.has(k.id)&&!isHere)changes.push({id:k.id,slot:vpSlot,school});else if(!chosen.has(k.id)&&isHere)changes.push({id:k.id,slot:vpSlot,school:''})});
+      box.remove();if(changes.length)saveVP({assign:changes},'✓ '+school+': '+chosen.size+' student'+(chosen.size==1?'':'s'));
+    }
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-vpg],[data-vpslot],[data-vpnew],[data-vpedit],[data-vpassign],[data-vpreload]');if(!b)return;
+  if(b.dataset.vpg){vpG=b.dataset.vpg;try{localStorage.setItem('launch-vp-g',vpG)}catch(x){}route()}
+  else if(b.dataset.vpslot){vpSlot=b.dataset.vpslot;try{localStorage.setItem('launch-vp-slot',vpSlot)}catch(x){}route()}
+  else if(b.hasAttribute('data-vpnew'))vpEditSheet(null);
+  else if(b.dataset.vpedit)vpEditSheet(b.dataset.vpedit);
+  else if(b.dataset.vpassign)vpAssignSheet(b.dataset.vpassign);
+  else if(b.hasAttribute('data-vpreload')){vpErr='';VP=null;loadVP();route()}
+});
+
 /* ---- Check-In & Attendance (staff scan each kid's My Pass) ---- */
 let ROSTER=[];try{ROSTER=JSON.parse(localStorage.getItem('launch-roster')||'[]')}catch(e){}
 let CIS={lists:[],recs:[]};try{CIS=JSON.parse(localStorage.getItem('launch-cis')||'null')||CIS}catch(e){}
@@ -1852,7 +1980,7 @@ R.staff=()=>{
   if(staffDay==null) staffDay=Math.min(Math.max(n.day,0),4);
   const dayActs=acts.filter(g=>g[0].d==staffDay);
   const legend='<div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>';
-  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal'],['checkin','Check-In & Attendance','scan']];
+  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal'],['plan','Plan Visits','school'],['checkin','Check-In','scan']];
   if(!SEC.some(x=>x[0]==staffSec)) staffSec='next';
   let body='';
   if(staffSec=='next') body=`${legend}<div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>`;
@@ -1861,6 +1989,7 @@ R.staff=()=>{
   ${staffMe?legend+`<div class="acts">${mineActs.map(g=>actCard(g)).join('')||'<p class="muted">No assignments yet.</p>'}</div>`:''}`;
   else if(staffSec=='visits') body=staffVisits();
   else if(staffSec=='checkin') body=checkinView();
+  else if(staffSec=='plan') body=planView();
   else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;

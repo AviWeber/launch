@@ -174,8 +174,19 @@ function syncAssignments() {
   const a = book().getSheetByName(VA);
   if (!a) return;
   const have = {};
-  a.getDataRange().getValues().slice(1).forEach(r => { if (r[7]) have[String(r[7])] = true; });
-  const add = students().filter(s => !have[s.id])
+  const V = a.getDataRange().getValues();
+  const st = students(), byId = {};
+  st.forEach(s => { byId[s.id] = s; });
+  // Keep name / group / region in step with Team Boys / Team Girls (e.g. Canada split into Toronto and Montreal)
+  V.forEach((r, i) => {
+    if (!i || !r[7]) return;
+    have[String(r[7])] = true;
+    const s = byId[String(r[7])];
+    if (!s) return;
+    const grp = s.g === 'boys' ? 'Boys' : 'Girls';
+    if (r[0] !== s.label || r[1] !== grp || r[2] !== s.region) a.getRange(i + 1, 1, 1, 3).setValues([[s.label, grp, s.region]]);
+  });
+  const add = st.filter(s => !have[s.id])
     .sort((x, y) => (x.g + x.region + x.label).localeCompare(y.g + y.region + y.label))
     .map(s => [s.label, s.g === 'boys' ? 'Boys' : 'Girls', s.region, '', '', '', '', s.id]);
   if (add.length) a.getRange(a.getLastRow() + 1, 1, add.length, VA_H.length).setValues(add);
@@ -195,6 +206,49 @@ function visitDetails() {
     school: String(r[2] || '').trim(), meet: hm(r[3]), spot: String(r[4] || '').trim(), start: hm(r[5]), end: hm(r[6]),
     addr: String(r[7] || '').trim(), bus: String(r[8] || '').trim(), lead: String(r[9] || '').trim(), also: String(r[10] || '').trim(), back: String(r[11] || '').trim(),
   })).filter(v => v.slot && v.g && v.school);
+}
+
+// ---- Plan Visits screen in the Staff Hub (staff password) ----
+const SLOT_LABEL = {}; SLOTS.forEach(([id, label]) => { SLOT_LABEL[id] = label; });
+const SLOT_COL = { sunam: 3, sunpm: 4, monam: 5, monpm: 6 }; // 0-based columns in Visit Assignments
+function visitPlan() {
+  buildVisitTabsIfMissing();
+  syncAssignments();
+  const a = book().getSheetByName(VA).getDataRange().getDisplayValues().slice(1).filter(r => r[7]);
+  return { ok: true, details: visitDetails(), assign: a.map(r => ({ id: String(r[7]), name: r[0], g: norm(r[1]).indexOf('girl') === 0 ? 'girls' : 'boys', region: r[2],
+    picks: { sunam: r[3].trim(), sunpm: r[4].trim(), monam: r[5].trim(), monpm: r[6].trim() } })) };
+}
+function buildVisitTabsIfMissing() { if (!book().getSheetByName(VA) || !book().getSheetByName(VD)) buildVisitTabs(); }
+const hm12 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap; };
+// b.details: [{ old: {slot,g,school} | null, slot, g, school, meet, spot, start, end, addr, bus, lead, also, back, del }]
+// b.assign:  [{ id, slot, school }]   (school '' clears the slot)
+function visitSave(b) {
+  buildVisitTabsIfMissing();
+  const d = book().getSheetByName(VD), a = book().getSheetByName(VA);
+  const key = (slot, g, school) => slot + '|' + g + '|' + norm(school);
+  const rowsD = d.getDataRange().getValues();
+  const rowOf = k => { for (let i = 1; i < rowsD.length; i++) { const r = rowsD[i]; const sl = SLOT_ID[norm(r[0])], g = norm(r[1]).indexOf('girl') === 0 ? 'girls' : 'boys'; if (sl && r[2] && key(sl, g, r[2]) === k) return i + 1; } return 0; };
+  const renames = [];
+  const delRows = [];
+  (b.details || []).forEach(v => {
+    const slot = SLOT_LABEL[v.slot] ? v.slot : '', g = v.g === 'girls' ? 'girls' : 'boys', school = String(v.school || '').trim().slice(0, 80);
+    const oldK = v.old ? key(v.old.slot, v.old.g, v.old.school) : '';
+    const row = oldK ? rowOf(oldK) : 0;
+    if (v.del) { if (row) delRows.push(row); if (v.old) renames.push([v.old, '']); return; }
+    if (!slot || !school) return;
+    if (!row && rowOf(key(slot, g, school))) throw new Error(school + ' is already listed for ' + SLOT_LABEL[slot] + '.');
+    const vals = [SLOT_LABEL[slot], g === 'girls' ? 'Girls' : 'Boys', school, hm12(v.meet), String(v.spot || '').slice(0, 120), hm12(v.start), hm12(v.end),
+      String(v.addr || '').slice(0, 200), String(v.bus || '').slice(0, 80), String(v.lead || '').slice(0, 80), String(v.also || '').slice(0, 200), String(v.back || '').slice(0, 200)];
+    if (row) d.getRange(row, 1, 1, vals.length).setValues([vals]); else { d.appendRow(vals); rowsD.push(vals); }
+    if (v.old && norm(v.old.school) !== norm(school) && v.old.slot === slot && v.old.g === g) renames.push([v.old, school]);
+  });
+  delRows.sort((x, y) => y - x).forEach(r => d.deleteRow(r));
+  // Keep student assignments in step with renamed or removed schools
+  const A = a.getDataRange().getValues();
+  const idRow = {}; for (let i = 1; i < A.length; i++) if (A[i][7]) idRow[String(A[i][7])] = i;
+  renames.forEach(([old, to]) => { const c = SLOT_COL[old.slot]; for (let i = 1; i < A.length; i++) { const g = norm(A[i][1]).indexOf('girl') === 0 ? 'girls' : 'boys'; if (g === old.g && norm(A[i][c]) === norm(old.school)) { A[i][c] = to; a.getRange(i + 1, c + 1).setValue(to); } } });
+  (b.assign || []).forEach(x => { const i = idRow[String(x.id)], c = SLOT_COL[x.slot]; if (i === undefined || c === undefined) return; const v = String(x.school || '').slice(0, 80); if (String(A[i][c]) !== v) { A[i][c] = v; a.getRange(i + 1, c + 1).setValue(v); } });
+  return visitPlan();
 }
 
 // Students no longer choose: visits are assigned by staff in the sheet, so submissions stay closed.
@@ -487,6 +541,8 @@ function doPost(e) {
   try {
     if (b.action === 'login') return json(login(b));
     if (b.action === 'ciSync') return isStaff() ? json(ciSync(b, false)) : fail('Wrong staff password.');
+    if (b.action === 'visitPlan') return isStaff() ? json(visitPlan()) : fail('Wrong staff password.');
+    if (b.action === 'visitSave') { if (!isStaff()) return fail('Wrong staff password.'); try { return json(visitSave(b)); } catch (x) { return fail(String(x.message || x)); } }
     // Admins create and close check-ins; staff only scan into them
     if (b.action === 'ciAdmin') {
       if (!(adminKey() && b.key === adminKey())) return fail('Wrong admin password.');
