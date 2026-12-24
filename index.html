@@ -211,6 +211,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .vp-chip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:#dbe3f5;font:600 14px Inter,sans-serif}
 .vp-chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 4px 14px -6px var(--or)}
+.vp-submit{width:100%;margin-top:12px;min-height:48px;font-size:16px;font-weight:800}
+.vp-kid.dirty{border-color:var(--or)}.vp-kid.dirty .vp-submit{background:var(--or);border-color:var(--or);color:#fff}
+.vp-submit:disabled{opacity:1;color:var(--green);background:transparent;border-color:var(--line)}
 .vp-chip.none{color:var(--mute);border-style:dashed}.vp-chip.none[aria-pressed=true]{background:#475569;border-color:#475569;color:#fff}
 .vp-slot{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .vp-slot select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 14px Inter,sans-serif;padding:0 8px;width:100%;text-transform:none;letter-spacing:0}
@@ -1593,11 +1596,13 @@ function planView(){
     ${vpReg?`<div class="ci-count"><b>${full}</b><span>of ${kids.length} fully placed</span></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div>`:''}
   </div>`;
   if(!vpReg) return ctl+`<p class="muted">Choose your region to see your ${vpG} and place them.</p>`;
-  const sel=(k,sl)=>{const cur=k.picks[sl.id]||'';const list=opts[sl.id].slice();list.push(VP_NONE);if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
+  const val=(k,sl)=>{const d=VPD[k.id];return d&&sl.id in d?d[sl.id]:(k.picks[sl.id]||'')};
+  const sel=(k,sl)=>{const cur=val(k,sl);const list=opts[sl.id].slice();list.push(VP_NONE);if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
     return `<div class="vp-row"><span class="vp-sl">${sl.short}</span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}">${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
-  return ctl+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>k.picks[sl.id]).length;
-    return `<section class="card vp-kid"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div></section>`}).join('')}</div>
-  <p class="muted vp-note">Each choice saves right away to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
+  return ctl+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>k.picks[sl.id]).length,dirty=vpDirty(k);
+    return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div>
+      <button class="btn vp-submit" data-vpsubmit="${esc(k.id)}" ${dirty?'':'disabled'}>${dirty?'Submit':'✓ Submitted'}</button></section>`}).join('')}</div>
+  <p class="muted vp-note">Tap the schools for each student, then press Submit on their card. It saves to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
 }
 let vpQueue=[],vpT=null;
 async function vpFlush(){
@@ -1609,15 +1614,35 @@ async function vpFlush(){
 document.addEventListener('change',e=>{
   if(e.target.id=='vpReg'){vpReg=e.target.value;try{localStorage.setItem('launch-vp-reg',vpReg)}catch(x){}route();return}
 });
-document.addEventListener('click',e=>{
-  const c=e.target.closest('.vp-chip');if(!c||!VP)return;
-  const k=VP.assign.find(x=>x.id==c.dataset.vpk);if(!k)return;
-  const slot=c.dataset.vps,on=c.getAttribute('aria-pressed')=='true',val=on?'':c.dataset.vpv;
-  k.picks[slot]=val;
-  c.parentElement.querySelectorAll('.vp-chip').forEach(b=>b.setAttribute('aria-pressed',String(!on&&b===c)));
-  const card=c.closest('.vp-kid'),n=SLOTS.filter(sl=>k.picks[sl.id]).length,b=card&&card.querySelector('.vp-kh span');if(b){b.textContent=n==4?'✓ Placed':n+'/4';b.className=n==4?'ok':''}
-  vpQueue=vpQueue.filter(q=>!(q.id==k.id&&q.slot==slot));vpQueue.push({id:k.id,slot,school:val});
-  clearTimeout(vpT);vpT=setTimeout(vpFlush,800);
+// Taps only select; nothing is saved until Submit on that student's card
+const VPD={};
+const vpDirty=k=>{const d=VPD[k.id];return !!d&&SLOTS.some(sl=>sl.id in d&&vnorm(d[sl.id])!=vnorm(k.picks[sl.id]))};
+function vpCardState(k){
+  const card=document.querySelector(`[data-vpcard="${CSS.escape(k.id)}"]`);if(!card)return;
+  const dirty=vpDirty(k),b=card.querySelector('.vp-submit');
+  card.classList.toggle('dirty',dirty);if(b){b.disabled=!dirty;b.textContent=dirty?'Submit':'✓ Submitted'}
+}
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('.vp-chip');
+  if(c&&VP){
+    const k=VP.assign.find(x=>x.id==c.dataset.vpk);if(!k)return;
+    const slot=c.dataset.vps,on=c.getAttribute('aria-pressed')=='true';
+    (VPD[k.id]=VPD[k.id]||{})[slot]=on?'':c.dataset.vpv;
+    c.parentElement.querySelectorAll('.vp-chip').forEach(b=>b.setAttribute('aria-pressed',String(!on&&b===c)));
+    vpCardState(k);return;
+  }
+  const sb=e.target.closest('[data-vpsubmit]');
+  if(sb&&VP){
+    const k=VP.assign.find(x=>x.id==sb.dataset.vpsubmit);if(!k||!vpDirty(k))return;
+    const d=VPD[k.id],changes=SLOTS.filter(sl=>sl.id in d&&vnorm(d[sl.id])!=vnorm(k.picks[sl.id])).map(sl=>({id:k.id,slot:sl.id,school:d[sl.id]}));
+    sb.disabled=true;sb.textContent='Saving…';
+    try{const j=await vpCall({action:'visitSave',assign:changes});
+      if(j.ok){VP=j;delete VPD[k.id];toast('✓ '+k.name+' submitted');try{loadVS(true)}catch(x){}
+        // keep other students' unsubmitted taps on screen
+        const y=scrollY;route();scrollTo(0,y);}
+      else{toast(j.err||'Couldn’t save. Try again.');vpCardState(k)}}
+    catch(x){toast('No connection. Nothing was saved, so press Submit again.');vpCardState(k)}
+  }
 });
 // Edit or add a school's details
 function vpEditSheet(name){
