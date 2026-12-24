@@ -200,6 +200,21 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .person .nm .pmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.person .nm .pmeta small{margin:0}
 @media (max-width:430px){.person .av{display:none}.person{gap:8px}.person .round{width:40px;height:40px}}
 .rpill{display:inline-block;vertical-align:2px;padding:2px 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.vp-reg{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.vp-reg select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 16px Inter,sans-serif;padding:0 12px}
+.vp-kids{display:grid;gap:10px}
+.vp-kid{padding:14px}.vp-kh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.vp-kh b{font-size:17px}
+.vp-kh span{font-size:13px;font-weight:800;color:#FFB84D}.vp-kh span.ok{color:var(--green)}
+.vp-rows{display:grid;gap:10px}
+.vp-row{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:start}
+.vp-sl{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-top:10px}
+.vp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vp-chip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:#dbe3f5;font:600 14px Inter,sans-serif}
+.vp-chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 4px 14px -6px var(--or)}
+.vp-chip.none{color:var(--mute);border-style:dashed}.vp-chip.none[aria-pressed=true]{background:#475569;border-color:#475569;color:#fff}
+.vp-slot{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.vp-slot select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 14px Inter,sans-serif;padding:0 8px;width:100%;text-transform:none;letter-spacing:0}
+.vp-slot.set select{border-color:var(--or);background:rgba(255,107,31,.12)}
 .vp-ctl{display:grid;gap:12px;margin-bottom:14px}.vp-ctl .ch-g{grid-template-columns:1fr 1fr}.vp-slots{margin:0}
 .vp-school{margin-bottom:12px;display:grid;gap:10px}.vp-sh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.vp-sh b{display:block;font-size:18px}.vp-sh small{color:var(--mute);font-size:13px}
 .vp-n{flex:none;min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--or);color:#fff;font-weight:800}
@@ -1561,31 +1576,49 @@ async function saveVP(body,okMsg){
 }
 const vpSlotLabel=id=>(SLOTS.find(x=>x.id==id)||{}).label||id;
 const vpHM=t=>t?fmt(t):'';
+let vpReg='';try{vpReg=localStorage.getItem('launch-vp-reg')||''}catch(e){}
+const VP_NONE='Not going / Chessed option';
+// Simple: pick Boys/Girls and your region, then choose a school for each kid in each slot. Every change saves right away.
 function planView(){
-  if(!VP){if(!vpBusy&&!vpErr)loadVP();return `<div class="card"><p class="muted" style="margin:0">${vpErr?esc(vpErr):'Loading the visit plan…'}</p>${vpErr?'<button class="btn sm" data-vpreload style="margin-top:10px">Try Again</button>':''}</div>`}
-  const kids=VP.assign.filter(k=>k.g==vpG);
-  const schools=VP.details.filter(d=>d.slot==vpSlot&&d.g==vpG);
-  const at=k=>k.picks[vpSlot]||'';
-  const done=kids.filter(at).length;
-  const un=kids.filter(k=>!at(k));
-  const regs=[...new Set(un.map(k=>k.region||'Other'))].sort();
-  const card=d=>{const ppl=kids.filter(k=>vnorm(at(k))==vnorm(d.school)).sort((a,b)=>a.name.localeCompare(b.name));
-    const line=[d.meet?'Meet '+vpHM(d.meet)+(d.spot?' · '+d.spot:''):'',d.start?vpHM(d.start)+(d.end?'–'+vpHM(d.end):''):'',d.bus,d.lead?'Lead: '+d.lead:''].filter(Boolean).join(' · ');
-    return `<section class="card vp-school"><div class="vp-sh"><div><b>${esc(d.school)}</b><small>${esc(line||'Add the meeting time, bus and staff lead')}</small></div><span class="vp-n">${ppl.length}</span></div>
-      ${ppl.length?`<details class="vp-ppl"><summary>${ppl.length} student${ppl.length==1?'':'s'}</summary><ul>${ppl.map(k=>`<li>${esc(k.name)} ${k.region?regionPill(k.region):''}</li>`).join('')}</ul></details>`:''}
-      <div class="vp-act"><button class="btn or sm" data-vpassign="${esc(d.school)}">${ic('users','#fff',15)} Assign Students</button><button class="btn sm" data-vpedit="${esc(d.school)}">Edit Details</button></div></section>`};
-  return `<div class="card vp-ctl">
-    <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys (Yeshivas)':'Girls (Seminaries)'}</button>`).join('')}</div>
-    <div class="slots vp-slots">${SLOTS.map(sl=>`<button data-vpslot="${sl.id}" aria-pressed="${sl.id==vpSlot}">${sl.short}</button>`).join('')}</div>
-    <div class="ci-count"><b>${done}</b><span>of ${kids.length} ${vpG} assigned for ${esc(vpSlotLabel(vpSlot))}</span></div>
-    <div class="ci-bar"><i style="width:${kids.length?Math.round(done/kids.length*100):0}%"></i></div>
-    ${vpBusy?'<p class="muted" style="margin:0">Saving…</p>':''}
-  </div>
-  ${schools.map(card).join('')||`<p class="muted">No ${vpG=='boys'?'yeshivas':'seminaries'} added for ${esc(vpSlotLabel(vpSlot))} yet.</p>`}
-  <button class="btn big vp-add" data-vpnew>+ Add a ${vpG=='boys'?'Yeshiva':'Seminary'} for ${esc(vpSlotLabel(vpSlot))}</button>
-  ${un.length?`<section class="card vp-un"><h3>Not Assigned Yet <span class="muted">${un.length}</span></h3>${regs.map(r=>`<div class="vp-ur"><h4 style="background:${regionColor(r)}">${esc(r)}</h4><p>${un.filter(k=>(k.region||'Other')==r).sort((a,b)=>a.name.localeCompare(b.name)).map(k=>esc(k.name)).join(', ')}</p></div>`).join('')}</section>`:`<p class="okmsg">✓ Every ${vpG=='boys'?'boy':'girl'} has a ${esc(vpSlotLabel(vpSlot))} assignment.</p>`}
-  <p class="muted vp-note">Everything here saves straight to the Visit Details and Visit Assignments tabs of the trip sheet, and shows up for students right away.</p>`;
+  if(!VP){if(!vpBusy&&!vpErr)loadVP();return `<div class="card"><p class="muted" style="margin:0">${vpErr?esc(vpErr):'Loading your students…'}</p>${vpErr?'<button class="btn sm" data-vpreload style="margin-top:10px">Try Again</button>':''}</div>`}
+  const all=VP.assign.filter(k=>k.g==vpG);
+  const regs=[...new Set(all.map(k=>k.region||'Other'))].sort();
+  if(vpReg&&!regs.includes(vpReg)) vpReg='';
+  const kids=all.filter(k=>(k.region||'Other')==vpReg).sort((a,b)=>a.name.localeCompare(b.name));
+  const opts={};SLOTS.forEach(sl=>{opts[sl.id]=VP.details.filter(d=>d.slot==sl.id&&d.g==vpG).map(d=>d.school)});
+  const full=kids.filter(k=>SLOTS.every(sl=>k.picks[sl.id])).length;
+  const ctl=`<div class="card vp-ctl">
+    <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
+    <label class="vp-reg">My region<select id="vpReg"><option value="">Choose your region…</option>${regs.map(r=>`<option ${r==vpReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+    ${vpReg?`<div class="ci-count"><b>${full}</b><span>of ${kids.length} fully placed</span></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div>`:''}
+  </div>`;
+  if(!vpReg) return ctl+`<p class="muted">Choose your region to see your ${vpG} and place them.</p>`;
+  const sel=(k,sl)=>{const cur=k.picks[sl.id]||'';const list=opts[sl.id].slice();list.push(VP_NONE);if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
+    return `<div class="vp-row"><span class="vp-sl">${sl.short}</span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}">${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
+  return ctl+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>k.picks[sl.id]).length;
+    return `<section class="card vp-kid"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div></section>`}).join('')}</div>
+  <p class="muted vp-note">Each choice saves right away to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
 }
+let vpQueue=[],vpT=null;
+async function vpFlush(){
+  if(!vpQueue.length)return;const batch=vpQueue;vpQueue=[];
+  try{const j=await vpCall({action:'visitSave',assign:batch});if(j.ok){VP=j;vpQueue.forEach(q=>{const k=VP.assign.find(x=>x.id==q.id);if(k)k.picks[q.slot]=q.school});toast('✓ Saved');try{loadVS(true)}catch(x){}}else{toast(j.err||'Couldn’t save. Try again.');VP=null;loadVP()}}
+  catch(e){toast('No connection: that change didn’t save. Try again.');VP=null;loadVP()}
+  if((location.hash||'')=='#staff'&&staffSec=='plan'){const y=scrollY;route();scrollTo(0,y)}
+}
+document.addEventListener('change',e=>{
+  if(e.target.id=='vpReg'){vpReg=e.target.value;try{localStorage.setItem('launch-vp-reg',vpReg)}catch(x){}route();return}
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.vp-chip');if(!c||!VP)return;
+  const k=VP.assign.find(x=>x.id==c.dataset.vpk);if(!k)return;
+  const slot=c.dataset.vps,on=c.getAttribute('aria-pressed')=='true',val=on?'':c.dataset.vpv;
+  k.picks[slot]=val;
+  c.parentElement.querySelectorAll('.vp-chip').forEach(b=>b.setAttribute('aria-pressed',String(!on&&b===c)));
+  const card=c.closest('.vp-kid'),n=SLOTS.filter(sl=>k.picks[sl.id]).length,b=card&&card.querySelector('.vp-kh span');if(b){b.textContent=n==4?'✓ Placed':n+'/4';b.className=n==4?'ok':''}
+  vpQueue=vpQueue.filter(q=>!(q.id==k.id&&q.slot==slot));vpQueue.push({id:k.id,slot,school:val});
+  clearTimeout(vpT);vpT=setTimeout(vpFlush,800);
+});
 // Edit or add a school's details
 function vpEditSheet(name){
   const d=name?VP.details.find(x=>x.slot==vpSlot&&x.g==vpG&&x.school==name):null;
