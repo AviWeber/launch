@@ -216,6 +216,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 4px 14px -6px var(--or)}
 .vp-submit{width:100%;margin-top:12px;min-height:48px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center}
 .vp-kid.dirty{border-color:var(--or)}.vp-kid.ready .vp-submit{background:var(--or);border-color:var(--or);color:#fff}
+.vp-submit{gap:8px}.vp-submit.locked{border-style:dashed}
 .vp-need{display:block;text-align:center;margin-top:6px;color:#FFB84D;font-weight:700;font-size:13px}
 .vp-submit:disabled{opacity:1;color:var(--mute);background:transparent;border-color:var(--line)}
 .vp-chip.none{color:var(--mute);border-style:dashed}.vp-chip.none[aria-pressed=true]{background:#475569;border-color:#475569;color:#fff}
@@ -1605,7 +1606,7 @@ function planView(){
     return `<div class="vp-row"><span class="vp-sl ${sl.id.slice(0,3)}"><small>${sl.id.startsWith('sun')?'Sunday':'Monday'}</small><b>${sl.id.endsWith('am')?'AM':'PM'}</b></span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}">${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
   return ctl+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>vpSaved(k,sl.id)).length,dirty=vpDirty(k),ready=vpReady(k);
     return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div>
-      <button class="btn vp-submit" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>Press to Submit</button>${dirty&&!ready?`<small class="vp-need">Choose all 4 to submit</small>`:''}</section>`}).join('')}</div>
+      <button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button>${!ready?`<small class="vp-need">Choose all 4 to unlock</small>`:''}</section>`}).join('')}</div>
   <p class="muted vp-note">Tap a school in all 4 time slots for each student, then press Submit on their card. It saves to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
 }
 let vpQueue=[],vpT=null;
@@ -1624,12 +1625,13 @@ const vpSaved=(k,slot)=>{const v=k.picks[slot]||'';return vnorm(v)==vnorm(VP_NON
 const vpVal=(k,slot)=>{const d=VPD[k.id];return d&&slot in d?d[slot]:vpSaved(k,slot)};
 const vpDirty=k=>SLOTS.some(sl=>vnorm(vpVal(k,sl.id))!=vnorm(k.picks[sl.id]||''));
 const vpReady=k=>SLOTS.every(sl=>vpVal(k,sl.id));
+const vpBtn=ready=>(ready?'':ic('lock','currentColor',17)+' ')+'Press to Submit';
 function vpCardState(k){
   const card=document.querySelector(`[data-vpcard="${CSS.escape(k.id)}"]`);if(!card)return;
   const dirty=vpDirty(k),ready=vpReady(k),b=card.querySelector('.vp-submit');
   card.classList.toggle('dirty',dirty);card.classList.toggle('ready',dirty&&ready);
-  if(b){b.disabled=!(dirty&&ready);b.textContent='Press to Submit'}
-  let n=card.querySelector('.vp-need');if(dirty&&!ready){if(!n){n=document.createElement('small');n.className='vp-need';n.textContent='Choose all 4 to submit';b.after(n)}}else if(n)n.remove();
+  if(b){b.disabled=!(dirty&&ready);b.innerHTML=vpBtn(ready);b.classList.toggle('locked',!ready)}
+  let n=card.querySelector('.vp-need');if(!ready){if(!n){n=document.createElement('small');n.className='vp-need';n.textContent='Choose all 4 to unlock';b.after(n)}}else if(n)n.remove();
 }
 document.addEventListener('click',async e=>{
   const c=e.target.closest('.vp-chip');
