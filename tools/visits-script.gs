@@ -541,8 +541,10 @@ function doPost(e) {
   try {
     if (b.action === 'login') return json(login(b));
     if (b.action === 'ciSync') return isStaff() ? json(ciSync(b, false)) : fail('Wrong staff password.');
-    if (b.action === 'visitPlan') return isStaff() ? json(visitPlan()) : fail('Wrong staff password.');
-    if (b.action === 'visitSave') { if (!isStaff()) return fail('Wrong staff password.'); try { return json(visitSave(b)); } catch (x) { return fail(String(x.message || x)); } }
+    // Visit planning is admin-only
+    const isAdm = () => adminKey() && b.key === adminKey();
+    if (b.action === 'visitPlan') return isAdm() ? json(visitPlan()) : fail('Wrong admin password.');
+    if (b.action === 'visitSave') { if (!isAdm()) return fail('Wrong admin password.'); try { return json(visitSave(b)); } catch (x) { return fail(String(x.message || x)); } }
     // Admins create and close check-ins; staff only scan into them
     if (b.action === 'ciAdmin') {
       if (!(adminKey() && b.key === adminKey())) return fail('Wrong admin password.');

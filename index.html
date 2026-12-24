@@ -1441,7 +1441,7 @@ R.admin=()=>{
   const len=admBody.length;
   const prev=`<div class="adm-prev"><span class="ap-app">${ic('bell','#FF6B1F',14)} LAUNCH · now</span><b id="apT">${esc(admTitle.trim()||'LAUNCH')}</b><span id="apB">${esc(admBody.trim()||'Your message will appear here.')}</span></div>`;
   const msg=admMsg?`<p class="${admMsg.startsWith('ok:')?'okmsg':'err'}">${admMsg.startsWith('ok:')?'✓ ':''}${esc(admMsg.slice(admMsg.indexOf(':')+1))}</p>`:'';
-  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['history','Alert History','cal']];
+  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['plan','Plan Visits','school'],['history','Alert History','cal']];
   if(!SECS.some(x=>x[0]==admSec)) admSec='send';
   let body='';
   if(admSec=='send') body=`  <section class="card adm">
@@ -1456,6 +1456,7 @@ R.admin=()=>{
   </section>
 `;
   else if(admSec=='checkin') body=admCICard();
+  else if(admSec=='plan') body=planView();
   else body=`<div class="sec"><h3>Alert History</h3><button class="btn sm" data-admhist>↻ Refresh</button></div>
   <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc(AUD[a.g]?AUD[a.g][0]:'Everyone')}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
 `;
@@ -1576,13 +1577,13 @@ document.addEventListener('change',e=>{if(e.target.id=='svRegion'){svR=e.target.
 let VP=null, vpBusy=false, vpErr='', vpSlot='sunam', vpG='boys';
 try{vpG=localStorage.getItem('launch-vp-g')||'boys';vpSlot=localStorage.getItem('launch-vp-slot')||'sunam'}catch(e){}
 async function vpCall(body){
-  const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:staffPwMem},body))});
+  const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});
   return r.json();
 }
 async function loadVP(){
-  if(vpBusy||!staffPwMem) return; vpBusy=true;vpErr='';
+  if(vpBusy||!adminPw) return; vpBusy=true;vpErr='';
   try{const j=await vpCall({action:'visitPlan'});if(j.ok)VP=j;else vpErr=j.err||'Couldn’t load the plan.'}catch(e){vpErr='Couldn’t connect. Check your connection.'}
-  vpBusy=false;if((location.hash||'')=='#staff'&&staffSec=='plan')route();
+  vpBusy=false;if((location.hash||'')=='#admin'&&admSec=='plan')route();
 }
 async function saveVP(body,okMsg){
   vpBusy=true;route();
@@ -1621,7 +1622,7 @@ async function vpFlush(){
   if(!vpQueue.length)return;const batch=vpQueue;vpQueue=[];
   try{const j=await vpCall({action:'visitSave',assign:batch});if(j.ok){VP=j;vpQueue.forEach(q=>{const k=VP.assign.find(x=>x.id==q.id);if(k)k.picks[q.slot]=q.school});toast('✓ Saved');try{loadVS(true)}catch(x){}}else{toast(j.err||'Couldn’t save. Try again.');VP=null;loadVP()}}
   catch(e){toast('No connection: that change didn’t save. Try again.');VP=null;loadVP()}
-  if((location.hash||'')=='#staff'&&staffSec=='plan'){const y=scrollY;route();scrollTo(0,y)}
+  if((location.hash||'')=='#admin'&&admSec=='plan'){const y=scrollY;route();scrollTo(0,y)}
 }
 document.addEventListener('change',e=>{
   if(e.target.id=='vpReg'){vpReg=e.target.value;try{localStorage.setItem('launch-vp-reg',vpReg)}catch(x){}route();return}
@@ -2066,7 +2067,7 @@ R.staff=()=>{
   if(staffDay==null) staffDay=Math.min(Math.max(n.day,0),4);
   const dayActs=acts.filter(g=>g[0].d==staffDay);
   const legend='<div class="legend"><span class="lg b">Boys</span><span class="lg g">Girls</span><span class="lg a">Everyone</span></div>';
-  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal'],['plan','Plan Visits','school'],['checkin','Check-In','scan']];
+  const SEC=[['next','Up Next','bell'],['mine','My Assignments','users'],['visits','My Students’ Visits','school'],['full','Full Schedule','cal'],['checkin','Check-In','scan']];
   if(!SEC.some(x=>x[0]==staffSec)) staffSec='next';
   let body='';
   if(staffSec=='next') body=`${legend}<div class="acts">${upcoming.map((g,i)=>actCard(g,{next:i==0})).join('')||'<p class="muted">Nothing coming up.</p>'}</div>`;
@@ -2075,7 +2076,6 @@ R.staff=()=>{
   ${staffMe?legend+`<div class="acts">${mineActs.map(g=>actCard(g)).join('')||'<p class="muted">No assignments yet.</p>'}</div>`:''}`;
   else if(staffSec=='visits') body=staffVisits();
   else if(staffSec=='checkin') body=checkinView();
-  else if(staffSec=='plan') body=planView();
   else body=`<div class="days" role="group" aria-label="Choose day">${DAYS.map((d,i)=>`<button data-sd="${i}" aria-pressed="${i==staffDay}"><b>${SHORT[i]}</b><small>${dateOf(i)}</small></button>`).join('')}</div>
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
