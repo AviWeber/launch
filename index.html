@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225051032">
+<meta name="build" content="20261225051322">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -263,6 +263,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .adm-regs span{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,184,77,.12);color:#FFB84D;border:1px solid rgba(255,184,77,.35)}
 .adm-regs span.ok{background:rgba(76,211,155,.14);color:#4cd39b;border-color:rgba(76,211,155,.45)}.adm-regs b{color:#fff;margin-left:2px}
 .ci-taps{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none}
+.ci-hold{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px;border-radius:14px;background:#B91C1C;color:#fff;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:holdpulse 2s infinite}
+.ci-hold b{display:block;font-size:15.5px}.ci-hold small{display:block;margin-top:3px;font-size:13px;opacity:.92}
+@keyframes holdpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
 .ci-tap{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .ci-tap .ci-box{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
 .ci-tap .ci-n{flex:1;min-width:0}.ci-tap .ci-n b{display:block;font-size:16px}.ci-tap .ci-n small{color:var(--mute);font-size:12.5px}
@@ -1376,7 +1379,8 @@ function staffHello(where){
   const isAdm=!!(adminPw||(()=>{try{return localStorage.getItem('launch-admin-pw')}catch(e){}})());
   const ini=meStaff.replace(/^Rabbi /,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const reg=p.r&&!/^all/i.test(p.r)?regionPill(p.r):'<span class="kb-g">All Regions</span>';
-  const links=[where!='staff'?'<a href="#staff">Advisors Hub →</a>':'',where!='admin'&&isAdm?'<a href="#admin">Admin →</a>':'',where!='home'?'<a href="#home">Home →</a>':''].filter(Boolean);
+  const held=(()=>{try{return !!ciLock()}catch(e){return false}})();
+  const links=held?[]:[where!='staff'?'<a href="#staff">Advisors Hub →</a>':'',where!='admin'&&isAdm?'<a href="#admin">Admin →</a>':'',where!='home'?'<a href="#home">Home →</a>':''].filter(Boolean);
   return `<section class="kidbar kb-st kb-staff"><span class="kb-av">${esc(ini)}</span><span class="kb-hi"><b>Welcome, ${esc(meStaff)} 👋</b><span class="kb-tags"><span class="kb-g kb-role">${esc(role=='Advisors'?'Advisor':role)}</span>${reg}</span></span>
     ${where=='admin'?'<small class="kb-note">Shown on every alert and check-in you start.</small>':''}<span class="kb-links">${links.join('')}<button class="kb-notyou" data-staffwho>Not you?</button></span></section>`;
 }
@@ -1934,13 +1938,27 @@ async function ciSync(){
       CIQ.create=CIQ.create.filter(x=>!snap.create.includes(x));CIQ.items=CIQ.items.filter(x=>!snap.items.includes(x));
       CIQ.undo=CIQ.undo.filter(x=>!snap.undo.includes(x));CIQ.close=CIQ.close.filter(x=>!snap.close.includes(x));
       ciErr='';ciAt=Date.now();saveCI();ciRegionWatch();
+      {const k=ciLock();const id=k?k.l.id:'';if(id!=ciLockId){ciLockId=id;if(id)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}route()}}
     } else ciErr=j.err||'Couldn’t sync.';
   }catch(e){ciErr='offline'}
   ciBusy=false;
   if((location.hash||'')=='#staff'&&staffSec=='checkin'&&!document.activeElement?.matches('input,select')){const y=scrollY;route();scrollTo(0,y)}
 }
+// Advisors are held on a live check-in until every kid in their region is present (admins are never held)
+function myLockRegion(){
+  if(!STAFF||adminPw) return '';try{if(localStorage.getItem('launch-admin-pw'))return ''}catch(e){}
+  const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff);
+  return p&&p.r&&!/^all/i.test(p.r)?p.r:'';
+}
+function ciLock(){
+  const r=myLockRegion();if(!r||!ROSTER.length) return null;
+  const L=ciLists().filter(l=>!l.closed&&!l.bus&&(!l.region||l.region==r)).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  for(const l of L){const exp=ciExpected(l).filter(k=>k.region==r);if(!exp.length)continue;const rec=ciRecs(l.id),left=exp.filter(k=>!rec.has(k.id)).length;if(left)return {l,region:r,left,total:exp.length}}
+  return null;
+}
+let ciLockId='';
 let ciSyncT=null;const ciSoon=()=>{clearTimeout(ciSyncT);ciSyncT=setTimeout(ciSync,900)};
-setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&(location.hash||'')=='#staff'&&staffSec=='checkin')ciSync()},10000);
+setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&((location.hash||'')=='#staff'&&staffSec=='checkin'||myLockRegion()))ciSync()},10000);
 addEventListener('online',()=>{if(ciQueued())ciSync()});
 
 function ciRow(k,rec,l){
@@ -1985,7 +2003,7 @@ function checkinView(){
     else list=regs.concat(['']).map(r=>{const m=shown.filter(k=>(k.region||'')==r);if(!m.length)return '';const n=m.filter(k=>recs.has(k.id)).length;
       return `<li class="ci-gh" style="--rc:${regionColor(r||'Other')}"><span>${esc(r||'Other')}</span><b>${n}/${m.length}</b></li>`+m.map(row).join('')}).join('');
     return `${byPick}
-    <button class="btn sm ci-back" data-ciback>← All Check-Ins</button>
+    ${ciLock()?'':'<button class="btn sm ci-back" data-ciback>← All Check-Ins</button>'}
     <section class="card ci-head ${done?'alldone':''}"><h3>${esc(l.name)}</h3><p class="muted">${ciDesc(l)}${l.closed?' · Closed':''}</p>
       ${l.who=='all'?`<div class="ch-g ci-gsel">${[['all','Both'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-cig="${k}" aria-pressed="${ciG==k}">${t}</button>`).join('')}</div>`:''}
       ${done?`<div class="ci-alldone">${ic('check','#fff',22)} All present${ciReg?' · '+esc(ciReg):''}</div>`:''}
@@ -2191,8 +2209,9 @@ R.staff=()=>{
   ${staffHello('staff')}
   <div class="vh"><div><h1>Advisors Hub</h1><p>Advisors & admin · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
   ${faceOffer('staff')}
-  <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
-  <h2 class="ssec-title">${SEC.find(x=>x[0]==staffSec)[1]}</h2>
+  ${(()=>{const k=ciLock();return k?`<div class="ci-hold">${ic('lock','#fff',18)}<div><b>Check-in in progress: ${esc(k.l.name)}</b><small>The rest of the app opens once all ${k.total} kids from ${esc(k.region)} are checked in. ${k.left} to go.</small></div></div>`:''})()}
+  ${ciLock()?'':`<nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
+  <h2 class="ssec-title">${SEC.find(x=>x[0]==staffSec)[1]}</h2>`}
   ${body}
 </div>`};
 
@@ -2235,6 +2254,7 @@ function gate(){
 }
 function route(){
   setTimeout(gate,0);
+  try{const k=ciLock();if(k&&(location.hash||'')!='#emergency'){staffSec='checkin';ciOpen=k.l.id;ciReg=k.region;ciG='all';if((location.hash||'')!='#staff')history.replaceState(null,'','#staff')}}catch(e){}
   const v=(location.hash||'#home').slice(1);
   const key=R[v]?v:'home';
   $('#app').innerHTML=R[key]();fitTitles();fitNames();
