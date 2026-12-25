@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225050424">
+<meta name="build" content="20261225051032">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -779,7 +779,7 @@ function buildContacts(rows){
     const grp=out.find(x=>x.key==rk)||out.find(x=>x.key=='advisor');
     const rabbi=/^m/i.test(gender||'')&&(rk=='admin'||rk=='staff');
     const n=((rabbi?'Rabbi ':'')+[first,last].filter(Boolean).join(' ')).trim();
-    grp.people.push({n,r:region||'',role:grp.group,tel:tel||'',hide:grp.key=='admin'&&!CONTACT_ADMINS.includes([first,last].join(' ').toLowerCase())});
+    grp.people.push({n,r:region||'',sx:/^f/i.test(gender||'')?'girls':/^m/i.test(gender||'')?'boys':'',role:grp.group,tel:tel||'',hide:grp.key=='admin'&&!CONTACT_ADMINS.includes([first,last].join(' ').toLowerCase())});
   });
   return out.filter(x=>x.people.length);
 }
@@ -1366,6 +1366,7 @@ function setMeStaff(n){
   staffMe=null;try{localStorage.removeItem('launch-staff-me')}catch(x){}   // matched to the schedule's names when Staff Hub loads
   const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff),r=p&&p.r&&!/^all/i.test(p.r)?p.r:'';
   if(r){ciReg=r;vpReg=r;try{localStorage.setItem('launch-ci-reg',r);localStorage.setItem('launch-vp-reg',r)}catch(x){}}
+  vpMine();
 }
 // Welcome card for advisors & admin (same look as the students')
 function staffHello(where){
@@ -1608,7 +1609,7 @@ R.admin=()=>{
   <nav class="smenu adm-menu" aria-label="Admin sections">${SECS.map(([k,l,ic2])=>`<button data-admsec="${k}" aria-pressed="${k==admSec}">${ic(ic2,k==admSec?'#fff':'#FBCFE8',18)}<span>${l}</span></button>`).join('')}</nav>
   ${body}
 </div>`};
-document.addEventListener('click',e=>{if(e.target.closest('[data-admhist]')){admLog=null;loadAdminLog();route();return}const b=e.target.closest('[data-admsec]');if(!b)return;admSec=b.dataset.admsec;try{localStorage.setItem('launch-adm-sec',admSec)}catch(x){}if(admSec=='history')loadAdminLog();if(admSec=='checkin'&&admCI)adminCI();route();scrollTo(0,0)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-admhist]')){admLog=null;loadAdminLog();route();return}const b=e.target.closest('[data-admsec]');if(!b)return;admSec=b.dataset.admsec;if(admSec=='plan')vpMine();try{localStorage.setItem('launch-adm-sec',admSec)}catch(x){}if(admSec=='history')loadAdminLog();if(admSec=='checkin'&&admCI)adminCI();route();scrollTo(0,0)});
 document.addEventListener('submit',e=>{if(e.target.id=='admForm'){e.preventDefault();FACE_OK.admin=true;adminPw=e.target.querySelector('#admPw').value;adminVerify()}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id=='admTitle'){admTitle=t.value;const x=document.getElementById('apT');if(x)x.textContent=admTitle.trim()||'LAUNCH'}
@@ -1736,6 +1737,9 @@ async function saveVP(body,okMsg){
 const vpSlotLabel=id=>(SLOTS.find(x=>x.id==id)||{}).label||id;
 const vpHM=t=>t?fmt(t):'';
 let vpReg='';try{vpReg=localStorage.getItem('launch-vp-reg')||''}catch(e){}
+// Plan Visits opens on the signed-in person's own region (and Boys/Girls by their gender), from the Staff Roster
+function vpMine(){const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff);if(!p||!p.r||/^all/i.test(p.r))return;
+  vpReg=p.r;if(p.sx)vpG=p.sx;try{localStorage.setItem('launch-vp-reg',vpReg);localStorage.setItem('launch-vp-g',vpG)}catch(x){}}
 const VP_NONE='Not going / Chessed option';
 // Simple: pick Boys/Girls and your region, then choose a school for each kid in each slot. Every change saves right away.
 function planView(){
@@ -2063,6 +2067,11 @@ document.addEventListener('toggle',e=>{if(e.target.id=='ciLogins')ciLoginsOpen=e
 
 /* ---- Face ID / fingerprint unlock for Staff Hub and Admin (a passkey that never leaves this phone) ---- */
 const FACE_OK={staff:false,admin:false};
+// A refresh (or the app updating itself) keeps you unlocked; only 5+ minutes away locks again
+try{const f=JSON.parse(localStorage.getItem('launch-face-live')||'null');if(f&&Date.now()-f.at<5*60*1000){FACE_OK.staff=!!f.staff;FACE_OK.admin=!!f.admin}}catch(e){}
+const faceKeep=()=>{try{if(document.visibilityState=='visible'||FACE_OK.staff||FACE_OK.admin)localStorage.setItem('launch-face-live',JSON.stringify({at:Date.now(),staff:FACE_OK.staff,admin:FACE_OK.admin}))}catch(e){}};
+setInterval(()=>{if(document.visibilityState=='visible')faceKeep()},15000);
+addEventListener('pagehide',faceKeep);
 let faceAvail=false, faceErr='', faceHidAt=0;
 (async()=>{try{faceAvail=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());if(faceAvail&&/^#(staff|admin)/.test(location.hash))route()}catch(e){}})();
 const FACE_NAME=isIOS?'Face ID':'Fingerprint';
@@ -2084,7 +2093,7 @@ async function faceSetup(r){
 }
 async function faceUnlock(r){
   faceErr='';
-  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem(faceKey(r))),transports:['internal']}],userVerification:'required',timeout:60000}});FACE_OK[r]=true}
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem(faceKey(r))),transports:['internal']}],userVerification:'required',timeout:60000}});FACE_OK[r]=true;if(r=='admin')FACE_OK.staff=true;faceKeep()}
   catch(e){faceErr=FACE_NAME+' didn’t work. Try again, or use your password.'}
   route();
 }
@@ -2111,8 +2120,8 @@ document.addEventListener('click',e=>{
 });
 // Lock again after 5 minutes away from the app
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState=='hidden'){faceHidAt=Date.now();return}
-  if(faceHidAt&&Date.now()-faceHidAt>5*60*1000){FACE_OK.staff=false;FACE_OK.admin=false;if(/^#(staff|admin)/.test(location.hash))route()}
+  if(document.visibilityState=='hidden'){faceHidAt=Date.now();faceKeep();return}
+  if(faceHidAt&&Date.now()-faceHidAt>5*60*1000){FACE_OK.staff=false;FACE_OK.admin=false;try{localStorage.removeItem('launch-face-live')}catch(e){}if(/^#(staff|admin)/.test(location.hash))route()}else faceKeep()
 });
 
 /* ---- staff ---- */
