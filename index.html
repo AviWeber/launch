@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225045115">
+<meta name="build" content="20261225045310">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1376,6 +1376,11 @@ function openStaffNamePicker(forced){
     const b=e.target.closest('[data-npstaff]');if(b){setMeStaff(b.dataset.npstaff);d.remove();route();gate()}
   });
 }
+// "Not you?": forget who this phone is and go back to the Welcome screen
+function startOver(){
+  try{['launch-visit-id','launch-group','launch-me-staff','launch-staff-pw','launch-admin-pw','launch-ci-by','launch-admin-by','launch-staff-me','launch-hello','launch-adm-sec'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now()+'#home');
+}
 function sayHello(){
   const me=meStudent();if(!me||!VISITS_API||isStaffPhone())return;
   const k=me.id+'|'+new Date().toISOString().slice(0,10);
@@ -1405,8 +1410,7 @@ function openNamePicker(forced){
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
-  if(e.target.closest('[data-staffwho]')){e.preventDefault();openStaffNamePicker(false);return}
-  if(e.target.closest('[data-kidwho]')){openNamePicker(false);return}
+  if(e.target.closest('[data-staffwho],[data-kidwho]')){e.preventDefault();startOver();return}
   if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
