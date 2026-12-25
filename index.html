@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225045647">
+<meta name="build" content="20261225050221">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -184,11 +184,15 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .kb-st{padding:12px 14px;background:linear-gradient(135deg,rgba(59,130,246,.16),var(--card) 60%)}.kb-st.girls{background:linear-gradient(135deg,rgba(139,92,246,.18),var(--card) 60%)}
 .kb-av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:800 16px var(--hd);letter-spacing:.02em;color:#fff;background:linear-gradient(150deg,#3B82F6,#1E40AF);box-shadow:0 0 0 2px rgba(255,255,255,.12)}
 .kb-st.girls .kb-av{background:linear-gradient(150deg,#8B5CF6,#5B21B6)}
-.kb-st .kb-hi b{font-size:17px}.kb-notyou{align-self:flex-start;margin-left:auto;padding:4px 0;background:none;border:0;color:var(--mute);font:600 12.5px Inter,sans-serif;text-decoration:underline;white-space:nowrap}.kb-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
+.kb-st .kb-hi b{font-size:17px}.kb-staff{background:linear-gradient(135deg,rgba(20,184,166,.16),var(--card) 60%)}.kb-staff .kb-av{background:linear-gradient(150deg,#14B8A6,#0F766E)}
+.kb-role{background:rgba(20,184,166,.15)!important;border-color:rgba(20,184,166,.5)!important;color:#5EEAD4!important}
+.kb-note{flex-basis:100%;color:var(--mute);font-size:12.5px;margin-top:-2px}
+.kb-staff .kb-hi b{white-space:normal!important;line-height:1.2}
+.kb-notyou{align-self:flex-start;margin-left:auto;padding:4px 0;background:none;border:0;color:var(--mute);font:600 12.5px Inter,sans-serif;text-decoration:underline;white-space:nowrap}.kb-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
 .kb-g{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dfe6f5;white-space:nowrap}
 .kb-st{flex-wrap:wrap;row-gap:10px}
 .kb-st .kb-links{flex-basis:100%;margin-left:0;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
-.kb-st .kb-links a{font-size:13.5px}@media(min-width:361px){.kb-st .kb-my{display:inline!important}}@media(max-width:360px){.kb-st .kb-links a{font-size:13px}.kb-st .kb-g{display:none}}
+.kb-st .kb-links a{font-size:13.5px}@media(min-width:361px){.kb-st .kb-my{display:inline!important}}@media(max-width:360px){.kb-st .kb-links a{font-size:13px}.kb-st:not(.kb-staff) .kb-g{display:none}}
 .kidbar .kb-hi{min-width:0;flex:1}.kidbar .kb-hi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.kidbar{gap:10px;padding:12px}.kidbar .kb-ic{width:36px;height:36px}.kb-links a{font-size:12px}.kb-my{display:none}}
 .kb-my{font-style:normal}
@@ -1029,7 +1033,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<section class="kidbar kb-st ${me.g}"><span class="kb-av">${esc(me.label.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span class="kb-hi"><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><span class="kb-tags">${me.region?regionPill(me.region):''}<span class="kb-g">${me.g=='boys'?'Boys':'Girls'}</span></span></span><button class="kb-notyou" data-kidwho>Not you?</button>
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?staffHello('home'):me?`<section class="kidbar kb-st ${me.g}"><span class="kb-av">${esc(me.label.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span class="kb-hi"><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><span class="kb-tags">${me.region?regionPill(me.region):''}<span class="kb-g">${me.g=='boys'?'Boys':'Girls'}</span></span></span><button class="kb-notyou" data-kidwho>Not you?</button>
       <span class="kb-links"><a href="#visits"><i class="kb-my">My&nbsp;</i>${me.g=='girls'?'Seminary':'Yeshiva'} Visits →</a><a href="#schedule"><i class="kb-my">My&nbsp;</i>Full Schedule →</a></span></section>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
@@ -1361,6 +1365,18 @@ function setMeStaff(n){
   const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff),r=p&&p.r&&!/^all/i.test(p.r)?p.r:'';
   if(r){ciReg=r;vpReg=r;try{localStorage.setItem('launch-ci-reg',r);localStorage.setItem('launch-vp-reg',r)}catch(x){}}
 }
+// Welcome card for advisors & admin (same look as the students')
+function staffHello(where){
+  if(!meStaff) return '';
+  const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff)||{};
+  const role=(CONTACTS.find(c=>c.people.some(x=>x.n==meStaff))||{}).group||'Staff';
+  const isAdm=!!(adminPw||(()=>{try{return localStorage.getItem('launch-admin-pw')}catch(e){}})());
+  const ini=meStaff.replace(/^Rabbi /,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const reg=p.r&&!/^all/i.test(p.r)?regionPill(p.r):'<span class="kb-g">All Regions</span>';
+  const links=[where!='staff'?'<a href="#staff">Advisors Hub →</a>':'',where!='admin'&&isAdm?'<a href="#admin">Admin →</a>':'',where!='home'?'<a href="#home">Home →</a>':''].filter(Boolean);
+  return `<section class="kidbar kb-st kb-staff"><span class="kb-av">${esc(ini)}</span><span class="kb-hi"><b>Welcome, ${esc(meStaff)} 👋</b><span class="kb-tags"><span class="kb-g kb-role">${esc(role=='Advisors'?'Advisor':role)}</span>${reg}</span></span><button class="kb-notyou" data-staffwho>Not you?</button>
+    ${where=='admin'?'<small class="kb-note">Your name is shown on every alert and check-in you start.</small>':''}<span class="kb-links">${links.join('')}</span></section>`;
+}
 function staffGreetName(n){const p=String(n).split(' ');return p[0]=='Rabbi'?'Rabbi '+p[p.length-1]:p[0]}
 function ensureStaffName(){
   if(!isStaffPhone()||meStaff&&STAFF_NAMES().includes(meStaff)) return;
@@ -1529,7 +1545,8 @@ function admCICard(){
   <ul class="adm-cilist">${open.map(row).join('')||'<li class="muted">Nothing running.</li>'}</ul></section>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id!='admCIForm')return;e.preventDefault();
-  if(!admBy){admCIMsg='err:Choose your name under Signed in as first, so staff know who started it.';return route()}
+  if(!admBy&&meStaff)admBy=meStaff;
+  if(!admBy){admCIMsg='err:Tap “Not you?” and sign in with your name first, so staff know who started it.';return route()}
   const name=($('#admCIName').value||'').trim();if(!name)return;
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,who:admCIWho,region:$('#admCIReg')?.value||'',bus:$('#admCIBus')?.value||'',by:admBy,at:new Date().toISOString()};
   // Same rule as the server: one live check-in per region; an everyone check-in closes the ones it overlaps
@@ -1583,9 +1600,9 @@ R.admin=()=>{
   <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc((a.region?a.region+(a.g&&a.g!='all'?' ':''):'')+(a.g&&a.g!='all'||!a.region?(AUD[a.g]?AUD[a.g][0]:'Everyone'):''))}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
 `;
   return `<div class="view">
+  ${(()=>{if(meStaff&&admBy!=meStaff){admBy=meStaff;try{localStorage.setItem('launch-admin-by',admBy)}catch(x){}}return staffHello('admin')})()}
   <div class="vh"><div><h1>Admin</h1><p>Alerts & check-ins</p></div><button class="btn" data-admlock>${ic('lock','#fff',16)} Lock</button></div>
   ${faceOffer('admin')}
-  <section class="card adm adm-me"><label><span>Signed in as <span class="muted">(required)</span></span><select id="admBy" required><option value="">Choose your name…</option>${admNames().map(([grp,ns])=>`<optgroup label="${esc(grp)}">${ns.map(x=>`<option ${x==admBy?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">Shown on every alert and check-in you start.</small></label></section>
   <nav class="smenu adm-menu" aria-label="Admin sections">${SECS.map(([k,l,ic2])=>`<button data-admsec="${k}" aria-pressed="${k==admSec}">${ic(ic2,k==admSec?'#fff':'#FBCFE8',18)}<span>${l}</span></button>`).join('')}</nav>
   ${body}
 </div>`};
@@ -1931,7 +1948,8 @@ function checkinView(){
   loadSVS();
   if(!ciDoneSeen&&ROSTER.length)ciRegionWatch();
   const names=STAFF_NAMES();
-  const byPick=`<div class="card ci-by"><label>Checking in as<select id="ciBy"><option value="">Choose your name…</option>${names.map(n=>`<option ${n==ciBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  if(meStaff&&ciBy!=meStaff){ciBy=meStaff;try{localStorage.setItem('launch-ci-by',ciBy)}catch(x){}}
+  const byPick=`<div class="card ci-by">${ciBy?'':`<label>Checking in as<select id="ciBy"><option value="">Choose your name…</option>${names.map(n=>`<option ${n==ciBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`}
     <label>My region<select id="ciReg"><option value="">All regions</option>${ciRegions().map(r=>`<option ${r==ciReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label></div>`;
   const sync=ciQueued()?`<p class="ci-sync warn">⏳ ${ciQueued()} change${ciQueued()==1?'':'s'} waiting to upload${ciErr=='offline'?' (no signal)':''}</p>`:ciErr&&ciErr!='offline'?`<p class="err">${esc(ciErr)}</p>`:'';
   if(!ROSTER.length) return `<div class="card"><p class="muted" style="margin:0">${svsErr?esc(svsErr):'Loading the student list…'}</p></div>`;
@@ -2159,6 +2177,7 @@ R.staff=()=>{
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
   return `<div class="view">
+  ${staffHello('staff')}
   <div class="vh"><div><h1>Advisors Hub</h1><p>Advisors & admin · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
   ${faceOffer('staff')}
   <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
