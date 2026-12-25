@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225050221">
+<meta name="build" content="20261225050424">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -187,7 +187,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .kb-st .kb-hi b{font-size:17px}.kb-staff{background:linear-gradient(135deg,rgba(20,184,166,.16),var(--card) 60%)}.kb-staff .kb-av{background:linear-gradient(150deg,#14B8A6,#0F766E)}
 .kb-role{background:rgba(20,184,166,.15)!important;border-color:rgba(20,184,166,.5)!important;color:#5EEAD4!important}
 .kb-note{flex-basis:100%;color:var(--mute);font-size:12.5px;margin-top:-2px}
-.kb-staff .kb-hi b{white-space:normal!important;line-height:1.2}
+.kb-staff .kb-hi b{font-size:clamp(14px,4.4vw,18px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.kb-staff .kb-av{width:40px;height:40px;font-size:15px}
+.kb-staff .kb-links{justify-content:flex-start;gap:16px}.kb-staff .kb-links .kb-notyou{margin-left:auto;padding:0;align-self:center}
 .kb-notyou{align-self:flex-start;margin-left:auto;padding:4px 0;background:none;border:0;color:var(--mute);font:600 12.5px Inter,sans-serif;text-decoration:underline;white-space:nowrap}.kb-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
 .kb-g{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dfe6f5;white-space:nowrap}
 .kb-st{flex-wrap:wrap;row-gap:10px}
@@ -1374,8 +1376,8 @@ function staffHello(where){
   const ini=meStaff.replace(/^Rabbi /,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const reg=p.r&&!/^all/i.test(p.r)?regionPill(p.r):'<span class="kb-g">All Regions</span>';
   const links=[where!='staff'?'<a href="#staff">Advisors Hub →</a>':'',where!='admin'&&isAdm?'<a href="#admin">Admin →</a>':'',where!='home'?'<a href="#home">Home →</a>':''].filter(Boolean);
-  return `<section class="kidbar kb-st kb-staff"><span class="kb-av">${esc(ini)}</span><span class="kb-hi"><b>Welcome, ${esc(meStaff)} 👋</b><span class="kb-tags"><span class="kb-g kb-role">${esc(role=='Advisors'?'Advisor':role)}</span>${reg}</span></span><button class="kb-notyou" data-staffwho>Not you?</button>
-    ${where=='admin'?'<small class="kb-note">Your name is shown on every alert and check-in you start.</small>':''}<span class="kb-links">${links.join('')}</span></section>`;
+  return `<section class="kidbar kb-st kb-staff"><span class="kb-av">${esc(ini)}</span><span class="kb-hi"><b>Welcome, ${esc(meStaff)} 👋</b><span class="kb-tags"><span class="kb-g kb-role">${esc(role=='Advisors'?'Advisor':role)}</span>${reg}</span></span>
+    ${where=='admin'?'<small class="kb-note">Shown on every alert and check-in you start.</small>':''}<span class="kb-links">${links.join('')}<button class="kb-notyou" data-staffwho>Not you?</button></span></section>`;
 }
 function staffGreetName(n){const p=String(n).split(' ');return p[0]=='Rabbi'?'Rabbi '+p[p.length-1]:p[0]}
 function ensureStaffName(){
