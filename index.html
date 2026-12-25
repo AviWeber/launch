@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225040557">
+<meta name="build" content="20261225041110">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -880,7 +880,7 @@ function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStora
   const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route();if(g=='boys'||g=='girls'){if(VS)ensureName();else loadVS(true)}};
   d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='back')return home();done(v)});
   d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
-    try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all')}catch(x){pw('That password didn’t work. Try again.')}});
+    try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all');setTimeout(ensureStaffName,80)}catch(x){pw('That password didn’t work. Try again.')}});
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
 
@@ -984,7 +984,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Staff Hub →</span></a>`:me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
     ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Alert</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p>${pin.by?`<small class="from">From ${esc(pin.by)}</small>`:''}<span class="pinmore">All alerts →</span></a>`:''}
@@ -1199,7 +1199,7 @@ async function loadVS(force){
     if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}if(j.contacts)setRoster(j.contacts)}else vsErr=true}
   catch(e){vsErr=true}
   vsLoading=false;
-  setTimeout(()=>{ensureName();sayHello()},50);
+  setTimeout(()=>{ensureName();sayHello();ensureStaffName()},50);
   const h=location.hash||'#home';if(h.startsWith('#visits')||h=='#home'||h=='#news')route();
 }
 const vGroup=()=>KID?KID.g:group=='boys'||group=='girls'?group:vf.g;
@@ -1303,6 +1303,39 @@ function ensureName(){
   if(myVid){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}}
   openNamePicker(true);
 }
+// Staff pick their own name once (after the staff password); it fills in check-ins, Admin and My Assignments
+let meStaff='';try{meStaff=localStorage.getItem('launch-me-staff')||''}catch(e){}
+const nkey=n=>String(n||'').toLowerCase().replace(/^(rabbi|r'|rav|mrs\.?|mr\.?|ms\.?|morah)\s+/,'').replace(/[^a-z ]/g,'').trim();
+function setMeStaff(n){
+  meStaff=n||'';try{meStaff?localStorage.setItem('launch-me-staff',meStaff):localStorage.removeItem('launch-me-staff')}catch(x){}
+  if(!meStaff) return;
+  ciBy=meStaff;try{localStorage.setItem('launch-ci-by',ciBy)}catch(x){}
+  if(admNames().some(x=>x[1].includes(meStaff))){admBy=meStaff;try{localStorage.setItem('launch-admin-by',admBy)}catch(x){}}
+  staffMe=null;try{localStorage.removeItem('launch-staff-me')}catch(x){}   // matched to the schedule's names when Staff Hub loads
+}
+function staffGreetName(n){const p=String(n).split(' ');return p[0]=='Rabbi'?'Rabbi '+p[p.length-1]:p[0]}
+function ensureStaffName(){
+  if(!isStaffPhone()||meStaff&&STAFF_NAMES().includes(meStaff)) return;
+  if(document.querySelector('.pick,.namepick')) return;
+  openStaffNamePicker(true);
+}
+function openStaffNamePicker(forced){
+  const groups=CONTACTS.map(c=>[c.group,c.people.map(p=>p.n).sort((a,b)=>a.replace(/^Rabbi /,'').localeCompare(b.replace(/^Rabbi /,'')))]).filter(g=>g[1].length);
+  const col={Staff:'#14B8A6',Advisors:'#6366F1',Admin:'#FF6B1F'};
+  const d=document.createElement('div');d.className='namepick'+(forced?' forced':'');
+  const list=q=>groups.map(([g,ns])=>{const m=ns.filter(n=>!q||n.toLowerCase().includes(q));if(!m.length)return '';
+    return `<div class="np-g"><h4 style="background:${col[g]||'#475569'};">${esc(g)}</h4>${m.map(n=>`<button data-npstaff="${esc(n)}" class="${n==meStaff?'on':''}">${esc(n)}</button>`).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
+  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>${forced?'Welcome! Find your name':'Choose your name'}</b>${forced?'':'<button class="np-x" data-npclose aria-label="Close">✕</button>'}</div>
+    ${forced?`<p class="np-sub">Tap your name once. The app fills it in for check-ins, alerts and your assignments.</p>`:''}
+    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div></div>`;
+  document.body.appendChild(d);
+  const L=d.querySelector('.np-list');
+  d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
+  d.addEventListener('click',e=>{
+    if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
+    const b=e.target.closest('[data-npstaff]');if(b){setMeStaff(b.dataset.npstaff);d.remove();route()}
+  });
+}
 function sayHello(){
   const me=meStudent();if(!me||!VISITS_API||isStaffPhone())return;
   const k=me.id+'|'+new Date().toISOString().slice(0,10);
@@ -1332,6 +1365,7 @@ function openNamePicker(forced){
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
+  if(e.target.closest('[data-staffwho]')){e.preventDefault();openStaffNamePicker(false);return}
   if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
@@ -1395,7 +1429,7 @@ async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',hea
 // bg=true: a password already saved on this phone. Admin stays open; it only locks if the password was actually changed.
 async function adminVerify(bg){if(!bg){admBusy=true;admErr='';route()}
   try{const j=await adminCall({action:'adminCheck'});
-    if(j.ok){admOk=true;try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog()}
+    if(j.ok){admOk=true;try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog();setTimeout(ensureStaffName,300)}
     else if(j.err){admOk=false;admErr=bg?'The admin password was changed. Enter the new one.':(j.err||'Wrong password.');adminPw=null;faceOff('admin');try{localStorage.removeItem('launch-admin-pw')}catch(x){}}}
   catch(e){if(!bg)admErr='Couldn’t connect. Check your connection and try again.'}
   admBusy=false;if(!bg||location.hash=='#admin')route()}
@@ -2009,7 +2043,7 @@ async function staffUnlock(pw){
 }
 async function tryUnlock(pw,remember){
   staffBusy=true;staffErr='';route();
-  try{STAFF=await staffUnlock(pw);staffPwMem=pw;FACE_OK.staff=true;if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag()}
+  try{STAFF=await staffUnlock(pw);staffPwMem=pw;FACE_OK.staff=true;if(remember){try{localStorage.setItem('launch-staff-pw',pw)}catch(e){}}pushTag();setTimeout(ensureStaffName,300)}
   catch(e){STAFF=null;staffErr='That password didn’t work. Try again.';try{localStorage.removeItem('launch-staff-pw')}catch(x){}}
   staffBusy=false;route();
 }
@@ -2038,6 +2072,8 @@ R.staff=()=>{
   const A=staffAssignments().slice().sort((x,y)=>sAbs(x)-sAbs(y));
   const n=israelNow(), now=n.day*1440+n.min;
   const names=[...new Set(A.map(a=>a.who).filter(w=>!GROUPS.includes(w)))].sort();
+  if(!staffMe&&meStaff){const k=nkey(meStaff),last=k.split(' ').pop();
+    staffMe=names.find(x=>nkey(x)==k)||(names.filter(x=>nkey(x).split(' ').pop()==last).length==1?names.find(x=>nkey(x).split(' ').pop()==last):null)||null}
   const acts=groupActs(A);
   const upcoming=acts.filter(g=>sAbs(g[0])>=now-30).slice(0,3);
   const mineActs=staffMe?groupActs(A.filter(a=>a.who==staffMe||GROUPS.includes(a.who))):[];
@@ -2141,7 +2177,7 @@ async function checkUpdate(){
 }
 setTimeout(checkUpdate,2500);setInterval(checkUpdate,300000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')checkUpdate()});
-route();groupPicker();loadVS();
+route();groupPicker();loadVS();setTimeout(ensureStaffName,400);
 try{const rp=localStorage.getItem('launch-staff-pw');if(rp&&STAFF_BLOB)staffUnlock(rp).then(d=>{STAFF=d;staffPwMem=rp;route()}).catch(()=>{})}catch(e){}
 setInterval(()=>{const v=(location.hash||'#home').slice(1);if(v=='home'||v=='schedule'){const open=[...document.querySelectorAll('details[open]')].length;if(!open)route()}},30000);
 }
