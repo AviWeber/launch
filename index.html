@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225051322">
+<meta name="build" content="20261225051827">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -263,6 +263,17 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .adm-regs span{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,184,77,.12);color:#FFB84D;border:1px solid rgba(255,184,77,.35)}
 .adm-regs span.ok{background:rgba(76,211,155,.14);color:#4cd39b;border-color:rgba(76,211,155,.45)}.adm-regs b{color:#fff;margin-left:2px}
 .ci-taps{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none}
+.adm-live{margin:0 0 14px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#B91C1C,#7F1D1D);color:#fff;box-shadow:0 0 0 0 rgba(239,68,68,.5);animation:holdpulse 2s infinite}
+.adm-live.done{background:linear-gradient(160deg,#15803D,#14532D);animation:none}
+.adm-live .al-top{display:flex;align-items:center;justify-content:space-between}.adm-live .al-open{color:#fff;font-weight:800;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18)}
+.adm-live h3{margin:8px 0 6px;font-size:22px}
+.adm-live .al-count{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.adm-live .al-count b{font:800 30px var(--hd)}.adm-live .al-count span{opacity:.9;font-weight:700}.adm-live .al-count em{margin-left:auto;font-style:normal;font-weight:800}
+.adm-live .ci-bar{background:rgba(255,255,255,.2)}.adm-live .ci-bar i{background:#fff}
+.adm-live .al-h{color:#fff!important;margin:12px 0 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.9}
+.adm-live .al-names{display:flex;flex-wrap:wrap;gap:6px}.adm-live .al-names span{padding:5px 10px;border-radius:999px;font-size:13.5px;font-weight:700}
+.adm-live .al-names .miss{background:#fff;color:#991B1B}.adm-live .al-names .ok{background:rgba(255,255,255,.16);color:#fff}
+.adm-live .al-regs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.adm-live .al-regs a{display:flex;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700}
+.adm-live .al-regs a.ok{background:rgba(34,197,94,.35)}.adm-live .al-more{display:block;margin-top:10px;opacity:.9}
 .ci-hold{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px;border-radius:14px;background:#B91C1C;color:#fff;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:holdpulse 2s infinite}
 .ci-hold b{display:block;font-size:15.5px}.ci-hold small{display:block;margin-top:3px;font-size:13px;opacity:.92}
 @keyframes holdpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
@@ -1371,9 +1382,34 @@ function setMeStaff(n){
   if(r){ciReg=r;vpReg=r;try{localStorage.setItem('launch-ci-reg',r);localStorage.setItem('launch-vp-reg',r)}catch(x){}}
   vpMine();
 }
+// Admins: during a live check-in the welcome card becomes a live view of their region
+const isAdminPhone=()=>{try{return !!(adminPw||localStorage.getItem('launch-admin-pw'))}catch(e){return !!adminPw}};
+function adminLiveCard(){
+  if(!isAdminPhone()||!STAFF) return '';
+  const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff),r=p&&p.r&&!/^all/i.test(p.r)?p.r:'';
+  const L=ciLists().filter(l=>!l.closed&&!l.bus&&(!r||!l.region||l.region==r)).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  if(!L.length) return '';
+  if(!ROSTER.length){loadSVS();return ''}
+  const l=L[0],rec=ciRecs(l.id),exp=ciExpected(l),more=L.length>1?`<small class="al-more">Also live: ${esc(L.slice(1).map(x=>x.name).join(', '))}</small>`:'';
+  const head=`<div class="al-top"><span class="cil-badge"><i></i> Live Check-In · Happening Now</span><a class="al-open" href="#staff" data-alopen="${esc(l.id)}" data-alreg="${esc(r)}">Open →</a></div><h3>${esc(l.name)}</h3>`;
+  if(r){
+    const mine=exp.filter(k=>k.region==r).sort((a,b)=>a.name.localeCompare(b.name)),here=mine.filter(k=>rec.has(k.id)),miss=mine.filter(k=>!rec.has(k.id));
+    return `<section class="adm-live ${miss.length?'':'done'}">${head}
+      <div class="al-count"><b>${here.length}</b><span>of ${mine.length} from ${esc(r)} present</span>${miss.length?'':`<em>✓ All present</em>`}</div>
+      <div class="ci-bar"><i style="width:${mine.length?Math.round(here.length/mine.length*100):0}%"></i></div>
+      ${miss.length?`<p class="al-h">Missing (${miss.length})</p><div class="al-names">${miss.map(k=>`<span class="miss">${esc(k.name)}</span>`).join('')}</div>`:''}
+      ${here.length?`<p class="al-h">Checked in (${here.length})</p><div class="al-names">${here.map(k=>`<span class="ok">✓ ${esc(k.name)}</span>`).join('')}</div>`:''}${more}</section>`;
+  }
+  const regs=[...new Set(exp.map(k=>k.region).filter(Boolean))].sort(),all=exp.filter(k=>rec.has(k.id)).length;
+  return `<section class="adm-live ${all>=exp.length?'done':''}">${head}
+    <div class="al-count"><b>${all}</b><span>of ${exp.length} present</span>${all>=exp.length?`<em>✓ All present</em>`:''}</div>
+    <div class="ci-bar"><i style="width:${exp.length?Math.round(all/exp.length*100):0}%"></i></div>
+    <div class="al-regs">${regs.map(g=>{const m=exp.filter(k=>k.region==g),n=m.filter(k=>rec.has(k.id)).length,ok=n>=m.length;return `<a href="#staff" data-alopen="${esc(l.id)}" data-alreg="${esc(g)}" class="${ok?'ok':''}"><span>${esc(g)}</span><b>${ok?'✓ ':''}${n}/${m.length}</b></a>`}).join('')}</div>${more}</section>`;
+}
 // Welcome card for advisors & admin (same look as the students')
 function staffHello(where){
   if(!meStaff) return '';
+  if(where!='staff'){const live=adminLiveCard();if(live)return live}
   const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff)||{};
   const role=(CONTACTS.find(c=>c.people.some(x=>x.n==meStaff))||{}).group||'Staff';
   const isAdm=!!(adminPw||(()=>{try{return localStorage.getItem('launch-admin-pw')}catch(e){}})());
@@ -1446,6 +1482,7 @@ function openNamePicker(forced){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
   if(e.target.closest('[data-staffwho],[data-kidwho]')){e.preventDefault();startOver();return}
+  {const a=e.target.closest('[data-alopen]');if(a){e.preventDefault();staffSec='checkin';ciOpen=a.dataset.alopen;ciReg=a.dataset.alreg||'';ciG='all';try{localStorage.setItem('launch-ci-reg',ciReg)}catch(x){}location.hash='staff';route();scrollTo(0,0);return}}
   if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
@@ -1942,7 +1979,8 @@ async function ciSync(){
     } else ciErr=j.err||'Couldn’t sync.';
   }catch(e){ciErr='offline'}
   ciBusy=false;
-  if((location.hash||'')=='#staff'&&staffSec=='checkin'&&!document.activeElement?.matches('input,select')){const y=scrollY;route();scrollTo(0,y)}
+  const h=location.hash||'#home';
+  if(!document.activeElement?.matches('input,select,textarea')&&(h=='#staff'&&staffSec=='checkin'||(h=='#home'||h=='#admin')&&isAdminPhone()&&!admConfirm&&document.querySelector('.adm-live,.kb-staff'))){const y=scrollY;route();scrollTo(0,y)}
 }
 // Advisors are held on a live check-in until every kid in their region is present (admins are never held)
 function myLockRegion(){
@@ -1958,7 +1996,7 @@ function ciLock(){
 }
 let ciLockId='';
 let ciSyncT=null;const ciSoon=()=>{clearTimeout(ciSyncT);ciSyncT=setTimeout(ciSync,900)};
-setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&((location.hash||'')=='#staff'&&staffSec=='checkin'||myLockRegion()))ciSync()},10000);
+setInterval(()=>{if(document.visibilityState=='visible'&&STAFF&&((location.hash||'')=='#staff'&&staffSec=='checkin'||myLockRegion()||isAdminPhone()))ciSync()},8000);
 addEventListener('online',()=>{if(ciQueued())ciSync()});
 
 function ciRow(k,rec,l){
