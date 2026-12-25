@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225045310">
+<meta name="build" content="20261225045647">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .alerts div{flex:1}.alerts b{display:block;font-family:var(--hd)}.alerts small{color:var(--mute)}
 .alerts button{background:var(--or);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap}
 .alerts.on{background:transparent;border-color:rgba(255,255,255,.12)}
+.as-who{margin:0 0 10px!important;color:#fff!important;font-size:15px}.as-who b{color:#FFB84D}
 .so-note{background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
 .pick.welcome{position:fixed;inset:0;z-index:99;background:var(--bg,#081226);display:flex;align-items:center;justify-content:center;padding:24px}
 .pick .box{width:100%;max-width:380px;text-align:center}
@@ -909,17 +910,22 @@ function alertsCard(){
 function groupPicker(){if(KID||kidPending||document.querySelector('.welcome'))return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
   const d=document.createElement('div');d.className='pick welcome';
-  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>WELCOME TO LAUNCH!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts">${[['b','boys','Boys','Students','users'],['g','girls','Girls','Students','users'],['s','staff','Advisors','Team','lock'],['a','admin','Admin','Leadership','shield']].map(([c,k,t,sub,i])=>`<button class="${c}" data-pick="${k}"><span class="pi">${ic(i,'#fff',22)}</span><span class="pt"><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div></div>`};
-  const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Advisors Login</h2><p>Enter the advisors password to unlock the Advisors Hub and team alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Advisors password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
-  const apw=(err)=>{d.innerHTML=`<div class="box">${ic('shield','#FF6B1F',34)}<h2>Admin Login</h2><p>Enter the admin password. It unlocks Admin and the Advisors Hub.</p><form id="pickAdm"><input type="password" autocomplete="current-password" placeholder="Admin password" required autofocus><button class="a" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
+  let pendName='';
+  const asWho=()=>pendName?`<p class="as-who">Signing in as <b>${esc(pendName)}</b></p>`:'';
+  const home=()=>{pendName='';d.innerHTML=`<div class="box">${logo}<h2>WELCOME TO LAUNCH!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts">${[['b','boys','Boys','Students','users'],['g','girls','Girls','Students','users'],['s','staff','Advisors','Team','lock'],['a','admin','Admin','Leadership','shield']].map(([c,k,t,sub,i])=>`<button class="${c}" data-pick="${k}"><span class="pi">${ic(i,'#fff',22)}</span><span class="pt"><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div></div>`};
+  const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Advisors Login</h2>${asWho()}<p>Enter the advisors password to unlock the Advisors Hub and team alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Advisors password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
+  const apw=(err)=>{d.innerHTML=`<div class="box">${ic('shield','#FF6B1F',34)}<h2>Admin Login</h2>${asWho()}<p>Enter the admin password. It unlocks Admin and the Advisors Hub.</p><form id="pickAdm"><input type="password" autocomplete="current-password" placeholder="Admin password" required autofocus><button class="a" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   home();document.body.appendChild(d);
   const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route();if(g=='boys'||g=='girls'){if(VS)ensureName();else loadVS(true)}};
-  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='admin')return apw();if(v=='back')return home();done(v)});
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;
+    if(v=='staff'||v=='admin'){d.style.visibility='hidden';
+      openStaffNamePicker(true,{only:v=='admin'?['admin','staff']:null,title:v=='admin'?'Admin: choose your name':'Advisors: choose your name',sub:'Then enter the password. Your name and region fill in automatically for check-ins and alerts.',
+        back:()=>{d.style.visibility='';home()},onPick:n=>{pendName=n;d.style.visibility='';v=='admin'?apw():pw()}});return}if(v=='back')return home();done(v)});
   d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
     if(f.id=='pickAdm'){
-      try{const ok=await adminLoginWith(v);if(!ok)return apw('That password didn’t work. Try again.');done('all');location.hash='admin';setTimeout(ensureStaffName,80)}catch(x){apw('Couldn’t connect. Check your connection and try again.')}
+      try{const ok=await adminLoginWith(v);if(!ok)return apw('That password didn’t work. Try again.');if(pendName)setMeStaff(pendName);done('all');location.hash='admin';setTimeout(ensureStaffName,80)}catch(x){apw('Couldn’t connect. Check your connection and try again.')}
       return}
-    try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all');setTimeout(ensureStaffName,80)}catch(x){pw('That password didn’t work. Try again.')}});
+    try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}if(pendName)setMeStaff(pendName);done('all');setTimeout(ensureStaffName,80)}catch(x){pw('That password didn’t work. Try again.')}});
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
 
@@ -1352,6 +1358,8 @@ function setMeStaff(n){
   ciBy=meStaff;try{localStorage.setItem('launch-ci-by',ciBy)}catch(x){}
   if(admNames().some(x=>x[1].includes(meStaff))){admBy=meStaff;try{localStorage.setItem('launch-admin-by',admBy)}catch(x){}}
   staffMe=null;try{localStorage.removeItem('launch-staff-me')}catch(x){}   // matched to the schedule's names when Staff Hub loads
+  const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff),r=p&&p.r&&!/^all/i.test(p.r)?p.r:'';
+  if(r){ciReg=r;vpReg=r;try{localStorage.setItem('launch-ci-reg',r);localStorage.setItem('launch-vp-reg',r)}catch(x){}}
 }
 function staffGreetName(n){const p=String(n).split(' ');return p[0]=='Rabbi'?'Rabbi '+p[p.length-1]:p[0]}
 function ensureStaffName(){
@@ -1359,21 +1367,25 @@ function ensureStaffName(){
   if(document.querySelector('.welcome,.namepick')) return;
   openStaffNamePicker(true);
 }
-function openStaffNamePicker(forced){
-  const groups=CONTACTS.map(c=>[c.group,c.people.map(p=>p.n).sort((a,b)=>a.replace(/^Rabbi /,'').localeCompare(b.replace(/^Rabbi /,'')))]).filter(g=>g[1].length);
+function openStaffNamePicker(forced,opts){
+  opts=opts||{};
+  const groups=CONTACTS.filter(c=>!opts.only||opts.only.includes(c.key)).map(c=>[c.group,c.people.map(p=>p.n).sort((a,b)=>a.replace(/^Rabbi /,'').localeCompare(b.replace(/^Rabbi /,'')))]).filter(g=>g[1].length);
   const col={Staff:'#14B8A6',Advisors:'#6366F1',Admin:'#FF6B1F'};
   const d=document.createElement('div');d.className='namepick'+(forced?' forced':'');
   const list=q=>groups.map(([g,ns])=>{const m=ns.filter(n=>!q||n.toLowerCase().includes(q));if(!m.length)return '';
     return `<div class="np-g"><h4 style="background:${col[g]||'#475569'};">${esc(g)}</h4>${m.map(n=>`<button data-npstaff="${esc(n)}" class="${n==meStaff?'on':''}">${esc(n)}</button>`).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
-  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>${forced?'Welcome! Find your name':'Choose your name'}</b>${forced?'':'<button class="np-x" data-npclose aria-label="Close">✕</button>'}</div>
-    ${forced?`<p class="np-sub">Tap your name once. The app fills it in for check-ins, alerts and your assignments.</p>`:''}
-    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div></div>`;
+  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>${opts.title||(forced?'Welcome! Find your name':'Choose your name')}</b>${forced?'':'<button class="np-x" data-npclose aria-label="Close">✕</button>'}</div>
+    ${forced?`<p class="np-sub">${opts.sub||'Tap your name once. The app fills it in for check-ins, alerts and your assignments.'}</p>`:''}
+    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div>${opts.back?'<button class="np-clr np-back" data-npback>← Back</button>':''}</div>`;
   document.body.appendChild(d);
   const L=d.querySelector('.np-list');
   d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
   d.addEventListener('click',e=>{
     if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
-    const b=e.target.closest('[data-npstaff]');if(b){setMeStaff(b.dataset.npstaff);d.remove();route();gate()}
+    if(opts.back&&e.target.closest('[data-npback]')){d.remove();opts.back();return}
+    const b=e.target.closest('[data-npstaff]');if(!b)return;
+    if(opts.onPick){d.remove();opts.onPick(b.dataset.npstaff);return}
+    setMeStaff(b.dataset.npstaff);d.remove();route();gate()
   });
 }
 // "Not you?": forget who this phone is and go back to the Welcome screen
