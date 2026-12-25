@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225041306">
+<meta name="build" content="20261225041822">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .pick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pick .opts button{padding:26px 10px;border-radius:20px;font-family:var(--hd);font-size:22px;font-weight:800;color:#fff}
 .pick .b{background:linear-gradient(160deg,#2F80EC,#1D4E93)}.pick .g{background:linear-gradient(160deg,#7B3AEC,#442A95)}
-.pick .opts .s{grid-column:1/-1;background:linear-gradient(160deg,#14B8A6,#0F766E);padding:18px 10px;font-size:20px}
+.pick .opts .s{background:linear-gradient(160deg,#14B8A6,#0F766E);padding:18px 10px;font-size:20px}.pick .opts .a{background:linear-gradient(160deg,#FF6B1F,#C2410C);padding:18px 10px;font-size:20px}
+.pick form .a{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#FF6B1F,#C2410C)}
 .pick form{display:grid;gap:12px}.pick input{padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:17px;text-align:center}
 .pick form .s{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#14B8A6,#0F766E)}
 .pick .err{color:#ff7a7a;margin-top:12px}
@@ -341,7 +342,7 @@ if(PUSH_OK)OneSignalDeferred.push(async function(OneSignal){
       <small>Israel ’27</small>
     </a>
     <div class="seg" role="group" aria-label="Show schedule for">
-      <button data-g="all">All</button><button data-g="boys">Boys</button><button data-g="girls">Girls</button><button data-staff aria-label="Staff">Staff</button><button data-admin aria-label="Admin">Admin</button>
+      <button data-g="all">All</button><button data-g="boys">Boys</button><button data-g="girls">Girls</button><button data-staff aria-label="Advisors">Advisors</button><button data-admin aria-label="Admin">Admin</button>
     </div>
   </div>
 </header>
@@ -858,7 +859,7 @@ const ic=(k,c='#fff',s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 
 const VIEWS=[
 ['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Key Contacts','users'],['visits','Yeshiva & Seminary Visits','school'],
-['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Staff Hub','lock'],['admin','Admin','shield']
+['emergency','Emergency','sos'],['hotels','Hotels','bed'],['safety','Safety & Security','shield'],['flights','Flight Information','plane'],['staff','Advisors Hub','lock'],['admin','Admin','shield']
 ];
 const TABS=[['home','Home','home'],['schedule','Schedule','cal'],['news','Alerts','bell'],['contacts','Contacts','users']];
 
@@ -880,12 +881,16 @@ function alertsCard(){
 function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
   const d=document.createElement('div');d.className='pick';
-  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2>${(()=>{try{return sessionStorage.getItem('launch-signedout')}catch(e){}})()?`<p class="so-note">Staff: the app was updated. Tap <b>Staff</b>, enter the password again and choose your name.</p>`:''}<p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
-  const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Staff Login</h2><p>Enter the staff password to unlock the Staff Hub and staff alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Staff password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
+  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2>${(()=>{try{return sessionStorage.getItem('launch-signedout')}catch(e){}})()?`<p class="so-note">The app was updated. Tap <b>Advisors</b> or <b>Admin</b>, enter your password again and choose your name.</p>`:''}<p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Advisors</button><button class="a" data-pick="admin">Admin</button></div></div>`};
+  const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Advisors Login</h2><p>Enter the advisors password to unlock the Advisors Hub and team alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Advisors password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
+  const apw=(err)=>{d.innerHTML=`<div class="box">${ic('shield','#FF6B1F',34)}<h2>Admin Login</h2><p>Enter the admin password. It unlocks Admin and the Advisors Hub.</p><form id="pickAdm"><input type="password" autocomplete="current-password" placeholder="Admin password" required autofocus><button class="a" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   home();document.body.appendChild(d);
   const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route();if(g=='boys'||g=='girls'){if(VS)ensureName();else loadVS(true)}};
-  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='back')return home();done(v)});
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='admin')return apw();if(v=='back')return home();done(v)});
   d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
+    if(f.id=='pickAdm'){
+      try{const ok=await adminLoginWith(v);if(!ok)return apw('That password didn’t work. Try again.');done('all');location.hash='admin';setTimeout(ensureStaffName,80)}catch(x){apw('Couldn’t connect. Check your connection and try again.')}
+      return}
     try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all');setTimeout(ensureStaffName,80)}catch(x){pw('That password didn’t work. Try again.')}});
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-push]'))return;if(!window.OS){alert('Still loading. Try again in a second.');return}try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(x){}pushTag();route()});
@@ -990,7 +995,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Staff Hub →</span></a>`:me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
     ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Alert</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p>${pin.by?`<small class="from">From ${esc(pin.by)}</small>`:''}<span class="pinmore">All alerts →</span></a>`:''}
@@ -1430,21 +1435,26 @@ try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('
 if(adminPw){admOk=true;admTried=true;setTimeout(()=>adminVerify(true),1500)}
 const admNames=()=>['admin','staff'].map(k=>CONTACTS.find(c=>c.key==k)).filter(Boolean).map(c=>[c.group,c.people.map(p=>p.n)]);
 if(admBy&&!admNames().some(x=>x[1].includes(admBy)))admBy='';
-const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Staff Only','Staff Hub users only']};
+const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Advisors & Admin','Advisors Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
 // bg=true: a password already saved on this phone. Admin stays open; it only locks if the password was actually changed.
 async function adminVerify(bg){if(!bg){admBusy=true;admErr='';route()}
   try{const j=await adminCall({action:'adminCheck'});
-    if(j.ok){admOk=true;try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog();setTimeout(ensureStaffName,300)}
+    if(j.ok){admOk=true;try{localStorage.setItem('launch-admin-pw',adminPw)}catch(x){}loadAdminLog();admUnlockStaff(j.staffKey);setTimeout(ensureStaffName,300)}
     else if(j.err){admOk=false;admErr=bg?'The admin password was changed. Enter the new one.':(j.err||'Wrong password.');adminPw=null;faceOff('admin');try{localStorage.removeItem('launch-admin-pw')}catch(x){}}}
   catch(e){if(!bg)admErr='Couldn’t connect. Check your connection and try again.'}
   admBusy=false;if(!bg||location.hash=='#admin')route()}
+async function admUnlockStaff(k){if(!k||STAFF||!STAFF_BLOB)return;try{STAFF=await staffUnlock(k);staffPwMem=k;try{localStorage.setItem('launch-staff-pw',k)}catch(x){}pushTag();route()}catch(x){}}
+async function adminLoginWith(pw){adminPw=pw;const j=await adminCall({action:'adminCheck'});
+  if(!j.ok){adminPw=null;return false}
+  admOk=true;admTried=true;try{localStorage.setItem('launch-admin-pw',pw)}catch(x){}
+  await admUnlockStaff(j.staffKey);loadAdminLog();return true}
 async function loadAdminLog(){try{const j=await adminCall({action:'adminLog'});if(j.ok){admLog=j.alerts;if(location.hash=='#admin')route()}}catch(e){}}
 /* Admin: start and close check-ins (they appear in every Staff Hub) */
 let admCI=null, admCITried=false, admCIBusy=false, admCIMsg='', admCIWho='all', admCINotify=false, admCIName='';
 async function adminCI(ops){
   admCIBusy=true;if(ops)route();
-  try{const j=await adminCall(Object.assign({action:'ciAdmin'},ops||{}));if(j.ok){admCI=j;admCIMsg=ops&&ops.create?'ok:Started. It’s in the Staff Hub now'+(ops.notify?' and staff were alerted.':'.')+((j.overridden||[]).length?' Closed: '+j.overridden.join(', ')+'.':''):ops&&ops.close?'ok:Closed.':''}else admCIMsg='err:'+(j.err||'Something went wrong.')}
+  try{const j=await adminCall(Object.assign({action:'ciAdmin'},ops||{}));if(j.ok){admCI=j;admCIMsg=ops&&ops.create?'ok:Started. It’s in the Advisors Hub now'+(ops.notify?' and staff were alerted.':'.')+((j.overridden||[]).length?' Closed: '+j.overridden.join(', ')+'.':''):ops&&ops.close?'ok:Closed.':''}else admCIMsg='err:'+(j.err||'Something went wrong.')}
   catch(e){admCIMsg='err:Couldn’t connect. Check your connection and try again.'}
   admCIBusy=false;if(location.hash=='#admin')route();
 }
@@ -1457,7 +1467,7 @@ function admCICard(){
     return `<li class="adm-ci"><span><b>${esc(l.name)}</b><small>${esc([l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Everyone',l.region,l.bus].filter(Boolean).join(' · '))}${l.by?' · '+esc(l.by):''}</small></span><span class="ci-cc ${e.length&&n>=e.length?'ok':'warn'}">${n}/${e.length}</span><button class="btn sm" data-admciclose="${esc(l.id)}" ${admCIBusy?'disabled':''}>Close</button>${(()=>{const rg=[...new Set(e.map(id=>admCI.counts[id].region).filter(Boolean))].sort();if(rg.length<2)return '';
       return `<div class="adm-regs">${rg.map(g=>{const m=e.filter(id=>admCI.counts[id].region==g),c=m.filter(id=>got.has(id)).length,ok=c>=m.length;return `<span class="${ok?'ok':''}">${ok?'✓ ':''}${esc(g)} <b>${c}/${m.length}</b></span>`}).join('')}</div>`})()}</li>`};
   const msg=admCIMsg?`<p class="${admCIMsg.startsWith('ok:')?'okmsg':'err'}">${admCIMsg.startsWith('ok:')?'✓ ':''}${esc(admCIMsg.slice(admCIMsg.indexOf(':')+1))}</p>`:'';
-  return `<section class="card adm"><h2>Check-Ins</h2><p class="muted" style="margin:0">Start a check-in or curfew here. It appears in every staff member’s Staff Hub, where they tap each student as present.</p>
+  return `<section class="card adm"><h2>Check-Ins</h2><p class="muted" style="margin:0">Start a check-in or curfew here. It appears in every advisor’s Advisors Hub, where they tap each student as present.</p>
   <form id="admCIForm" class="adm-ciform">
     <label>Name<input id="admCIName" maxlength="60" placeholder="e.g. Thursday Curfew" value="${esc(admCIName)}" required></label>
     <div><b class="ci-lbl">Who should be there?</b><div class="ch-g ci-who">${[['all','Everyone'],['boys','Boys'],['girls','Girls']].map(([k,t])=>`<button type="button" data-admciwho="${k}" aria-pressed="${admCIWho==k}">${t}</button>`).join('')}</div></div>
@@ -2010,12 +2020,12 @@ async function faceUnlock(r){
 }
 function faceOffer(r){
   if(!faceAvail||faceOn(r)||faceNo(r)) return '';
-  return `<section class="card faceoffer"><span class="fo-ic">${ic('scanface','#fff',24)}</span><div><b>Use ${FACE_NAME}?</b><small>Open ${r=='admin'?'Admin':'Staff Hub'} with ${isIOS?'your face':'your fingerprint'} instead of the password.</small>
+  return `<section class="card faceoffer"><span class="fo-ic">${ic('scanface','#fff',24)}</span><div><b>Use ${FACE_NAME}?</b><small>Open ${r=='admin'?'Admin':'Advisors Hub'} with ${isIOS?'your face':'your fingerprint'} instead of the password.</small>
     <div class="row"><button class="btn or sm" data-faceon="${r}">Turn On</button><button class="btn sm" data-faceno="${r}">Not Now</button></div>${faceErr?`<p class="err">${esc(faceErr)}</p>`:''}</div></section>`;
 }
 function faceGate(r){
   if(!faceOn(r)||FACE_OK[r]) return '';
-  return `<div class="view"><div class="lockcard card faceLock">${ic('scanface','#FF6B1F',44)}<h1>${r=='admin'?'Admin':'Staff Hub'}</h1><p class="muted">Locked on this phone.</p>
+  return `<div class="view"><div class="lockcard card faceLock">${ic('scanface','#FF6B1F',44)}<h1>${r=='admin'?'Admin':'Advisors Hub'}</h1><p class="muted">Locked on this phone.</p>
     <button class="btn or big" data-faceunlock="${r}">Unlock with ${FACE_NAME}</button>${faceErr?`<p class="err">${esc(faceErr)}</p>`:''}
     <button class="linkbtn" data-facepw="${r}">Use password instead</button></div></div>`;
 }
@@ -2066,9 +2076,9 @@ function actCard(rows,opts={}){
 }
 const groupActs=list=>{const m=new Map();list.forEach(a=>{const k=a.d+'|'+a.t+'|'+a.what;(m.get(k)||m.set(k,[]).get(k)).push(a)});return [...m.values()]};
 R.staff=()=>{
-  if(!STAFF_BLOB) return `<div class="view"><div class="vh"><div><h1>Staff Hub</h1></div></div><p class="muted">Staff section is being set up.</p></div>`;
+  if(!STAFF_BLOB) return `<div class="view"><div class="vh"><div><h1>Advisors Hub</h1></div></div><p class="muted">The Advisors Hub is being set up.</p></div>`;
   if(!STAFF) return `<div class="view"><div class="lockcard card">
-    <span class="lk">${ic('lock','#FF6B1F',28)}</span><h1>Staff Hub</h1><p class="muted">Staff only. Enter the staff password to see assignments and run-of-show notes.</p>
+    <span class="lk">${ic('lock','#FF6B1F',28)}</span><h1>Advisors Hub</h1><p class="muted">Advisors and admin only. Enter the advisors password to see assignments and run-of-show notes.</p>
     <form id="staffForm"><input id="staffPw" type="password" autocomplete="current-password" placeholder="Staff password" required>
     <label class="rem"><input type="checkbox" id="staffRem" checked> Remember on this phone</label>
     <button class="btn or" type="submit" ${staffBusy?'disabled':''}>${staffBusy?'Unlocking…':'Unlock'}</button></form>
@@ -2099,7 +2109,7 @@ R.staff=()=>{
   ${legend}<div class="acts">${dayActs.map(g=>actCard(g)).join('')||'<p class="muted">No staff notes for this day yet.</p>'}</div>
   <p class="sample">Live from the staff columns in the master schedule (Support Staff, Adviser, Lead / Point Person, Logistics). Days without those filled in still show earlier notes.</p>`;
   return `<div class="view">
-  <div class="vh"><div><h1>Staff Hub</h1><p>Staff only · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
+  <div class="vh"><div><h1>Advisors Hub</h1><p>Advisors & admin · Israel time</p></div><button class="btn" id="staffLock">${ic('lock','#fff',16)} Lock</button></div>
   ${faceOffer('staff')}
   <nav class="smenu" aria-label="Staff Hub sections">${SEC.map(([k,l,i])=>`<button data-ssec="${k}" aria-pressed="${k==staffSec}">${ic(i,k==staffSec?'#fff':'#99F6E4',18)}<span>${l}</span></button>`).join('')}</nav>
   <h2 class="ssec-title">${SEC.find(x=>x[0]==staffSec)[1]}</h2>

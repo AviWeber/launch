@@ -586,12 +586,12 @@ function doPost(e) {
       r.counts = {}; L.forEach(k => { r.counts[k.id] = { g: k.g, region: k.region, bus: k.bus }; });
       if (b.notify && (b.create || []).length) {
         const n = b.create[0];
-        sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is live. Open Staff Hub > Check-In and tap each student as you see them.', by: n.by });
+        sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is live. Open Advisors Hub > Check-In and tap each student as you see them.', by: n.by });
       }
       return json(r);
     }
     const isAdmin = () => adminKey() && b.key === adminKey();
-    if (b.action === 'adminCheck') return isAdmin() ? json({ ok: true }) : fail('Wrong admin password.');
+    if (b.action === 'adminCheck') return isAdmin() ? json({ ok: true, staffKey: staffKey() }) : fail('Wrong admin password.');  // admins also get into the Advisors Hub
     if (b.action === 'sendAlert') return isAdmin() ? json(sendAlert(b)) : fail('Wrong admin password.');
     if (b.action === 'adminLog') return isAdmin() ? json({ ok: true, alerts: alertRows(true) }) : fail('Wrong admin password.');
     if (b.action === 'staff') return isStaff() ? json(Object.assign(state(true), { sched: staffRows(), roster: roster() }, ciState())) : fail('Wrong staff password.');
