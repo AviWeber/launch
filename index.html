@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225035121">
+<meta name="build" content="20261225040557">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -147,7 +147,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .cidone{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:18px;background:#14804f;color:#fff}
 .cidone b{display:block;font-size:16px}.cidone span{font-size:13.5px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.cil-front,.cil-badge i{animation:none}.cil-in{transition:none}}
-.vwho{position:relative}.np-clr{margin:10px 0 0;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 15px Inter,sans-serif}
+.vwho{position:relative}.np-sub{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.4}.np-back{color:var(--mute)!important;border-color:var(--line)!important}
+.np-clr{margin:10px 0 0;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 15px Inter,sans-serif}
 .vwho-clr{align-self:flex-end;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 14px Inter,sans-serif}
 .vwho-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 16px Inter,sans-serif;text-align:left}
 .vwho-btn i{margin-left:auto;font-style:normal;color:var(--mute)}
@@ -876,7 +877,7 @@ function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStora
   const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
   const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Staff Login</h2><p>Enter the staff password to unlock the Staff Hub and staff alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Staff password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   home();document.body.appendChild(d);
-  const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route()};
+  const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route();if(g=='boys'||g=='girls'){if(VS)ensureName();else loadVS(true)}};
   d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const v=b.dataset.pick;if(v=='staff')return pw();if(v=='back')return home();done(v)});
   d.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value,btn=f.querySelector('button');btn.disabled=true;btn.textContent='Unlocking…';
     try{STAFF=await staffUnlock(v);staffPwMem=v;try{localStorage.setItem('launch-staff-pw',v)}catch(x){}done('all')}catch(x){pw('That password didn’t work. Try again.')}});
@@ -983,7 +984,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),kb=KID?`<a class="kidbar" href="#pass"><span class="kb-ic">${ic('qr','#fff',22)}</span><span><b>Hi ${esc(KID.first)} 👋</b><small>Tap for My Pass, your check-in code</small></span><span class="kb-go">My Pass →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
     ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Alert</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p>${pin.by?`<small class="from">From ${esc(pin.by)}</small>`:''}<span class="pinmore">All alerts →</span></a>`:''}
@@ -1198,6 +1199,7 @@ async function loadVS(force){
     if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}if(j.contacts)setRoster(j.contacts)}else vsErr=true}
   catch(e){vsErr=true}
   vsLoading=false;
+  setTimeout(()=>{ensureName();sayHello()},50);
   const h=location.hash||'#home';if(h.startsWith('#visits')||h=='#home'||h=='#news')route();
 }
 const vGroup=()=>KID?KID.g:group=='boys'||group=='girls'?group:vf.g;
@@ -1290,26 +1292,47 @@ function visitWho(all,kind){
 }
 let vwhoData=null;
 // Our own name picker: bold colored region headings (a phone's built-in dropdown can't be styled)
-function openNamePicker(){
-  if(!vwhoData) return;
-  const {people,groups,gkey}=vwhoData;
-  const d=document.createElement('div');d.className='namepick';
+function meStudent(){return myVid&&VS?(VS.students||[]).find(x=>x.id==myVid)||null:null}
+function isStaffPhone(){try{return !!(STAFF||staffPwMem||adminPw||localStorage.getItem('launch-staff-pw')||localStorage.getItem('launch-admin-pw'))}catch(e){return false}}
+// Students must pick their name once (no password): we then know who and which region they are
+function ensureName(){
+  if(group!='boys'&&group!='girls') return;
+  if(isStaffPhone()||document.querySelector('.pick,.namepick')) return;
+  if(!VS||!(VS.students||[]).length) return;
+  if(meStudent()) return;
+  if(myVid){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}}
+  openNamePicker(true);
+}
+function sayHello(){
+  const me=meStudent();if(!me||!VISITS_API||isStaffPhone())return;
+  const k=me.id+'|'+new Date().toISOString().slice(0,10);
+  try{if(localStorage.getItem('launch-hello')==k)return;localStorage.setItem('launch-hello',k)}catch(x){}
+  fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'hello',id:me.id})}).catch(()=>{});
+}
+function openNamePicker(forced){
+  if(!VS) return;
+  const people=(VS.students||[]).filter(x=>group=='all'||x.g==group);
+  const gkey=x=>(x.region||'Other')+(group=='all'?' · '+(x.g=='boys'?'Boys':'Girls'):'');
+  const groups=[...new Set(people.map(gkey))].sort((a,b)=>a.localeCompare(b));
+  const d=document.createElement('div');d.className='namepick'+(forced?' forced':'');
   const list=q=>groups.map(k=>{const ppl=people.filter(x=>gkey(x)==k&&(!q||x.label.toLowerCase().includes(q))).sort((a,b)=>a.label.localeCompare(b.label));
     if(!ppl.length) return '';const reg=k.split(' · ')[0],c=regionColor(reg);
     return `<div class="np-g"><h4 style="background:${c};">${esc(k)}</h4>${ppl.map(x=>`<button data-npid="${esc(x.id)}" class="${x.id==myVid?'on':''}">${esc(x.label)}</button>`).join('')}</div>`}).join('')||'<p class="muted np-none">No match.</p>';
-  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>Choose your name</b><button class="np-x" data-npclose aria-label="Close">✕</button></div>
-    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div>${myVid?'<button class="np-clr" data-npclear>✕ Clear my name</button>':''}</div>`;
+  d.innerHTML=`<div class="np-box" role="dialog" aria-label="Choose your name"><div class="np-top"><b>${forced?'Welcome! Find your name':'Choose your name'}</b>${forced?'':'<button class="np-x" data-npclose aria-label="Close">✕</button>'}</div>
+    ${forced?`<p class="np-sub">Tap your name once so the app knows who you are. It shows your schedule, visits and region.</p>`:''}
+    <input class="np-q" placeholder="Search your name…" autocomplete="off"><div class="np-list">${list('')}</div>${forced?`<button class="np-clr np-back" data-npgroup>← Not ${group=='boys'?'a Boy':'a Girl'}? Change group</button>`:myVid?'<button class="np-clr" data-npclear>✕ Clear my name</button>':''}</div>`;
   document.body.appendChild(d);
   const L=d.querySelector('.np-list');
   d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
   d.addEventListener('click',e=>{
-    if(e.target===d||e.target.closest('[data-npclose]')){d.remove();return}
+    if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
+    if(e.target.closest('[data-npgroup]')){try{localStorage.removeItem('launch-group')}catch(x){}d.remove();groupPicker();return}
     if(e.target.closest('[data-npclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}d.remove();route();return}
-    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();route()}
+    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();sayHello();route()}
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
-  if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route()}});
+  if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
   if(!mine) return '';
@@ -2075,7 +2098,7 @@ function route(){
 document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-staff]'); if(sb){location.hash='staff';return}
   const ab=e.target.closest('[data-admin]'); if(ab){location.hash='admin';return}
-  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'||location.hash=='#admin'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} pushTag(); route();return}
+  const g=e.target.closest('.seg button'); if(g){group=g.dataset.g;if(location.hash=='#staff'||location.hash=='#admin'){location.hash='home'}try{localStorage.setItem('launch-group',group)}catch(x){} pushTag(); route();ensureName();return}
   const sd=e.target.closest('[data-sd]'); if(sd){staffDay=+sd.dataset.sd;route();return}
   const d=e.target.closest('.days button'); if(d){selDay=+d.dataset.d;route();return}
   const f=e.target.closest('.filt button'); if(f){newsF=f.dataset.f;route();return}

@@ -551,6 +551,16 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     if (b.action === 'login') return json(login(b));
+    // A student picked their name on first open: note it in Student Links (no password)
+    if (b.action === 'hello') {
+      const k = links().find(x => x.id === String(b.id || '')) || links(true).find(x => x.id === String(b.id || ''));
+      if (!k) return fail('Unknown student.');
+      const sh = linkSheet(), now = new Date();
+      if (!k.login) sh.getRange(k.row, LC['First login'] + 1).setValue(now);
+      sh.getRange(k.row, LC['Last seen'] + 1).setValue(now);
+      CacheService.getScriptCache().remove('links');
+      return json({ ok: true });
+    }
     if (b.action === 'ciSync') return isStaff() ? json(ciSync(b, false)) : fail('Wrong staff password.');
     // Visit planning is admin-only
     const isAdm = () => adminKey() && b.key === adminKey();
