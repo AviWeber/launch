@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225044337">
+<meta name="build" content="20261225044925">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -251,7 +251,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-prog-t{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.vp-prog-t b{font:800 26px Inter,sans-serif;color:#fff;line-height:1}.vp-prog-t span{color:var(--mute);font-weight:700}
 .vp-prog-t em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px;color:#FFB84D}
 .vp-submit{gap:8px}
-.adm-ci{flex-wrap:wrap}.adm-regs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm-ci{flex-wrap:wrap}.adm-reg{display:grid;gap:6px}.adm-reg span{font-weight:700}.adm-reg select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;padding:0 12px;font:600 16px Inter,sans-serif}
+.adm-regs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .adm-regs span{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,184,77,.12);color:#FFB84D;border:1px solid rgba(255,184,77,.35)}
 .adm-regs span.ok{background:rgba(76,211,155,.14);color:#4cd39b;border-color:rgba(76,211,155,.45)}.adm-regs b{color:#fff;margin-left:2px}
 .ci-taps{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none}
@@ -754,8 +755,9 @@ const NEWS = [
 {tag:'fyi',at:'2026-12-15T16:00:00Z',title:'Yeshiva & seminary visit assignments',body:'Your advisor will send you your visit and bus before Sunday morning.'}
 ];
 const sentAt=iso=>{try{return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
-const liveNews=()=>{let a=[];try{a=(typeof STAFF!=='undefined'&&STAFF&&typeof SVS!=='undefined'&&SVS&&SVS.alerts)||(typeof VS!=='undefined'&&VS&&VS.alerts)||[]}catch(e){}return a.map(x=>({tag:'fyi',at:x.at,title:x.title&&x.title!='LAUNCH'?x.title:'Trip Alert',body:x.body,g:x.g||'all',by:x.by||''}))};
-const myNews=()=>NEWS.concat(liveNews()).filter(x=>x.g=='staff'?(typeof STAFF!=='undefined'&&!!STAFF):(group=='all'||!x.g||x.g=='all'||x.g==group)).sort((x,y)=>(y.at||'').localeCompare(x.at||''));
+const liveNews=()=>{let a=[];try{a=(typeof STAFF!=='undefined'&&STAFF&&typeof SVS!=='undefined'&&SVS&&SVS.alerts)||(typeof VS!=='undefined'&&VS&&VS.alerts)||[]}catch(e){}return a.map(x=>({tag:'fyi',at:x.at,title:x.title&&x.title!='LAUNCH'?x.title:'Trip Alert',body:x.body,g:x.g||'all',by:x.by||'',region:x.region||''}))};
+const newsRegionOk=x=>{if(!x.region)return true;try{if(isStaffPhone())return true;const me=meStudent();return !!me&&me.region==x.region}catch(e){return true}};
+const myNews=()=>NEWS.concat(liveNews()).filter(x=>x.g=='staff'?(typeof STAFF!=='undefined'&&!!STAFF):(group=='all'||!x.g||x.g=='all'||x.g==group)&&newsRegionOk(x)).sort((x,y)=>(y.at||'').localeCompare(x.at||''));
 
 /* Contacts come from the Staff Roster tab of the trip sheet (live through the visits script; this copy is the offline fallback).
    Row: [first, last, role, region, gender M/F, phone]. Grouped by Role. Male Admin & Staff are listed as Rabbi. */
@@ -892,7 +894,8 @@ let group='all';
 try{group=localStorage.getItem('launch-group')||'all'}catch(e){}
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();OS.User.addTags({group:group,kid:KID?'yes':'no',staff:st?'yes':'no',visits:(()=>{try{return localStorage.getItem('launch-visit-id')?'done':'no'}catch(e){return 'no'}})()})}catch(e){}}
+function pushTag(){try{if(!window.OS||!OS.User.PushSubscription.optedIn)return;const st=(()=>{try{return !!localStorage.getItem('launch-staff-pw')}catch(e){return false}})();const me=typeof meStudent=='function'?meStudent():null;
+  OS.User.addTags({group:group,kid:KID?'yes':'no',staff:st?'yes':'no',gender:me?me.g:'',region:me&&me.region?me.region:'',sid:me?me.id:'',visits:(()=>{try{return localStorage.getItem('launch-visit-id')?'done':'no'}catch(e){return 'no'}})()})}catch(e){}}
 function alertsCard(){
   if(!window.PUSH_OK) return '';
   if(isIOS&&!standalone) return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>On iPhone, tap Share → Add to Home Screen, open LAUNCH from your home screen, then turn on alerts here.</small></div></div>`;
@@ -1398,7 +1401,7 @@ function openNamePicker(forced){
     if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
     if(e.target.closest('[data-npgroup]')){try{localStorage.removeItem('launch-group')}catch(x){}d.remove();groupPicker();return}
     if(e.target.closest('[data-npclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}d.remove();route();return}
-    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();sayHello();route();gate()}
+    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();sayHello();pushTag();route();gate()}
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
@@ -1456,11 +1459,13 @@ document.addEventListener('submit',e=>{if(e.target.id=='vChoose'){e.preventDefau
 
 /* ---- Admin: send alerts (separate password, checked by the Google script) ---- */
 let admSec='send';try{admSec=localStorage.getItem('launch-adm-sec')||'send'}catch(e){}
+let admRegion='';
 let adminPw=null,admOk=false,admBusy=false,admErr='',admMsg='',admAud='all',admConfirm=false,admLog=null,admTried=false,admTitle='',admBody='',admBy='';
 try{adminPw=localStorage.getItem('launch-admin-pw');admBy=localStorage.getItem('launch-admin-by')||''}catch(e){}
 if(adminPw){admOk=true;admTried=true;setTimeout(()=>adminVerify(true),1500)}
 const admNames=()=>['admin','staff'].map(k=>CONTACTS.find(c=>c.key==k)).filter(Boolean).map(c=>[c.group,c.people.map(p=>p.n)]);
 if(admBy&&!admNames().some(x=>x[1].includes(admBy)))admBy='';
+const admAudTxt=()=>admRegion&&admAud!='staff'?admRegion+(admAud=='all'?'':' '+AUD[admAud][0]):AUD[admAud][0];
 const AUD={all:['Everyone','Every phone with alerts on'],boys:['Boys','Boys + all staff'],girls:['Girls','Girls + all staff'],staff:['Advisors & Admin','Advisors Hub users only']};
 async function adminCall(body){const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:adminPw},body))});return r.json()}
 // bg=true: a password already saved on this phone. Admin stays open; it only locks if the password was actually changed.
@@ -1526,8 +1531,8 @@ document.addEventListener('click',e=>{
 });
 async function adminSend(){
   admBusy=true;admMsg='';route();
-  try{const j=await adminCall({action:'sendAlert',title:admTitle.trim()||'LAUNCH',body:admBody.trim(),aud:admAud,by:admBy.trim()});
-    if(j.ok){admMsg='ok:Sent to '+AUD[admAud][0]+(j.recipients?` · ${j.recipients} phones`:'')+'. It’s on the Alerts page too.';admBody='';admTitle='';loadAdminLog();loadVS(true)}
+  try{const j=await adminCall({action:'sendAlert',title:admTitle.trim()||'LAUNCH',body:admBody.trim(),aud:admAud,region:admAud=='staff'?'':admRegion,by:admBy.trim()});
+    if(j.ok){admMsg='ok:Sent to '+admAudTxt()+(j.recipients?` · ${j.recipients} phones`:'')+'. It’s on the Alerts page too.';admBody='';admTitle='';loadAdminLog();loadVS(true)}
     else admMsg='err:'+(j.err||'Something went wrong.')}
   catch(e){admMsg='err:Couldn’t send. Check your connection and try again.'}
   admBusy=false;admConfirm=false;route()}
@@ -1548,16 +1553,17 @@ R.admin=()=>{
     <label><span>Headline <span class="muted">(optional)</span></span><input id="admTitle" maxlength="60" placeholder="LAUNCH" value="${esc(admTitle)}"></label>
     <label>Message<textarea id="admBody" maxlength="400" rows="4" placeholder="e.g. Boys: meet in the Leonardo lobby in 5 minutes.">${esc(admBody)}</textarea><small class="muted" id="admLen">${len}/400</small></label>
     <div class="adm-aud"><b>Send to</b><div class="adm-g">${Object.entries(AUD).map(([k,[l,d]])=>`<button type="button" data-aud="${k}" aria-pressed="${k==admAud}"><span>${l}</span><small>${d}</small></button>`).join('')}</div></div>
+    ${admAud=='staff'?'':`<label class="adm-reg"><span>Region</span><select id="admRegion"><option value="">All regions</option>${[...new Set(((VS&&VS.students)||[]).map(x=>x.region).filter(Boolean))].sort().map(r=>`<option ${r==admRegion?'selected':''}>${esc(r)}</option>`).join('')}</select></label>`}
     <div><small class="muted">Preview</small>${prev}</div>
     ${msg}
-    ${admConfirm?`<div class="adm-confirm"><b>Send to ${AUD[admAud][0]} now?</b><p>${AUD[admAud][1]}. It goes out right away and can’t be unsent.</p><div class="row"><button class="btn or" data-admyes ${admBusy?'disabled':''}>${admBusy?'Sending…':'Yes, Send Now'}</button><button class="btn" data-admno ${admBusy?'disabled':''}>Cancel</button></div></div>`
+    ${admConfirm?`<div class="adm-confirm"><b>Send to ${admAudTxt()} now?</b><p>${admRegion&&admAud!='staff'?'Only '+esc(admRegion)+(admAud=='all'?' students':' '+AUD[admAud][0].toLowerCase())+', plus all advisors & admin':AUD[admAud][1]}. It goes out right away and can’t be unsent.</p><div class="row"><button class="btn or" data-admyes ${admBusy?'disabled':''}>${admBusy?'Sending…':'Yes, Send Now'}</button><button class="btn" data-admno ${admBusy?'disabled':''}>Cancel</button></div></div>`
       :`<button class="btn or big" data-admsend>Review & Send</button>`}
   </section>
 `;
   else if(admSec=='checkin') body=admCICard();
   else if(admSec=='plan') body=planView();
   else body=`<div class="sec"><h3>Alert History</h3><button class="btn sm" data-admhist>↻ Refresh</button></div>
-  <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc(AUD[a.g]?AUD[a.g][0]:'Everyone')}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
+  <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc((a.region?a.region+(a.g&&a.g!='all'?' ':''):'')+(a.g&&a.g!='all'||!a.region?(AUD[a.g]?AUD[a.g][0]:'Everyone'):''))}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
 `;
   return `<div class="view">
   <div class="vh"><div><h1>Admin</h1><p>Alerts & check-ins</p></div><button class="btn" data-admlock>${ic('lock','#fff',16)} Lock</button></div>
@@ -1571,9 +1577,10 @@ document.addEventListener('submit',e=>{if(e.target.id=='admForm'){e.preventDefau
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id=='admTitle'){admTitle=t.value;const x=document.getElementById('apT');if(x)x.textContent=admTitle.trim()||'LAUNCH'}
   else if(t.id=='admBody'){admBody=t.value;const x=document.getElementById('apB');if(x)x.textContent=admBody.trim()||'Your message will appear here.';const n=document.getElementById('admLen');if(n)n.textContent=admBody.length+'/400'}
+  else if(t.id=='admRegion'){admRegion=t.value;admConfirm=false;route()}
   else if(t.id=='admBy'){admBy=t.value;try{localStorage.setItem('launch-admin-by',admBy)}catch(x){}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aud],[data-admsend],[data-admyes],[data-admno],[data-admlock]');if(!b)return;
-  if(b.dataset.aud){admAud=b.dataset.aud;admConfirm=false}
+  if(b.dataset.aud){admAud=b.dataset.aud;admConfirm=false;if(admAud=='staff')admRegion=''}
   else if(b.hasAttribute('data-admsend')){if(!admBy){admMsg='err:Choose your name first.'}else if(!admBody.trim()){admMsg='err:Write a message first.'}else{admMsg='';admConfirm=true}}
   else if(b.hasAttribute('data-admyes')){adminSend();return}
   else if(b.hasAttribute('data-admno')){admConfirm=false}

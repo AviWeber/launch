@@ -310,10 +310,11 @@ function alertSheet() {
   let sh = ss.getSheetByName(AL);
   if (!sh) {
     sh = ss.insertSheet(AL);
-    sh.getRange(1, 1, 1, 7).setValues([['Sent', 'Title', 'Message', 'Audience', 'Sent by', 'OneSignal ID', 'Recipients']]);
-    sh.getRange(1, 1, 1, 7).setFontWeight('bold');
+    sh.getRange(1, 1, 1, 8).setValues([['Sent', 'Title', 'Message', 'Audience', 'Sent by', 'OneSignal ID', 'Recipients', 'Region']]);
+    sh.getRange(1, 1, 1, 8).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
+  if (sh.getRange(1, 8, 1, 1).getValues()[0][0] !== 'Region') sh.getRange(1, 8, 1, 1).setValues([['Region']]).setFontWeight('bold');
   return sh;
 }
 function alertRows(includeStaff) {
@@ -321,8 +322,21 @@ function alertRows(includeStaff) {
   if (!sh) return [];
   return sh.getDataRange().getValues().slice(1)
     .filter(r => r[0] && r[2] && (includeStaff || String(r[3]) !== 'staff'))
-    .map(r => ({ at: new Date(r[0]).toISOString(), title: String(r[1]), body: String(r[2]), g: String(r[3] || 'all'), by: String(r[4] || '') }))
+    .map(r => ({ at: new Date(r[0]).toISOString(), title: String(r[1]), body: String(r[2]), g: String(r[3] || 'all'), by: String(r[4] || ''), region: String(r[7] || '') }))
     .reverse().slice(0, 50);
+}
+// Who gets a push. Students are tagged with their own gender + region when they pick their name;
+// phones that haven't reopened since fall back to the Boys/Girls tab they were on. Advisors & admin get every student alert.
+function alertTarget(aud, region) {
+  if (aud === 'staff' || (aud === 'all' && !region)) return { included_segments: [SEGMENTS[aud]] };
+  const T = (k, v) => ({ field: 'tag', key: k, relation: '=', value: v });
+  const OR = { operator: 'OR' };
+  const f = [];
+  if (aud === 'all') f.push(T('region', region));
+  else if (region) f.push(T('gender', aud), T('region', region));
+  else f.push(T('gender', aud), OR, { field: 'tag', key: 'gender', relation: 'not_exists' }, T('group', aud));
+  f.push(OR, T('staff', 'yes'));
+  return { filters: f };
 }
 function sendAlert(b) {
   const key = osKey();
@@ -331,11 +345,13 @@ function sendAlert(b) {
   const title = String(b.title || 'LAUNCH').slice(0, 60);
   const body = String(b.body || '').trim().slice(0, 400);
   if (!body) return { ok: false, err: 'Write a message first.' };
+  const region = aud === 'staff' ? '' : String(b.region || '').trim().slice(0, 60);
+  const target = alertTarget(aud, region);
   const res = UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: (/^os_v2_/.test(key) ? 'Key ' : 'Basic ') + key },
-    payload: JSON.stringify({ app_id: OS_APP, target_channel: 'push', included_segments: [SEGMENTS[aud]],
-      headings: { en: title }, contents: { en: body }, url: 'https://aviweber.github.io/launch/#news' }),
+    payload: JSON.stringify(Object.assign({ app_id: OS_APP, target_channel: 'push',
+      headings: { en: title }, contents: { en: body }, url: 'https://aviweber.github.io/launch/#news' }, target)),
   });
   let j = {};
   try { j = JSON.parse(res.getContentText()); } catch (x) {}
@@ -343,7 +359,7 @@ function sendAlert(b) {
     const why = (j.errors && JSON.stringify(j.errors)) || res.getContentText().slice(0, 200);
     return { ok: false, err: 'OneSignal didn’t send it: ' + why };
   }
-  alertSheet().appendRow([new Date(), title, body, aud, String(b.by || '').slice(0, 40), j.id, j.recipients || '']);
+  alertSheet().appendRow([new Date(), title, body, aud, String(b.by || '').slice(0, 40), j.id, j.recipients || '', region]);
   return { ok: true, id: j.id, recipients: j.recipients || null };
 }
 
