@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225044925">
+<meta name="build" content="20261225045115">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -183,11 +183,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .kb-st{padding:12px 14px;background:linear-gradient(135deg,rgba(59,130,246,.16),var(--card) 60%)}.kb-st.girls{background:linear-gradient(135deg,rgba(139,92,246,.18),var(--card) 60%)}
 .kb-av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:800 16px var(--hd);letter-spacing:.02em;color:#fff;background:linear-gradient(150deg,#3B82F6,#1E40AF);box-shadow:0 0 0 2px rgba(255,255,255,.12)}
 .kb-st.girls .kb-av{background:linear-gradient(150deg,#8B5CF6,#5B21B6)}
-.kb-st .kb-hi b{font-size:17px}.kb-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
+.kb-st .kb-hi b{font-size:17px}.kb-notyou{align-self:flex-start;margin-left:auto;padding:4px 0;background:none;border:0;color:var(--mute);font:600 12.5px Inter,sans-serif;text-decoration:underline;white-space:nowrap}.kb-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
 .kb-g{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dfe6f5;white-space:nowrap}
 .kb-st{flex-wrap:wrap;row-gap:10px}
 .kb-st .kb-links{flex-basis:100%;margin-left:0;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
-.kb-st .kb-links a{font-size:13.5px}@media(min-width:361px){.kb-st .kb-my{display:inline!important}}@media(max-width:360px){.kb-st .kb-links a{font-size:13px}}
+.kb-st .kb-links a{font-size:13.5px}@media(min-width:361px){.kb-st .kb-my{display:inline!important}}@media(max-width:360px){.kb-st .kb-links a{font-size:13px}.kb-st .kb-g{display:none}}
 .kidbar .kb-hi{min-width:0;flex:1}.kidbar .kb-hi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.kidbar{gap:10px;padding:12px}.kidbar .kb-ic{width:36px;height:36px}.kb-links a{font-size:12px}.kb-my{display:none}}
 .kb-my{font-style:normal}
@@ -1023,7 +1023,7 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<section class="kidbar kb-st ${me.g}"><span class="kb-av">${esc(me.label.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span class="kb-hi"><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><span class="kb-tags">${me.region?regionPill(me.region):''}<span class="kb-g">${me.g=='boys'?'Boys':'Girls'}</span></span></span>
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<section class="kidbar kb-st ${me.g}"><span class="kb-av">${esc(me.label.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span class="kb-hi"><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><span class="kb-tags">${me.region?regionPill(me.region):''}<span class="kb-g">${me.g=='boys'?'Boys':'Girls'}</span></span></span><button class="kb-notyou" data-kidwho>Not you?</button>
       <span class="kb-links"><a href="#visits"><i class="kb-my">My&nbsp;</i>${me.g=='girls'?'Seminary':'Yeshiva'} Visits →</a><a href="#schedule"><i class="kb-my">My&nbsp;</i>Full Schedule →</a></span></section>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
@@ -1406,6 +1406,7 @@ function openNamePicker(forced){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
   if(e.target.closest('[data-staffwho]')){e.preventDefault();openStaffNamePicker(false);return}
+  if(e.target.closest('[data-kidwho]')){openNamePicker(false);return}
   if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
   const mine=VS&&myVid&&VS.picks.find(p=>p.id==myVid&&(group=='all'||p.g==group));
