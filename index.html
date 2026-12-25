@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225041822">
+<meta name="build" content="20261225042230">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,11 +48,18 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .so-note{background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
 .pick{position:fixed;inset:0;z-index:99;background:rgba(5,12,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px}
 .pick .box{width:100%;max-width:380px;text-align:center}
-.pick h2{font-size:30px;margin:10px 0 6px}.pick p{color:var(--mute);margin:0 0 22px}
+.pick h2{font-size:clamp(21px,6.6vw,30px);margin:10px 0 6px;letter-spacing:.02em;white-space:nowrap}.pick p{color:var(--mute);margin:0 0 22px}
 .pick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick .opts button{padding:26px 10px;border-radius:20px;font-family:var(--hd);font-size:22px;font-weight:800;color:#fff}
-.pick .b{background:linear-gradient(160deg,#2F80EC,#1D4E93)}.pick .g{background:linear-gradient(160deg,#7B3AEC,#442A95)}
-.pick .opts .s{background:linear-gradient(160deg,#14B8A6,#0F766E);padding:18px 10px;font-size:20px}.pick .opts .a{background:linear-gradient(160deg,#FF6B1F,#C2410C);padding:18px 10px;font-size:20px}
+.pick .opts button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;height:132px;padding:16px;border-radius:16px;text-align:left;color:#fff;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);overflow:hidden;transition:transform .12s ease}
+.pick .opts button:active{transform:scale(.97)}
+.pick .opts button::after{content:"";position:absolute;right:-26px;top:-26px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.08)}
+.pick .opts .pi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18)}
+.pick .opts .pt{display:flex;flex-direction:column;gap:3px}
+.pick .opts .pt b{font:800 20px var(--hd);letter-spacing:-.01em;line-height:1}
+.pick .opts .pt small{font:600 12.5px Inter,sans-serif;color:rgba(255,255,255,.78);white-space:nowrap}
+.pick .b{background:linear-gradient(150deg,#3B82F6,#1E40AF)}.pick .g{background:linear-gradient(150deg,#8B5CF6,#5B21B6)}
+.pick .opts .s{background:linear-gradient(150deg,#14B8A6,#0F766E)}.pick .opts .a{background:linear-gradient(150deg,#FB7A35,#C2410C)}
 .pick form .a{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#FF6B1F,#C2410C)}
 .pick form{display:grid;gap:12px}.pick input{padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:17px;text-align:center}
 .pick form .s{padding:16px;border-radius:14px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(160deg,#14B8A6,#0F766E)}
@@ -881,7 +888,7 @@ function alertsCard(){
 function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
   const d=document.createElement('div');d.className='pick';
-  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2>${(()=>{try{return sessionStorage.getItem('launch-signedout')}catch(e){}})()?`<p class="so-note">The app was updated. Tap <b>Advisors</b> or <b>Admin</b>, enter your password again and choose your name.</p>`:''}<p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Advisors</button><button class="a" data-pick="admin">Admin</button></div></div>`};
+  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>WELCOME TO LAUNCH!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts">${[['b','boys','Boys','Students','users'],['g','girls','Girls','Students','users'],['s','staff','Advisors','Team','lock'],['a','admin','Admin','Leadership','shield']].map(([c,k,t,sub,i])=>`<button class="${c}" data-pick="${k}"><span class="pi">${ic(i,'#fff',22)}</span><span class="pt"><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div></div>`};
   const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Advisors Login</h2><p>Enter the advisors password to unlock the Advisors Hub and team alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Advisors password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   const apw=(err)=>{d.innerHTML=`<div class="box">${ic('shield','#FF6B1F',34)}<h2>Admin Login</h2><p>Enter the admin password. It unlocks Admin and the Advisors Hub.</p><form id="pickAdm"><input type="password" autocomplete="current-password" placeholder="Admin password" required autofocus><button class="a" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   home();document.body.appendChild(d);
@@ -1193,7 +1200,7 @@ async function kidLogin(code,quiet){
 function kidConfirm(code){
   if(KID&&normCode(KID.code)==normCode(code)){kidPending=null;return}
   const d=document.createElement('div');d.className='pick';
-  d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>Welcome to Launch!</h2><p>This is your personal link. Tap below to log in on this phone.</p><div class="opts"><button class="s" data-kidgo>Log Me In</button></div><button class="skip" data-kidno>Not me</button></div>`;
+  d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>WELCOME TO LAUNCH!</h2><p>This is your personal link. Tap below to log in on this phone.</p><div class="opts"><button class="s" data-kidgo>Log Me In</button></div><button class="skip" data-kidno>Not me</button></div>`;
   document.querySelector('.pick')?.remove();document.body.appendChild(d);
   d.addEventListener('click',e=>{
     if(e.target.closest('[data-kidgo]')){const b=e.target.closest('[data-kidgo]');b.disabled=true;b.textContent='Logging in…';kidLogin(code,false)}
