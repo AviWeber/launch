@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225041110">
+<meta name="build" content="20261225041306">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .alerts div{flex:1}.alerts b{display:block;font-family:var(--hd)}.alerts small{color:var(--mute)}
 .alerts button{background:var(--or);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap}
 .alerts.on{background:transparent;border-color:rgba(255,255,255,.12)}
+.so-note{background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
 .pick{position:fixed;inset:0;z-index:99;background:rgba(5,12,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px}
 .pick .box{width:100%;max-width:380px;text-align:center}
 .pick h2{font-size:30px;margin:10px 0 6px}.pick p{color:var(--mute);margin:0 0 22px}
@@ -608,6 +609,11 @@ details.ros li{padding:3px 0;break-inside:avoid}.btn.sm{min-height:40px;font-siz
 @media(max-width:420px){.rs-row{flex-wrap:wrap}.rs-row .who{width:auto}.rs-row .task{flex-basis:100%}}
 </style>
 <script>
+// Staff phones that never picked their name: sign them out once, so they re-enter the password and choose their name
+try{if(!localStorage.getItem('launch-me-staff')&&(localStorage.getItem('launch-staff-pw')||localStorage.getItem('launch-admin-pw'))){
+  ['launch-staff-pw','launch-admin-pw','launch-group','launch-staff-me','launch-ci-by','launch-admin-by'].forEach(k=>localStorage.removeItem(k));
+  try{sessionStorage.setItem('launch-signedout','1')}catch(e){}
+}}catch(e){}
 {
 /* ======================= TRIP DATA — edit here ======================= */
 const TRIP_START = '2027-02-11'; // Thursday Feb 11, 2027 — confirmed
@@ -874,7 +880,7 @@ function alertsCard(){
 function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
   const d=document.createElement('div');d.className='pick';
-  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
+  const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>Welcome to Launch!</h2>${(()=>{try{return sessionStorage.getItem('launch-signedout')}catch(e){}})()?`<p class="so-note">Staff: the app was updated. Tap <b>Staff</b>, enter the password again and choose your name.</p>`:''}<p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts"><button class="b" data-pick="boys">Boys</button><button class="g" data-pick="girls">Girls</button><button class="s" data-pick="staff">Staff</button></div></div>`};
   const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Staff Login</h2><p>Enter the staff password to unlock the Staff Hub and staff alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Staff password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   home();document.body.appendChild(d);
   const done=g=>{group=g;try{localStorage.setItem('launch-group',g)}catch(x){}d.remove();pushTag();if(g=='all'&&STAFF)location.hash='staff';route();if(g=='boys'||g=='girls'){if(VS)ensureName();else loadVS(true)}};
