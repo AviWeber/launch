@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225042230">
+<meta name="build" content="20261225042941">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .alerts button{background:var(--or);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap}
 .alerts.on{background:transparent;border-color:rgba(255,255,255,.12)}
 .so-note{background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
-.pick{position:fixed;inset:0;z-index:99;background:rgba(5,12,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px}
+.pick.welcome{position:fixed;inset:0;z-index:99;background:var(--bg,#081226);display:flex;align-items:center;justify-content:center;padding:24px}
 .pick .box{width:100%;max-width:380px;text-align:center}
 .pick h2{font-size:clamp(21px,6.6vw,30px);margin:10px 0 6px;letter-spacing:.02em;white-space:nowrap}.pick p{color:var(--mute);margin:0 0 22px}
 .pick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -161,6 +161,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vwho-clr{align-self:flex-end;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,138,138,.5);background:transparent;color:#FF8A8A;font:800 14px Inter,sans-serif}
 .vwho-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;font:600 16px Inter,sans-serif;text-align:left}
 .vwho-btn i{margin-left:auto;font-style:normal;color:var(--mute)}
+.gate{position:fixed;inset:0;z-index:98;background:var(--bg,#081226);display:grid;place-items:center}
+.gate-in{text-align:center;color:var(--mute)}.gate-in p{margin:12px 0 0;font-weight:600}
+.namepick.forced{background:var(--bg,#081226);align-items:center}.namepick.forced .np-box{border-radius:22px;max-height:92vh}
 .namepick{position:fixed;inset:0;z-index:125;background:rgba(5,12,28,.7);display:flex;align-items:flex-end;justify-content:center}
 .np-box{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;background:var(--card,#13284d);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);border:1px solid var(--line)}
 .np-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px}.np-top b{font-size:18px}
@@ -885,9 +888,9 @@ function alertsCard(){
   return `<div class="alerts">${ic('bell','#fff',22)}<div><b>Get Trip Alerts</b><small>Schedule changes and updates, straight to your phone.</small></div><button data-push>Turn On</button></div>`;
 }
 
-function groupPicker(){if(KID||kidPending)return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
+function groupPicker(){if(KID||kidPending||document.querySelector('.welcome'))return;let has=null;try{has=localStorage.getItem('launch-group')}catch(e){has='all'}if(has)return;
   const logo=`<svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg>`;
-  const d=document.createElement('div');d.className='pick';
+  const d=document.createElement('div');d.className='pick welcome';
   const home=()=>{d.innerHTML=`<div class="box">${logo}<h2>WELCOME TO LAUNCH!</h2><p>Pick your group so you see the right schedule and get the right alerts.</p><div class="opts">${[['b','boys','Boys','Students','users'],['g','girls','Girls','Students','users'],['s','staff','Advisors','Team','lock'],['a','admin','Admin','Leadership','shield']].map(([c,k,t,sub,i])=>`<button class="${c}" data-pick="${k}"><span class="pi">${ic(i,'#fff',22)}</span><span class="pt"><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div></div>`};
   const pw=(err)=>{d.innerHTML=`<div class="box">${ic('lock','#14B8A6',34)}<h2>Advisors Login</h2><p>Enter the advisors password to unlock the Advisors Hub and team alerts.</p><form id="pickPw"><input type="password" autocomplete="current-password" placeholder="Advisors password" required autofocus><button class="s" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
   const apw=(err)=>{d.innerHTML=`<div class="box">${ic('shield','#FF6B1F',34)}<h2>Admin Login</h2><p>Enter the admin password. It unlocks Admin and the Advisors Hub.</p><form id="pickAdm"><input type="password" autocomplete="current-password" placeholder="Admin password" required autofocus><button class="a" type="submit">Unlock</button></form>${err?`<p class="err">${err}</p>`:''}<button class="skip" data-pick="back">← Back</button></div>`;setTimeout(()=>d.querySelector('input')?.focus(),50)};
@@ -1180,20 +1183,20 @@ async function kidLogin(code,quiet){
       const isNew=!KID||KID.id!=j.kid.id;
       KID=j.kid;group=KID.g;myVid=KID.id;
       try{localStorage.setItem('launch-kid',JSON.stringify(KID));localStorage.setItem('launch-group',group);localStorage.setItem('launch-visit-id',KID.id)}catch(x){}
-      document.querySelector('.pick')?.remove();
+      document.querySelector('.welcome')?.remove();
       osLogin();pushTag();
       if(isNew||!localStorage.getItem('launch-pass'))makePass();
       if(!quiet)toast('Welcome, '+KID.first+' 👋 You’re logged in.');
       loadKidCI();
       route();
     } else if(!quiet||j.err){
-      if(!quiet)document.querySelector('.pick')?.remove();
+      if(!quiet)document.querySelector('.welcome')?.remove();
       if(quiet&&KID&&normCode(KID.code)==normCode(code)){KID=null;try{localStorage.removeItem('launch-kid');localStorage.removeItem('launch-pass')}catch(x){}}
       kidErr=j.err||'That link didn’t work.';route();if(!quiet){toast(kidErr);groupPicker()}
     }
   }catch(e){
     // Offline: try again next time the app opens
-    if(!quiet){document.querySelector('.pick')?.remove();try{localStorage.setItem('launch-kid-pending',code)}catch(x){}toast('No connection. We’ll log you in once you’re online.');kidPending=null;groupPicker();kidPending=code}
+    if(!quiet){document.querySelector('.welcome')?.remove();try{localStorage.setItem('launch-kid-pending',code)}catch(x){}toast('No connection. We’ll log you in once you’re online.');kidPending=null;groupPicker();kidPending=code}
   }
 }
 // A person has to tap to log in, so link checkers and previews that open the link never count as a login
@@ -1201,7 +1204,7 @@ function kidConfirm(code){
   if(KID&&normCode(KID.code)==normCode(code)){kidPending=null;return}
   const d=document.createElement('div');d.className='pick';
   d.innerHTML=`<div class="box"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><h2>WELCOME TO LAUNCH!</h2><p>This is your personal link. Tap below to log in on this phone.</p><div class="opts"><button class="s" data-kidgo>Log Me In</button></div><button class="skip" data-kidno>Not me</button></div>`;
-  document.querySelector('.pick')?.remove();document.body.appendChild(d);
+  document.querySelector('.welcome')?.remove();document.body.appendChild(d);
   d.addEventListener('click',e=>{
     if(e.target.closest('[data-kidgo]')){const b=e.target.closest('[data-kidgo]');b.disabled=true;b.textContent='Logging in…';kidLogin(code,false)}
     else if(e.target.closest('[data-kidno]')){d.remove();kidPending=null;groupPicker()}
@@ -1217,7 +1220,7 @@ async function loadVS(force){
     if(j&&j.ok){VS=j;vsErr=false;vsAt=Date.now();try{localStorage.setItem('launch-vs',JSON.stringify(j))}catch(x){}if(j.contacts)setRoster(j.contacts)}else vsErr=true}
   catch(e){vsErr=true}
   vsLoading=false;
-  setTimeout(()=>{ensureName();sayHello();ensureStaffName()},50);
+  setTimeout(()=>{ensureName();sayHello();ensureStaffName();gate()},50);
   const h=location.hash||'#home';if(h.startsWith('#visits')||h=='#home'||h=='#news')route();
 }
 const vGroup=()=>KID?KID.g:group=='boys'||group=='girls'?group:vf.g;
@@ -1315,7 +1318,7 @@ function isStaffPhone(){try{return !!(STAFF||staffPwMem||adminPw||localStorage.g
 // Students must pick their name once (no password): we then know who and which region they are
 function ensureName(){
   if(group!='boys'&&group!='girls') return;
-  if(isStaffPhone()||document.querySelector('.pick,.namepick')) return;
+  if(isStaffPhone()||document.querySelector('.welcome,.namepick')) return;
   if(!VS||!(VS.students||[]).length) return;
   if(meStudent()) return;
   if(myVid){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}}
@@ -1334,7 +1337,7 @@ function setMeStaff(n){
 function staffGreetName(n){const p=String(n).split(' ');return p[0]=='Rabbi'?'Rabbi '+p[p.length-1]:p[0]}
 function ensureStaffName(){
   if(!isStaffPhone()||meStaff&&STAFF_NAMES().includes(meStaff)) return;
-  if(document.querySelector('.pick,.namepick')) return;
+  if(document.querySelector('.welcome,.namepick')) return;
   openStaffNamePicker(true);
 }
 function openStaffNamePicker(forced){
@@ -1351,7 +1354,7 @@ function openStaffNamePicker(forced){
   d.querySelector('.np-q').addEventListener('input',e=>{L.innerHTML=list(e.target.value.trim().toLowerCase())});
   d.addEventListener('click',e=>{
     if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
-    const b=e.target.closest('[data-npstaff]');if(b){setMeStaff(b.dataset.npstaff);d.remove();route()}
+    const b=e.target.closest('[data-npstaff]');if(b){setMeStaff(b.dataset.npstaff);d.remove();route();gate()}
   });
 }
 function sayHello(){
@@ -1379,7 +1382,7 @@ function openNamePicker(forced){
     if(!forced&&(e.target===d||e.target.closest('[data-npclose]'))){d.remove();return}
     if(e.target.closest('[data-npgroup]')){try{localStorage.removeItem('launch-group')}catch(x){}d.remove();groupPicker();return}
     if(e.target.closest('[data-npclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}d.remove();route();return}
-    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();sayHello();route()}
+    const b=e.target.closest('[data-npid]');if(b){myVid=b.dataset.npid;try{localStorage.setItem('launch-visit-id',myVid)}catch(x){}d.remove();sayHello();route();gate()}
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
@@ -2143,7 +2146,25 @@ function fitTitles(){document.querySelectorAll('h1.fit').forEach(h=>{let fs=40;h
 function fitNames(){document.querySelectorAll('.person .pn').forEach(n=>{if(!n.offsetParent)return;n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+1&&fs>13){fs-=.5;n.style.fontSize=fs+'px'}})}
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.acc'))fitNames()},true);
 addEventListener('resize',()=>{fitTitles();fitNames()});
+// Nobody sees the app until they're identified: students by name, advisors/admin by password + name
+function identified(){
+  if(isStaffPhone()) return !!meStaff&&STAFF_NAMES().includes(meStaff);
+  if(meStudent()) return true;
+  if(myVid&&!(VS&&(VS.students||[]).length)) return true;   // saved pick, list not loaded yet (offline)
+  return false;
+}
+function gate(){
+  let g=document.querySelector('.gate');
+  if(identified()){if(g)g.remove();return false}
+  if(!g){g=document.createElement('div');g.className='gate';g.innerHTML=`<div class="gate-in"><svg width="54" viewBox="0 0 1028 1264" aria-hidden="true"><path d="M514 0 1028 685H749L514 364 278 685H0z" fill="#FF6B1F"/><path d="M514 579 1028 1264H749L514 943 278 1264H0z" fill="#FF6B1F"/></svg><p>Loading…</p></div>`;document.body.appendChild(g)}
+  if(document.querySelector('.welcome,.namepick')) return true;
+  if(isStaffPhone()){ensureStaffName();return true}
+  if(group!='boys'&&group!='girls'){try{localStorage.removeItem('launch-group')}catch(x){}groupPicker();return true}
+  if(VS&&(VS.students||[]).length){ensureName();return true}
+  loadVS(true);return true;
+}
 function route(){
+  setTimeout(gate,0);
   const v=(location.hash||'#home').slice(1);
   const key=R[v]?v:'home';
   $('#app').innerHTML=R[key]();fitTitles();fitNames();
@@ -2180,7 +2201,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classLi
   ind.innerHTML='<span class="ptr-i">↓</span><span class="ptr-t">Pull to refresh</span>';document.body.appendChild(ind);
   let y0=null,d=0;const T=64;
   const set=(px,txt)=>{ind.style.transform=`translate(-50%,${px}px)`;ind.style.opacity=Math.min(px/T,1);if(txt)ind.querySelector('.ptr-t').textContent=txt};
-  addEventListener('touchstart',e=>{y0=(scrollY<=0&&e.touches.length==1&&!document.querySelector('.pick')&&!e.target.closest('select,input,textarea'))?e.touches[0].clientY:null;d=0},{passive:true});
+  addEventListener('touchstart',e=>{y0=(scrollY<=0&&e.touches.length==1&&!document.querySelector('.welcome')&&!e.target.closest('select,input,textarea'))?e.touches[0].clientY:null;d=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy<=0||scrollY>0){set(0);d=0;return}d=Math.min(dy*.5,96);ind.classList.toggle('ready',d>=T);set(d,d>=T?'Release to refresh':'Pull to refresh')},{passive:true});
   addEventListener('touchend',async()=>{if(y0==null)return;y0=null;
     if(d>=T){ind.classList.add('busy');set(T,'Refreshing…');try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}
@@ -2193,7 +2214,7 @@ async function checkUpdate(){
   try{
     const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());
     const m=t.match(/<meta name="build" content="([^"]+)">/);if(!m||m[1]==BUILD)return;
-    if(document.activeElement?.matches('input,textarea,select')||(typeof VPD=='object'&&Object.keys(VPD).length)||document.querySelector('.pick,.namepick'))return;
+    if(document.activeElement?.matches('input,textarea,select')||(typeof VPD=='object'&&Object.keys(VPD).length)||document.querySelector('.welcome,.namepick'))return;
     const k='launch-upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
     location.replace(location.pathname+'?v='+m[1]+(location.hash||''));
   }catch(e){}
