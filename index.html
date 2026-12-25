@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225042941">
+<meta name="build" content="20261225043710">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -180,6 +180,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .kidbar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none}
 .kidbar .kb-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--or);flex:none}
 .kidbar b{display:block;font-size:16px}.kidbar small{color:var(--mute);font-size:12.5px}
+.kidbar2{flex-direction:column;align-items:stretch;gap:12px}.kidbar2 .kb-top{display:flex;align-items:center;gap:12px}
+.kb-links{display:grid;grid-template-columns:1fr;gap:8px}
+.kb-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:#fff;font-weight:800;font-size:15px;white-space:nowrap;text-decoration:none;text-align:center;line-height:1.15}
+.kb-btn.kb-main{background:var(--or);border-color:var(--or)}
 .kidbar .kb-go{margin-left:auto;font-weight:800;font-size:13px;color:var(--pe);white-space:nowrap}
 .pass{background:#fff;color:#0B1C3A;border-radius:24px;padding:22px 20px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .pass-qr{width:min(78vw,300px);margin:0 auto}.pass-qr svg{width:100%;height:auto;display:block}
@@ -1005,7 +1009,8 @@ R.home=()=>{
   const today=Math.min(Math.max(n.day,0),4);
   const upcoming=visible().filter(e=>e.abs>now).slice(0,4);
   return `<div class="view">
-    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<a class="kidbar" href="#visits"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span><span class="kb-go">My Visits →</span></a>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
+    ${(()=>{const c=ciLiveCard(),me=meStudent(),kb=isStaffPhone()&&meStaff?`<a class="kidbar" href="#staff"><span class="kb-ic" style="background:#14B8A6">${ic('users','#fff',22)}</span><span><b>Hi ${esc(staffGreetName(meStaff))} 👋</b><small>${esc((CONTACTS.find(c=>c.people.some(p=>p.n==meStaff))||{}).group||'Staff')} · <u data-staffwho>Not you?</u></small></span><span class="kb-go">Advisors Hub →</span></a>`:me?`<section class="kidbar kidbar2"><div class="kb-top"><span class="kb-ic">${ic('users','#fff',22)}</span><span><b>Hi ${esc(me.label.split(' ')[0])} 👋</b><small>${esc([me.region,me.g=='boys'?'Boys':'Girls'].filter(Boolean).join(' · '))}</small></span></div>
+      <div class="kb-links"><a class="kb-btn kb-main" href="#visits">${ic('school','#fff',18)}<span>My ${me.g=='girls'?'Seminary':'Yeshiva'} Visits</span></a><a class="kb-btn" href="#schedule">${ic('cal','#fff',18)}<span>My Full Schedule</span></a></div></section>`:'';return c&&c.includes('cilive')?c+kb:kb+c+hero})()}
     ${alertsCard()}
     <p class="now"><span class="dot"></span>${cur?`Now: <b style="color:#fff">${esc(tc(cur.title))}</b> ·`:''} Israel time ${n.clock}</p>
     ${pin?`<a class="pin" href="#news"><div class="pinhd">${ic('bell','#FF6B1F',16)}<span>Latest Alert</span>${pin.g&&pin.g!='all'?gtag(pin.g):''}<time>Sent ${esc(sentAt(pin.at))}</time></div><b>${esc(tc(pin.title))}</b><p>${esc(pin.body)}</p>${pin.by?`<small class="from">From ${esc(pin.by)}</small>`:''}<span class="pinmore">All alerts →</span></a>`:''}
