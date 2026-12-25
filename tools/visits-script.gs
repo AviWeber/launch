@@ -454,6 +454,17 @@ function ciRecs() {
   return v.map((r, i) => ({ row: i + 2, at: r[0] ? new Date(r[0]).toISOString() : '', ci: String(r[6]), id: String(r[7]), by: String(r[4] || ''), m: String(r[5] || '') }))
     .filter(x => x.ci && x.id);
 }
+// Live check-ins that a new one would overlap. Bus check-ins are separate and never block or get closed.
+function ciConflicts(n, lists) {
+  if (n.bus) return [];
+  const who = ['boys', 'girls'].includes(n.who) ? n.who : 'all', reg = String(n.region || '');
+  const gOv = w => w === 'all' || who === 'all' || w === who;
+  return lists.filter(l => !l.closed && !l.bus && gOv(l.who) && (!reg || !l.region || l.region === reg));
+}
+function ciWho(l) {
+  const g = l.who === 'boys' ? 'Boys' : l.who === 'girls' ? 'Girls' : 'Boys & Girls';
+  return l.region ? l.region + ' ' + g : 'everyone (' + g + ')';
+}
 function ciState() {
   const L = ciLists();
   const keep = {};
@@ -484,7 +495,7 @@ function ciSync(b, admin) {
     const k = kids[it.id], l = known[it.ci];
     if (!k || !l || have[it.ci + '|' + it.id]) return;
     have[it.ci + '|' + it.id] = true;
-    add.push([new Date(it.at || Date.now()), l.name, k.name, k.g === 'boys' ? 'Boys' : 'Girls', String(it.by || '').slice(0, 40), it.m === 'hand' ? 'By hand' : 'Scan', it.ci, it.id]);
+    add.push([new Date(it.at || Date.now()), l.name, k.name, k.g === 'boys' ? 'Boys' : 'Girls', String(it.by || '').slice(0, 40), it.m === 'scan' ? 'Scan' : 'Checked off', it.ci, it.id]);
   });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
   // Undo: remove a check-in (bottom-up so row numbers stay right)
@@ -548,14 +559,24 @@ function doPost(e) {
     // Admins create and close check-ins; staff only scan into them
     if (b.action === 'ciAdmin') {
       if (!(adminKey() && b.key === adminKey())) return fail('Wrong admin password.');
-      const r = ciSync({ create: b.create, close: b.close }, true);
+      // One live check-in per region (Boys and Girls count separately). An everyone check-in overrides and closes the rest.
+      const close = (b.close || []).slice(), overridden = [];
+      for (const n of (b.create || [])) {
+        const hit = ciConflicts(n, ciLists().filter(l => !close.includes(l.id)));
+        if (!hit.length) continue;
+        if (n.bus) continue;
+        if (n.region) return fail('“' + hit[0].name + '” is already live for ' + ciWho(hit[0]) + '. Close it first, then start this one.');
+        hit.forEach(l => { close.push(l.id); overridden.push(l.name); });
+      }
+      const r = ciSync({ create: b.create, close: close }, true);
+      r.overridden = overridden;
       const L = links();
       r.regions = [...new Set(L.map(k => k.region).filter(Boolean))].sort();
       r.buses = [...new Set(L.map(k => k.bus).filter(Boolean))].sort();
       r.counts = {}; L.forEach(k => { r.counts[k.id] = { g: k.g, region: k.region, bus: k.bus }; });
       if (b.notify && (b.create || []).length) {
         const n = b.create[0];
-        sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is open. Open Staff Hub > Check-In to start scanning.', by: n.by });
+        sendAlert({ aud: 'staff', title: 'New Check-In', body: String(n.name || 'Check-in') + ' is live. Open Staff Hub > Check-In and tap each student as you see them.', by: n.by });
       }
       return json(r);
     }

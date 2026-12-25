@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261224223340">
+<meta name="build" content="20261225035121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1381,7 +1381,7 @@ async function loadAdminLog(){try{const j=await adminCall({action:'adminLog'});i
 let admCI=null, admCITried=false, admCIBusy=false, admCIMsg='', admCIWho='all', admCINotify=false, admCIName='';
 async function adminCI(ops){
   admCIBusy=true;if(ops)route();
-  try{const j=await adminCall(Object.assign({action:'ciAdmin'},ops||{}));if(j.ok){admCI=j;admCIMsg=ops&&ops.create?'ok:Started. It’s in the Staff Hub now'+(ops.notify?' and staff were alerted.':'.'):ops&&ops.close?'ok:Closed.':''}else admCIMsg='err:'+(j.err||'Something went wrong.')}
+  try{const j=await adminCall(Object.assign({action:'ciAdmin'},ops||{}));if(j.ok){admCI=j;admCIMsg=ops&&ops.create?'ok:Started. It’s in the Staff Hub now'+(ops.notify?' and staff were alerted.':'.')+((j.overridden||[]).length?' Closed: '+j.overridden.join(', ')+'.':''):ops&&ops.close?'ok:Closed.':''}else admCIMsg='err:'+(j.err||'Something went wrong.')}
   catch(e){admCIMsg='err:Couldn’t connect. Check your connection and try again.'}
   admCIBusy=false;if(location.hash=='#admin')route();
 }
@@ -1411,6 +1411,12 @@ document.addEventListener('submit',e=>{if(e.target.id!='admCIForm')return;e.prev
   if(!admBy){admCIMsg='err:Choose your name under Signed in as first, so staff know who started it.';return route()}
   const name=($('#admCIName').value||'').trim();if(!name)return;
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,who:admCIWho,region:$('#admCIReg')?.value||'',bus:$('#admCIBus')?.value||'',by:admBy,at:new Date().toISOString()};
+  // Same rule as the server: one live check-in per region; an everyone check-in closes the ones it overlaps
+  if(!c.bus&&admCI){const gOv=w=>w=='all'||c.who=='all'||w==c.who;
+    const hit=admCI.lists.filter(l=>!l.closed&&!l.bus&&gOv(l.who)&&(!c.region||!l.region||l.region==c.region));
+    const whoTxt=l=>{const g=l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Boys & Girls';return l.region?l.region+' '+g:'everyone ('+g+')'};
+    if(hit.length&&c.region){admCIMsg='err:“'+hit[0].name+'” is already live for '+whoTxt(hit[0])+'. Close it first, then start this one.';return route()}
+    if(hit.length&&!confirm('Starting this for everyone will close what’s live now:\n\n'+hit.map(l=>'• '+l.name+' ('+whoTxt(l)+')').join('\n')+'\n\nStart it?'))return}
   admCIName='';adminCI({create:[c],notify:admCINotify})});
 document.addEventListener('input',e=>{if(e.target.id=='admCIName')admCIName=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id=='admCINotify')admCINotify=e.target.checked});
