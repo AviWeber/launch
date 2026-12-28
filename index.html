@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261225051827">
+<meta name="build" content="20261228193527">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -274,6 +274,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .adm-live .al-names .miss{background:#fff;color:#991B1B}.adm-live .al-names .ok{background:rgba(255,255,255,.16);color:#fff}
 .adm-live .al-regs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.adm-live .al-regs a{display:flex;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700}
 .adm-live .al-regs a.ok{background:rgba(34,197,94,.35)}.adm-live .al-more{display:block;margin-top:10px;opacity:.9}
+.pl-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.pl-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.pl-list li span{flex:1;min-width:0}.pl-list li b{display:block}.pl-list li small{display:block;color:var(--mute);font-size:12.5px}.pl-list li.due{border-color:var(--or);background:rgba(255,107,31,.12)}
+.pl-due{margin:0 0 14px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#EA580C,#9A3412);color:#fff}.pl-due h3{margin:8px 0 4px;font-size:22px}.pl-due p{margin:0 0 12px;opacity:.92;font-weight:600}
+.pl-due .btn{width:100%;background:#fff;color:#9A3412;border-color:#fff;font-weight:800}
 .ci-hold{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px;border-radius:14px;background:#B91C1C;color:#fff;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:holdpulse 2s infinite}
 .ci-hold b{display:block;font-size:15.5px}.ci-hold small{display:block;margin-top:3px;font-size:13px;opacity:.92}
 @keyframes holdpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
@@ -287,7 +291,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ci-head.alldone{border-color:#22B07D;box-shadow:0 0 0 1px #22B07D inset}
 .ci-alldone{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:#22B07D;color:#fff;font-weight:800;font-size:17px}
 .ci-gsel{margin:10px 0 4px;display:grid !important;grid-template-columns:repeat(3,1fr);gap:8px}.ci-gsel button{min-width:0}.ci-tip{margin:10px 0 0;font-size:13px}
-.vp-act{display:flex;gap:10px;margin-top:12px}.vp-act .vp-submit{margin-top:0;flex:1}
+.vp-act{display:flex;gap:10px;margin-top:12px}
+.vp-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.vp-st{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:999px;line-height:1.5}
+.vp-st.confirmed{background:#16A34A;color:#fff}.vp-st.agreed{background:#2563EB;color:#fff}.vp-st.tentative{background:#CA8A04;color:#fff}.vp-st.planned{background:#7C3AED;color:#fff}.vp-st.open{background:rgba(255,255,255,.12);color:#cbd5e1}
+.vp-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:12.5px;color:var(--mute)}.vp-act .vp-submit{margin-top:0;flex:1}
 .vp-clear{flex:0 0 auto;min-height:48px;padding:0 16px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5)}
 .vp-clear:disabled{opacity:.4;color:var(--mute);border-color:var(--line)}.vp-submit.locked{border-style:dashed}
 .vp-need{display:block;text-align:center;margin-top:6px;color:#FFB84D;font-weight:700;font-size:13px}
@@ -1384,6 +1392,11 @@ function setMeStaff(n){
 }
 // Admins: during a live check-in the welcome card becomes a live view of their region
 const isAdminPhone=()=>{try{return !!(adminPw||localStorage.getItem('launch-admin-pw'))}catch(e){return !!adminPw}};
+function adminDueCard(){
+  if(!isAdminPhone()) return '';
+  const P=((admCI&&admCI.planned)||CIS.planned||[]).filter(plDue);if(!P.length) return '';
+  return P.map(p=>`<section class="pl-due"><span class="cil-badge"><i></i> Check-In Due Now</span><h3>${esc(p.name)}</h3><p>${plWhen(p)} · ${esc(plWho(p))}</p><button class="btn big" data-plstart="${esc(p.id)}">Start Check-In</button></section>`).join('');
+}
 function adminLiveCard(){
   if(!isAdminPhone()||!STAFF) return '';
   const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff),r=p&&p.r&&!/^all/i.test(p.r)?p.r:'';
@@ -1409,7 +1422,7 @@ function adminLiveCard(){
 // Welcome card for advisors & admin (same look as the students')
 function staffHello(where){
   if(!meStaff) return '';
-  if(where!='staff'){const live=adminLiveCard();if(live)return live}
+  if(where!='staff'){const due=adminDueCard(),live=adminLiveCard();if(due||live)return due+live}
   const p=CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff)||{};
   const role=(CONTACTS.find(c=>c.people.some(x=>x.n==meStaff))||{}).group||'Staff';
   const isAdm=!!(adminPw||(()=>{try{return localStorage.getItem('launch-admin-pw')}catch(e){}})());
@@ -1482,6 +1495,7 @@ function openNamePicker(forced){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-vwhoopen]'))openNamePicker();
   if(e.target.closest('[data-staffwho],[data-kidwho]')){e.preventDefault();startOver();return}
+  {const ps=e.target.closest('[data-plstart]');if(ps){e.preventDefault();plStart(ps.dataset.plstart);return}}
   {const a=e.target.closest('[data-alopen]');if(a){e.preventDefault();staffSec='checkin';ciOpen=a.dataset.alopen;ciReg=a.dataset.alreg||'';ciG='all';try{localStorage.setItem('launch-ci-reg',ciReg)}catch(x){}location.hash='staff';route();scrollTo(0,0);return}}
   if(e.target.closest('[data-vwhoclear]')){myVid=null;try{localStorage.removeItem('launch-visit-id')}catch(x){}route();ensureName()}});
 function myVisitsCard(trips){
@@ -1585,6 +1599,8 @@ function admCICard(){
     ${msg}
     <button class="btn or big" type="submit" ${admCIBusy?'disabled':''}>${admCIBusy?'Working…':'Start Check-In'}</button>
   </form>
+  ${(()=>{const P=(admCI.planned||[]).filter(p=>!p.started).sort((a,b)=>(a.due||'~').localeCompare(b.due||'~'));
+    return `<div class="sec"><h3>Coming Up</h3></div>${P.length?`<ul class="pl-list">${P.map(p=>`<li class="${plDue(p)?'due':''}"><span><b>${esc(p.name)}</b><small>${plWhen(p)}</small><small>${esc(plWho(p))}${p.notify?' · alerts advisors':''}</small></span><button class="btn ${plDue(p)?'or':''} sm" data-plstart="${esc(p.id)}" ${admCIBusy?'disabled':''}>${plDue(p)?'Start now':'Start'}</button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0 0 8px">Nothing planned yet. Add rows to the “Planned Check-Ins” tab in your sheet.</p>'}`})()}
   <div class="sec"><h3>Running Now</h3><button class="btn sm" data-admcire>↻ Refresh</button></div>
   <ul class="adm-cilist">${open.map(row).join('')||'<li class="muted">Nothing running.</li>'}</ul></section>`;
 }
@@ -1593,13 +1609,28 @@ document.addEventListener('submit',e=>{if(e.target.id!='admCIForm')return;e.prev
   if(!admBy){admCIMsg='err:Tap “Not you?” and sign in with your name first, so staff know who started it.';return route()}
   const name=($('#admCIName').value||'').trim();if(!name)return;
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,who:admCIWho,region:$('#admCIReg')?.value||'',bus:$('#admCIBus')?.value||'',by:admBy,at:new Date().toISOString()};
-  // Same rule as the server: one live check-in per region; an everyone check-in closes the ones it overlaps
+  if(admStartCI(c,admCINotify))admCIName='';});
+// Same rule as the server: one live check-in per region; an everyone check-in closes the ones it overlaps
+function admStartCI(c,notify){
   if(!c.bus&&admCI){const gOv=w=>w=='all'||c.who=='all'||w==c.who;
     const hit=admCI.lists.filter(l=>!l.closed&&!l.bus&&gOv(l.who)&&(!c.region||!l.region||l.region==c.region));
     const whoTxt=l=>{const g=l.who=='boys'?'Boys':l.who=='girls'?'Girls':'Boys & Girls';return l.region?l.region+' '+g:'everyone ('+g+')'};
-    if(hit.length&&c.region){admCIMsg='err:“'+hit[0].name+'” is already live for '+whoTxt(hit[0])+'. Close it first, then start this one.';return route()}
-    if(hit.length&&!confirm('Starting this for everyone will close what’s live now:\n\n'+hit.map(l=>'• '+l.name+' ('+whoTxt(l)+')').join('\n')+'\n\nStart it?'))return}
-  admCIName='';adminCI({create:[c],notify:admCINotify})});
+    if(hit.length&&c.region){admCIMsg='err:“'+hit[0].name+'” is already live for '+whoTxt(hit[0])+'. Close it first, then start this one.';route();return false}
+    if(hit.length&&!confirm('Starting this for everyone will close what’s live now:\n\n'+hit.map(l=>'• '+l.name+' ('+whoTxt(l)+')').join('\n')+'\n\nStart it?'))return false}
+  adminCI({create:[c],notify});return true;
+}
+// Planned check-ins (from the "Planned Check-Ins" tab): one tap starts it with everything filled in
+const plWhen=p=>{if(!p.due)return esc([p.day,p.time].filter(Boolean).join(' · '));try{const d=new Date(p.due);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'Asia/Jerusalem'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Jerusalem'})+' Israel'}catch(e){return esc(p.time)}};
+const plDue=p=>{if(!p.due||p.started)return false;const t=new Date(p.due).getTime(),n=Date.now();return n>=t-15*60000&&n<t+3*3600000};
+const plWho=p=>[p.who=='boys'?'Boys':p.who=='girls'?'Girls':'Everyone',p.region||'All regions'].join(' · ');
+function plStart(pid){
+  const L=(admCI&&admCI.planned)||CIS.planned||[];const p=L.find(x=>x.id==pid);if(!p)return;
+  if(!admBy&&meStaff)admBy=meStaff;
+  if(!confirm('Start “'+p.name+'” now?\n\n'+plWho(p)+(p.notify?'\nAdvisors will get an alert.':'')))return;
+  const c={id:'pl-'+p.id+'-'+Date.now().toString(36),name:p.name,who:p.who,region:p.region,bus:'',by:admBy||meStaff||'Admin',at:new Date().toISOString()};
+  if(!admCI){adminCI().then(()=>admStartCI(c,p.notify));return}
+  admStartCI(c,p.notify);
+}
 document.addEventListener('input',e=>{if(e.target.id=='admCIName')admCIName=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id=='admCINotify')admCINotify=e.target.checked});
 document.addEventListener('click',e=>{
@@ -1789,17 +1820,20 @@ function planView(){
   const regs=[...new Set(all.map(k=>k.region||'Other'))].sort();
   if(vpReg&&!regs.includes(vpReg)) vpReg='';
   const kids=all.filter(k=>(k.region||'Other')==vpReg).sort((a,b)=>a.name.localeCompare(b.name));
-  const opts={};SLOTS.forEach(sl=>{opts[sl.id]=VP.details.filter(d=>d.slot==sl.id&&d.g==vpG).map(d=>d.school)});
+  const RANK={confirmed:0,agreed:1,tentative:2,planned:3,open:4};
+  const opts={},stat={};SLOTS.forEach(sl=>{const ds=VP.details.filter(d=>d.slot==sl.id&&d.g==vpG).sort((a,b)=>(RANK[a.status]??5)-(RANK[b.status]??5));opts[sl.id]=ds.map(d=>d.school);ds.forEach(d=>{stat[sl.id+'|'+vnorm(d.school)]=d.status||''})});
+  const ST={confirmed:'✓ Confirmed',agreed:'Agreed',tentative:'Tentative',planned:'Our plan',open:'Not confirmed'};
   const full=kids.filter(k=>SLOTS.every(sl=>vpSaved(k,sl.id))).length;
   const ctl=`<div class="card vp-ctl">
     <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
     <label class="vp-reg">My region<select id="vpReg"><option value="">Choose your region…</option>${regs.map(r=>`<option ${r==vpReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
   </div>${vpReg?`<div class="vp-prog"><div class="vp-prog-t"><b>${full}</b><span>of ${kids.length} fully placed</span><em>${kids.length-full?`${kids.length-full} left`:'✓ All done'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div></div>`:''}`;
+  const legend=`<p class="vp-legend">Status comes from the 2027 visit tabs: <i class="vp-st confirmed">✓ Confirmed</i><i class="vp-st agreed">Agreed</i><i class="vp-st tentative">Tentative</i><i class="vp-st planned">Our plan</i><i class="vp-st open">Not confirmed</i></p>`;
   if(!vpReg) return ctl+`<p class="muted">Choose your region to see your ${vpG} and place them.</p>`;
   const val=(k,sl)=>vpVal(k,sl.id);
   const sel=(k,sl)=>{const cur=val(k,sl);const list=opts[sl.id].slice();if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
-    return `<div class="vp-row"><span class="vp-sl ${sl.id.slice(0,3)}"><small>${sl.id.startsWith('sun')?'Sunday':'Monday'}</small><b>${sl.id.endsWith('am')?'AM':'PM'}</b></span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}">${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
-  return ctl+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>vpSaved(k,sl.id)).length,dirty=vpDirty(k),ready=vpReady(k);
+    return `<div class="vp-row"><span class="vp-sl ${sl.id.slice(0,3)}"><small>${sl.id.startsWith('sun')?'Sunday':'Monday'}</small><b>${sl.id.endsWith('am')?'AM':'PM'}</b></span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}" data-st="${stat[sl.id+'|'+vnorm(x)]||''}">${(()=>{const t=stat[sl.id+'|'+vnorm(x)];return t?`<i class="vp-st ${t}">${ST[t]}</i>`:''})()}${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
+  return ctl+legend+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>vpSaved(k,sl.id)).length,dirty=vpDirty(k),ready=vpReady(k);
     return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div>
       <div class="vp-act"><button class="btn vp-clear" data-vpclear="${esc(k.id)}" ${vpAny(k)?'':'disabled'}>${ic('x','currentColor',16)} Clear</button><button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button></div>${!ready?`<small class="vp-need">Choose all 4 to unlock</small>`:''}</section>`}).join('')}</div>
   <p class="muted vp-note">Tap a school in all 4 time slots for each student, then press Submit on their card. It saves to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
@@ -1971,7 +2005,7 @@ async function ciSync(){
     const r=await fetch(VISITS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:any?'ciSync':'ciState',key:staffPwMem},any?snap:{}))});
     const j=await r.json();
     if(j.ok){
-      CIS={lists:j.lists,recs:j.recs};
+      CIS={lists:j.lists,recs:j.recs,planned:j.planned||[]};
       CIQ.create=CIQ.create.filter(x=>!snap.create.includes(x));CIQ.items=CIQ.items.filter(x=>!snap.items.includes(x));
       CIQ.undo=CIQ.undo.filter(x=>!snap.undo.includes(x));CIQ.close=CIQ.close.filter(x=>!snap.close.includes(x));
       ciErr='';ciAt=Date.now();saveCI();ciRegionWatch();
@@ -1980,7 +2014,7 @@ async function ciSync(){
   }catch(e){ciErr='offline'}
   ciBusy=false;
   const h=location.hash||'#home';
-  if(!document.activeElement?.matches('input,select,textarea')&&(h=='#staff'&&staffSec=='checkin'||(h=='#home'||h=='#admin')&&isAdminPhone()&&!admConfirm&&document.querySelector('.adm-live,.kb-staff'))){const y=scrollY;route();scrollTo(0,y)}
+  if(!document.activeElement?.matches('input,select,textarea')&&(h=='#staff'&&staffSec=='checkin'||(h=='#home'||h=='#admin')&&isAdminPhone()&&!admConfirm&&document.querySelector('.adm-live,.kb-staff,.pl-due'))){const y=scrollY;route();scrollTo(0,y)}
 }
 // Advisors are held on a live check-in until every kid in their region is present (admins are never held)
 function myLockRegion(){

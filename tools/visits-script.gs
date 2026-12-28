@@ -198,7 +198,57 @@ function assignmentRows() {
     id: String(r[7]), picks: { sunam: r[3].trim(), sunpm: r[4].trim(), monam: r[5].trim(), monpm: r[6].trim() } }))
     .filter(c => c.picks.sunam || c.picks.sunpm || c.picks.monam || c.picks.monpm);
 }
+// The real visit plan lives in '2027 Yeshiva Visits' (boys) and '2027 Seminary Visits' (girls).
+// One row per school; Sun AM / Sun PM / Mon AM / Mon PM cells hold a status. Only school, slot, times, address
+// and status leave the sheet — Contact, Next step, Notes and Last contact stay private.
+const PLAN_TABS = [['2027 Yeshiva Visits', 'boys'], ['2027 Seminary Visits', 'girls']];
+const PLAN_SLOTS = [['sunam', 2, '09:00', '10:30'], ['sunpm', 3, '11:30', '13:00'], ['monam', 4, '09:00', '10:30'], ['monpm', 5, '11:30', '13:00']];
+function planStatus(t) {
+  const x = String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!x || x === '-' || /not offered|declined|not planned|not preferred|prefer one day|head is away|not available|not held|n\/a/.test(x)) return '';
+  if (/confirmed/.test(x) && !/not confirmed/.test(x)) return 'confirmed';
+  if (/day agreed|^available/.test(x)) return 'agreed';
+  if (/tentative|pencil/.test(x)) return 'tentative';
+  if (/planned/.test(x)) return 'planned';
+  return 'open';
+}
+function planTime(t, dflt) {
+  t = String(t || '').replace(/(lunch|breakfast)[^\n;]*/ig, '');   // "lunch 1:15" is not the visit time
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+  const h24 = (h, mm) => { h = +h; if (h < 8) h += 12; return ('0' + h).slice(-2) + ':' + mm; };
+  if (m) return [h24(m[1], m[2]), h24(m[3], m[4])];
+  const one = String(t || '').match(/(\d{1,2}):(\d{2})/);
+  if (one) { const st = h24(one[1], one[2]); const [hh, mi] = st.split(':').map(Number), e = hh * 60 + mi + 90; return [st, ('0' + Math.floor(e / 60)).slice(-2) + ':' + ('0' + e % 60).slice(-2)]; }
+  return dflt;
+}
+function planVisits() {
+  const out = [];
+  PLAN_TABS.forEach(([name, g]) => {
+    const sh = book().getSheetByName(name); if (!sh) return;
+    const rows = sh.getDataRange().getDisplayValues();
+    const hi = rows.findIndex(r => norm(r[0]) === 'school'); if (hi < 0) return;
+    rows.slice(hi + 1).forEach(r => {
+      const school = String(r[0] || '').trim(); if (!school || /not visiting|closed/i.test(r[1])) return;
+      PLAN_SLOTS.forEach(([slot, c, s0, e0]) => {
+        const status = planStatus(r[c]); if (!status) return;
+        const [start, end] = planTime(r[c], [s0, e0]);
+        out.push({ slot, g, school, status, start, end, addr: String(r[6] || '').trim(), meet: '', spot: '', bus: '', lead: '', also: '', back: '' });
+      });
+    });
+  });
+  return out;
+}
 function visitDetails() {
+  const plan = (() => { try { return planVisits(); } catch (x) { return []; } })();
+  const logi = visitLogistics();
+  if (!plan.length) return logi;
+  // Visit Details rows (if any) add meeting spot, bus, staff lead etc. to the matching school + slot
+  const k = v => v.slot + '|' + v.g + '|' + norm(v.school);
+  const extra = {}; logi.forEach(v => { extra[k(v)] = v; });
+  return plan.map(v => { const x = extra[k(v)]; if (!x) return v;
+    return Object.assign({}, v, { meet: x.meet, spot: x.spot, bus: x.bus, lead: x.lead, also: x.also, back: x.back, addr: x.addr || v.addr, start: x.start || v.start, end: x.end || v.end }); });
+}
+function visitLogistics() {
   const d = book().getSheetByName(VD);
   if (!d) return [];
   return d.getDataRange().getValues().slice(1).map(r => ({
@@ -481,12 +531,31 @@ function ciWho(l) {
   const g = l.who === 'boys' ? 'Boys' : l.who === 'girls' ? 'Girls' : 'Boys & Girls';
   return l.region ? l.region + ' ' + g : 'everyone (' + g + ')';
 }
+// ---- Planned check-ins: Avi lists mandatory check-ins in 'Planned Check-Ins'; admins start each with one tap ----
+const PLAN_CI = 'Planned Check-Ins';
+const TRIP_DAY = { thu: '2027-02-11', fri: '2027-02-12', sha: '2027-02-13', sat: '2027-02-13', sun: '2027-02-14', mon: '2027-02-15' };
+function plannedCheckins() {
+  const sh = book().getSheetByName(PLAN_CI); if (!sh) return [];
+  const rows = sh.getDataRange().getDisplayValues(), started = {};
+  ciLists().forEach(l => { const m = String(l.id).match(/^pl-([a-z0-9]+)-/); if (m) started[m[1]] = true; });
+  return rows.slice(1).map(r => {
+    const name = String(r[0] || '').trim(); if (!name) return null;
+    const day = TRIP_DAY[norm(r[1]).slice(0, 3)] || '';
+    const tm = hm(r[2]);   // 24h "HH:MM", Israel time
+    const who = /^b/i.test(r[3]) ? 'boys' : /^g/i.test(r[3]) ? 'girls' : 'all';
+    const region = /^all/i.test(r[4]) ? '' : String(r[4] || '').trim();
+    const id = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name + '|' + r[1] + '|' + r[2] + '|' + who + '|' + region)).replace(/[^A-Za-z0-9]/g, '').slice(0, 10).toLowerCase();
+    return { id, name: name.slice(0, 60), day: String(r[1] || ''), time: String(r[2] || ''), due: day && tm ? day + 'T' + tm + ':00+02:00' : '', who, region,
+      notify: !/^n/i.test(r[5]), started: !!started[id] };
+  }).filter(Boolean);
+}
 function ciState() {
   const L = ciLists();
   const keep = {};
   const dayAgo = Date.now() - 36 * 3600 * 1000;
   L.forEach(l => { if (!l.closed || new Date(l.at).getTime() > dayAgo) keep[l.id] = true; });
-  return { lists: L.filter(l => keep[l.id]).map(l => { const o = Object.assign({}, l); delete o.row; return o; }),
+  let planned = []; try { planned = plannedCheckins(); } catch (x) {}
+  return { planned, lists: L.filter(l => keep[l.id]).map(l => { const o = Object.assign({}, l); delete o.row; return o; }),
     recs: ciRecs().filter(r => keep[r.ci]).map(r => ({ at: r.at, ci: r.ci, id: r.id, by: r.by, m: r.m })) };
 }
 function ciSync(b, admin) {
@@ -596,6 +665,7 @@ function doPost(e) {
       }
       const r = ciSync({ create: b.create, close: close }, true);
       r.overridden = overridden;
+      try { r.planned = plannedCheckins(); } catch (x) { r.planned = []; }
       const L = links();
       r.regions = [...new Set(L.map(k => k.region).filter(Boolean))].sort();
       r.buses = [...new Set(L.map(k => k.bus).filter(Boolean))].sort();
