@@ -248,6 +248,45 @@ function visitDetails() {
   return plan.map(v => { const x = extra[k(v)]; if (!x) return v;
     return Object.assign({}, v, { meet: x.meet, spot: x.spot, bus: x.bus, lead: x.lead, also: x.also, back: x.back, addr: x.addr || v.addr, start: x.start || v.start, end: x.end || v.end }); });
 }
+// Every school in the 2027 tabs (minus "Not visiting"), for ranking top-4 choices
+function planSchools() {
+  const out = { boys: [], girls: [] };
+  PLAN_TABS.forEach(([name, g]) => {
+    const sh = book().getSheetByName(name); if (!sh) return;
+    const rows = sh.getDataRange().getDisplayValues(), hi = rows.findIndex(r => norm(r[0]) === 'school'); if (hi < 0) return;
+    // Only confirmed schools: Status says Confirmed, or one of its four time-slot boxes does
+    rows.slice(hi + 1).forEach(r => { const school = String(r[0] || '').trim(); if (!school || /not visiting|closed/i.test(r[1])) return;
+      const ok = (/confirmed/i.test(r[1]) && !/not confirmed/i.test(r[1])) || [2, 3, 4, 5].some(c => planStatus(r[c]) === 'confirmed');
+      if (ok) out[g].push({ school, status: 'confirmed' }); });
+  });
+  return out;
+}
+const TOP4 = 'Top 4 Choices';
+function top4Sheet() {
+  const ss = book(); let sh = ss.getSheetByName(TOP4);
+  if (!sh) { sh = ss.insertSheet(TOP4, ss.getSheets().length); sh.getRange(1, 1, 1, 10).setValues([['Name', 'Group', 'Region', 'Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'Submitted by', 'Submitted', 'Student ID']]); sh.setFrozenRows(1); }
+  return sh;
+}
+function top4Choices() {
+  const sh = book().getSheetByName(TOP4); if (!sh) return {};
+  const out = {}; sh.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[9]) out[r[9]] = [r[3], r[4], r[5], r[6]].map(x => String(x || '').trim()); });
+  return out;
+}
+function top4Save(list, by) {
+  const sh = top4Sheet(), rows = sh.getDataRange().getValues(), kids = {};
+  book().getSheetByName(VA).getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[7]) kids[r[7]] = r; });
+  const avail = planSchools();
+  (list || []).forEach(c => {
+    const id = String(c.id || ''), k = kids[id]; if (!k) return;
+    const g = /^girl/i.test(k[1]) ? 'girls' : 'boys', ok = avail[g].map(x => x.school), need = Math.min(4, ok.length);
+    const picks = (c.picks || []).map(x => String(x || '').trim().slice(0, 80)).filter(x => ok.includes(x)).slice(0, 4);
+    if (!need || picks.length !== need || new Set(picks).size !== need) throw new Error('Pick ' + need + ' different confirmed schools for ' + k[0] + '.');
+    while (picks.length < 4) picks.push('');
+    const vals = [k[0], k[1], k[2]].concat(picks, [String(by || '').slice(0, 60), new Date(), id]);
+    let at = 0; for (let i = 1; i < rows.length; i++) if (String(rows[i][9]) === id) { at = i + 1; break; }
+    if (at) sh.getRange(at, 1, 1, 10).setValues([vals]); else { sh.appendRow(vals); rows.push(vals); }
+  });
+}
 function visitLogistics() {
   const d = book().getSheetByName(VD);
   if (!d) return [];
@@ -265,7 +304,7 @@ function visitPlan() {
   buildVisitTabsIfMissing();
   syncAssignments();
   const a = book().getSheetByName(VA).getDataRange().getDisplayValues().slice(1).filter(r => r[7]);
-  return { ok: true, details: visitDetails(), assign: a.map(r => ({ id: String(r[7]), name: r[0], g: norm(r[1]).indexOf('girl') === 0 ? 'girls' : 'boys', region: r[2],
+  return { ok: true, details: visitDetails(), schools: planSchools(), choices: top4Choices(), assign: a.map(r => ({ id: String(r[7]), name: r[0], g: norm(r[1]).indexOf('girl') === 0 ? 'girls' : 'boys', region: r[2],
     picks: { sunam: r[3].trim(), sunpm: r[4].trim(), monam: r[5].trim(), monpm: r[6].trim() } })) };
 }
 function buildVisitTabsIfMissing() { if (!book().getSheetByName(VA) || !book().getSheetByName(VD)) buildVisitTabs(); }
@@ -274,6 +313,7 @@ const hm12 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); if (
 // b.assign:  [{ id, slot, school }]   (school '' clears the slot)
 function visitSave(b) {
   buildVisitTabsIfMissing();
+  if (b.choices) { top4Save(b.choices, b.by); return visitPlan(); }
   const d = book().getSheetByName(VD), a = book().getSheetByName(VA);
   const key = (slot, g, school) => slot + '|' + g + '|' + norm(school);
   const rowsD = d.getDataRange().getValues();
@@ -317,7 +357,7 @@ function state(staff) {
     regions,
     students: (staff || PUBLIC_NAMES) ? st.map(s => ({ id: s.id, label: s.label, g: s.g, region: s.region })) : [],
     options: options(),
-    visits: (() => { try { syncAssignments(); } catch (x) {} return visitDetails(); })(),
+    visits: (() => { try { syncAssignments(); } catch (x) {} return visitDetails().filter(v => !v.status || v.status === 'confirmed'); })(),
     picks: (assignmentRows() || choiceRows()).filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     contacts: contactRows(),
     checkins: ciLists().filter(l => !l.closed).map(l => ({ id: l.id, name: l.name, who: l.who, region: l.region, bus: l.bus, at: l.at })),

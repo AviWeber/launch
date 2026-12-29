@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261228194324">
+<meta name="build" content="20261229184755">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -293,6 +293,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .ci-gsel{margin:10px 0 4px;display:grid !important;grid-template-columns:repeat(3,1fr);gap:8px}.ci-gsel button{min-width:0}.ci-tip{margin:10px 0 0;font-size:13px}
 .vp-act{display:flex;gap:10px;margin-top:12px}
 .vp-chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.vp-rank .vp-chip{flex-direction:row;gap:7px}.vp-rank .vp-chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.vp-n{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#C2410C;font-weight:900;font-size:13px}
+.vp-top4{margin:0 0 10px;padding:10px 12px 10px 32px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);font-weight:700}.vp-top4 li{margin:2px 0}
 .vp-st{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:999px;line-height:1.5}
 .vp-st.confirmed{background:#16A34A;color:#fff}.vp-st.agreed{background:#2563EB;color:#fff}.vp-st.tentative{background:#CA8A04;color:#fff}.vp-st.planned{background:#7C3AED;color:#fff}.vp-st.open{background:rgba(255,255,255,.12);color:#cbd5e1}
 .vp-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:12.5px;color:var(--mute)}.vp-act .vp-submit{margin-top:0;flex:1}
@@ -1820,23 +1823,23 @@ function planView(){
   const regs=[...new Set(all.map(k=>k.region||'Other'))].sort();
   if(vpReg&&!regs.includes(vpReg)) vpReg='';
   const kids=all.filter(k=>(k.region||'Other')==vpReg).sort((a,b)=>a.name.localeCompare(b.name));
-  const RANK={confirmed:0,agreed:1,tentative:2,planned:3,open:4};
-  const opts={},stat={};SLOTS.forEach(sl=>{const ds=VP.details.filter(d=>d.slot==sl.id&&d.g==vpG).sort((a,b)=>(RANK[a.status]??5)-(RANK[b.status]??5));opts[sl.id]=ds.map(d=>d.school);ds.forEach(d=>{stat[sl.id+'|'+vnorm(d.school)]=d.status||''})});
-  const ST={confirmed:'✓ Confirmed',agreed:'Agreed',tentative:'Tentative',planned:'Our plan',open:'Not confirmed'};
-  const full=kids.filter(k=>SLOTS.every(sl=>vpSaved(k,sl.id))).length;
+  const schools=((VP.schools||{})[vpG]||[]).map(x=>x.school);
+  const need=Math.min(4,schools.length);vpNeed=need;
+  const done=kids.filter(k=>need&&vpSaved4(k).length>=need).length;
   const ctl=`<div class="card vp-ctl">
     <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
-    <label class="vp-reg">My region<select id="vpReg"><option value="">Choose your region…</option>${regs.map(r=>`<option ${r==vpReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
-  </div>${vpReg?`<div class="vp-prog"><div class="vp-prog-t"><b>${full}</b><span>of ${kids.length} fully placed</span><em>${kids.length-full?`${kids.length-full} left`:'✓ All done'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(full/kids.length*100):0}%"></i></div></div>`:''}`;
-  const legend=`<p class="vp-legend">Status comes from the 2027 visit tabs: <i class="vp-st confirmed">✓ Confirmed</i><i class="vp-st agreed">Agreed</i><i class="vp-st tentative">Tentative</i><i class="vp-st planned">Our plan</i><i class="vp-st open">Not confirmed</i></p>`;
-  if(!vpReg) return ctl+`<p class="muted">Choose your region to see your ${vpG} and place them.</p>`;
-  const val=(k,sl)=>vpVal(k,sl.id);
-  const sel=(k,sl)=>{const cur=val(k,sl);const list=opts[sl.id].slice();if(cur&&!list.some(x=>vnorm(x)==vnorm(cur)))list.push(cur);
-    return `<div class="vp-row"><span class="vp-sl ${sl.id.slice(0,3)}"><small>${sl.id.startsWith('sun')?'Sunday':'Monday'}</small><b>${sl.id.endsWith('am')?'AM':'PM'}</b></span><div class="vp-chips">${list.map(x=>`<button type="button" class="vp-chip${x==VP_NONE?' none':''}" data-vpk="${esc(k.id)}" data-vps="${sl.id}" data-vpv="${esc(x)}" aria-pressed="${vnorm(x)==vnorm(cur)}" data-st="${stat[sl.id+'|'+vnorm(x)]||''}">${(()=>{const t=stat[sl.id+'|'+vnorm(x)];return t?`<i class="vp-st ${t}">${ST[t]}</i>`:''})()}${esc(x==VP_NONE?'Not going':x)}</button>`).join('')}</div></div>`};
-  return ctl+legend+`<div class="vp-kids">${kids.map(k=>{const n=SLOTS.filter(sl=>vpSaved(k,sl.id)).length,dirty=vpDirty(k),ready=vpReady(k);
-    return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${n==4?'ok':''}">${n==4?'✓ Placed':n+'/4'}</span></div><div class="vp-rows">${SLOTS.map(sl=>sel(k,sl)).join('')}</div>
-      <div class="vp-act"><button class="btn vp-clear" data-vpclear="${esc(k.id)}" ${vpAny(k)?'':'disabled'}>${ic('x','currentColor',16)} Clear</button><button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button></div>${!ready?`<small class="vp-need">Choose all 4 to unlock</small>`:''}</section>`}).join('')}</div>
-  <p class="muted vp-note">Tap a school in all 4 time slots for each student, then press Submit on their card. It saves to the Visit Assignments tab and shows up on the student’s schedule. The yeshivas and seminaries in each list come from the Visit Details tab.</p>`;
+    <label class="vp-reg">Region<select id="vpReg"><option value="">Choose a region…</option>${regs.map(r=>`<option ${r==vpReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+  </div>${vpReg?`<div class="vp-prog"><div class="vp-prog-t"><b>${done}</b><span>of ${kids.length} submitted</span><em>${kids.length-done?`${kids.length-done} left`:'✓ All done'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(done/kids.length*100):0}%"></i></div></div>`:''}`;
+  if(!vpReg) return ctl+`<p class="muted">Choose a region to see its ${vpG} and their top 4 ${vpG=='girls'?'seminaries':'yeshivas'}.</p>`;
+  if(!schools.length) return ctl+`<p class="muted">No confirmed ${vpG=='girls'?'seminaries':'yeshivas'} in the 2027 tab yet. They appear here as soon as you mark them Confirmed.</p>`;
+  return ctl+`<p class="vp-legend">${need==4?`Tap 4 ${vpG=='girls'?'seminaries':'yeshivas'} in order: first tap is #1, then #2, #3, #4.`:`Only ${schools.length} confirmed so far, so pick ${need==1?'it':'all '+need+' in order'}. More appear as they’re confirmed, up to 4.`} Tap a numbered one again to take it off.</p><div class="vp-kids">${kids.map(k=>{
+    const cur=vpCur(k).filter(x=>schools.includes(x)),saved=vpSaved4(k),dirty=vpDirty(k),ready=cur.length==need;
+    const list=schools.slice();
+    return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${saved.length>=need?'ok':''}">${saved.length>=need?'✓ Submitted':'Not yet'}</span></div>
+      ${saved.length&&!dirty?`<ol class="vp-top4">${saved.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+      <div class="vp-chips vp-rank">${list.map(x=>{const n=cur.indexOf(x)+1;return `<button type="button" class="vp-chip ${n?'on':''}" data-vpk="${esc(k.id)}" data-vpv="${esc(x)}" aria-pressed="${!!n}">${n?`<i class="vp-n">${n}</i>`:''}${esc(x)}</button>`}).join('')}</div>
+      <div class="vp-act"><button class="btn vp-clear" data-vpclear="${esc(k.id)}" ${cur.length?'':'disabled'}>${ic('x','currentColor',16)} Clear</button><button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button></div>${ready?'':`<small class="vp-need">Pick ${need-cur.length} more to unlock</small>`}</section>`}).join('')}</div>
+  <p class="muted vp-note">Choices save to the “Top 4 Choices” tab in your sheet, in order. The visit schedule itself is built separately.</p>`;
 }
 let vpQueue=[],vpT=null;
 async function vpFlush(){
@@ -1849,44 +1852,34 @@ document.addEventListener('change',e=>{
   if(e.target.id=='vpReg'){vpReg=e.target.value;try{localStorage.setItem('launch-vp-reg',vpReg)}catch(x){}route();return}
 });
 // Taps only select; nothing is saved until Submit on that student's card
-const VPD={};
-const vpSaved=(k,slot)=>{const v=k.picks[slot]||'';return vnorm(v)==vnorm(VP_NONE)?'':v};
-const vpVal=(k,slot)=>{const d=VPD[k.id];return d&&slot in d?d[slot]:vpSaved(k,slot)};
-const vpDirty=k=>SLOTS.some(sl=>vnorm(vpVal(k,sl.id))!=vnorm(k.picks[sl.id]||''));
-const vpReady=k=>SLOTS.every(sl=>vpVal(k,sl.id));
-const vpAny=k=>SLOTS.some(sl=>vpVal(k,sl.id));
+const VPD={};   // unsubmitted ranked taps per student: [school1, school2, ...]
+const vpSaved4=k=>((VP&&VP.choices&&VP.choices[k.id])||[]).filter(Boolean);
+const vpCur=k=>VPD[k.id]||vpSaved4(k);
+const vpDirty=k=>!!VPD[k.id]&&VPD[k.id].join('|')!=vpSaved4(k).join('|');
+let vpNeed=4;
+const vpReady=k=>vpCur(k).length==vpNeed;
+const vpAny=k=>vpCur(k).length>0;
 const vpBtn=ready=>(ready?'':ic('lock','currentColor',17)+' ')+'Press to Submit';
-function vpCardState(k){
-  const card=document.querySelector(`[data-vpcard="${CSS.escape(k.id)}"]`);if(!card)return;
-  const dirty=vpDirty(k),ready=vpReady(k),b=card.querySelector('.vp-submit');
-  card.classList.toggle('dirty',dirty);card.classList.toggle('ready',dirty&&ready);
-  if(b){b.disabled=!(dirty&&ready);b.innerHTML=vpBtn(ready);b.classList.toggle('locked',!ready)}
-  const cl=card.querySelector('.vp-clear');if(cl)cl.disabled=!vpAny(k);
-  let n=card.querySelector('.vp-need');if(!ready){if(!n){n=document.createElement('small');n.className='vp-need';n.textContent='Choose all 4 to unlock';card.querySelector('.vp-act').after(n)}}else if(n)n.remove();
-}
+function vpCardState(k){const y=scrollY;route();scrollTo(0,y)}
 document.addEventListener('click',async e=>{
   const c=e.target.closest('.vp-chip');
   if(c&&VP){
     const k=VP.assign.find(x=>x.id==c.dataset.vpk);if(!k)return;
-    const slot=c.dataset.vps,on=c.getAttribute('aria-pressed')=='true';
-    (VPD[k.id]=VPD[k.id]||{})[slot]=on?'':c.dataset.vpv;
-    c.parentElement.querySelectorAll('.vp-chip').forEach(b=>b.setAttribute('aria-pressed',String(!on&&b===c)));
-    vpCardState(k);return;
+    const cur=vpCur(k).slice(),v=c.dataset.vpv,i=cur.indexOf(v);
+    if(i>=0)cur.splice(i,1);else{if(cur.length>=vpNeed){toast('Already '+vpNeed+' picked. Tap one to take it off first.');return}cur.push(v)}
+    VPD[k.id]=cur;vpCardState(k);return;
   }
   const cb=e.target.closest('[data-vpclear]');
   if(cb&&VP){
     const k=VP.assign.find(x=>x.id==cb.dataset.vpclear);if(!k)return;
-    VPD[k.id]={};SLOTS.forEach(sl=>VPD[k.id][sl.id]='');
-    document.querySelectorAll(`[data-vpcard="${CSS.escape(k.id)}"] .vp-chip`).forEach(b=>b.setAttribute('aria-pressed','false'));
-    vpCardState(k);return;
+    VPD[k.id]=[];vpCardState(k);return;
   }
   const sb=e.target.closest('[data-vpsubmit]');
   if(sb&&VP){
     const k=VP.assign.find(x=>x.id==sb.dataset.vpsubmit);if(!k||!vpDirty(k))return;
-    if(!vpReady(k)){toast('Choose a school for all 4 time slots first.');return}
-    const changes=SLOTS.filter(sl=>vnorm(vpVal(k,sl.id))!=vnorm(k.picks[sl.id]||'')).map(sl=>({id:k.id,slot:sl.id,school:vpVal(k,sl.id)}));
+    if(!vpReady(k)){toast('Pick '+vpNeed+' first.');return}
     sb.disabled=true;sb.textContent='Saving…';
-    try{const j=await vpCall({action:'visitSave',assign:changes});
+    try{const j=await vpCall({action:'visitSave',choices:[{id:k.id,picks:vpCur(k)}],by:meStaff||admBy||''});
       if(j.ok){VP=j;delete VPD[k.id];toast('✓ '+k.name+' submitted');try{loadVS(true)}catch(x){}
         // keep other students' unsubmitted taps on screen
         const y=scrollY;route();scrollTo(0,y);}
