@@ -205,7 +205,7 @@ const PLAN_TABS = [['2027 Yeshiva Visits', 'boys'], ['2027 Seminary Visits', 'gi
 const PLAN_SLOTS = [['sunam', 2, '09:00', '10:30'], ['sunpm', 3, '11:30', '13:00'], ['monam', 4, '09:00', '10:30'], ['monpm', 5, '11:30', '13:00']];
 function planStatus(t) {
   const x = String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!x || x === '-' || /not offered|declined|not planned|not preferred|prefer one day|head is away|not available|not held|n\/a/.test(x)) return '';
+  if (!x || x === '-' || /unconfirmed|not offered|declined|not planned|not preferred|prefer one day|head is away|not available|not held|n\/a/.test(x)) return '';
   if (/confirmed/.test(x) && !/not confirmed/.test(x)) return 'confirmed';
   if (/day agreed|^available/.test(x)) return 'agreed';
   if (/tentative|pencil/.test(x)) return 'tentative';
