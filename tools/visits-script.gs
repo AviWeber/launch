@@ -343,6 +343,17 @@ function top4Remove(ids) {
   const want = (ids || []).map(String); top4Write(top4Read().filter(x => !want.includes(x.id)));
 }
 function top4Rebuild() { top4Write(top4Read()); }
+// Keep the hidden 'Visit Dropdowns' tab = confirmed schools per group/slot (feeds the Visit Assignments dropdowns).
+// Writes only when something changed.
+function dropdownSync(conf) {
+  const sh = book().getSheetByName('Visit Dropdowns'); if (!sh) return;
+  const cols = [];
+  ['boys', 'girls'].forEach(g => PLAN_SLOTS.forEach(([slot]) => cols.push(conf.filter(v => v.g === g && v.slot === slot).map(v => v.school))));
+  const n = Math.max(1, ...cols.map(c => c.length)), want = [];
+  for (let i = 0; i < Math.max(n, 39); i++) want.push(cols.map(c => c[i] || ''));
+  const have = sh.getRange(2, 1, want.length, 8).getDisplayValues();
+  if (JSON.stringify(have) !== JSON.stringify(want)) sh.getRange(2, 1, want.length, 8).setValues(want);
+}
 function visitLogistics() {
   const d = book().getSheetByName(VD);
   if (!d) return [];
@@ -415,7 +426,7 @@ function state(staff) {
     regions,
     students: (staff || PUBLIC_NAMES) ? st.map(s => ({ id: s.id, label: s.label, g: s.g, region: s.region })) : [],
     options: options(),
-    visits: (() => { try { syncAssignments(); } catch (x) {} return visitDetails().filter(v => !v.status || v.status === 'confirmed'); })(),
+    visits: (() => { try { syncAssignments(); } catch (x) {} const c = visitDetails().filter(v => !v.status || v.status === 'confirmed'); try { dropdownSync(c.filter(v => v.status)); } catch (x) {} return c; })(),
     picks: (assignmentRows() || choiceRows()).filter(c => byId[c.id]).map(c => ({ id: c.id, label: (staff || PUBLIC_NAMES) ? byId[c.id].label : byId[c.id].first + ' ' + byId[c.id].last[0] + '.', g: byId[c.id].g, picks: c.picks })),
     contacts: contactRows(),
     checkins: ciLists().filter(l => !l.closed).map(l => ({ id: l.id, name: l.name, who: l.who, region: l.region, bus: l.bus, at: l.at })),

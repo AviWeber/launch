@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261230041317">
+<meta name="build" content="20261230042215">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -296,6 +296,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-rank .vp-chip{flex-direction:row;gap:7px}.vp-rank .vp-chip.on{background:var(--or);border-color:var(--or);color:#fff}
 .vp-n{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#C2410C;font-weight:900;font-size:13px}
 .vp-need.ok{color:#4cd39b}
+.v-reg{display:grid;gap:6px;margin:12px 0 4px}.v-reg span{font-weight:700}.v-reg select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;padding:0 12px;font:600 16px Inter,sans-serif}
 .vp-unsub{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5);font-weight:800}
 .vp-top4{margin:0 0 10px;padding:10px 12px 10px 32px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);font-weight:700}.vp-top4 li{margin:2px 0}
 .vp-st{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:999px;line-height:1.5}
@@ -1344,9 +1345,17 @@ async function submitVisits(){
 const vnorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const SLOT_AT={sunam:['09:30','12:00'],sunpm:['13:30','16:00'],monam:['09:30','12:00'],monpm:['13:30','16:00']};
 // Schedule cards: placeholder logistics (from last year's plan) + live sign-ups from the sheet
+// Advisors & admin can look at one region's placements on the Visits page
+let vReg=(()=>{try{return localStorage.getItem('launch-v-reg')}catch(e){return null}})();
+function vRegNow(){
+  if(!isStaffPhone()) return '';
+  if(vReg===null){const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff);vReg=p&&p.r&&!/^all/i.test(p.r)?p.r:''}
+  return vReg||'';
+}
 function schedTrips(){
-  const live={};
-  if(VS) VS.picks.forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+vnorm(sc);(live[k]=live[k]||{school:sc,roster:[]}).roster.push(p.label)}));
+  const live={},rg=vRegNow(),regOf={};
+  if(VS&&rg)(VS.students||[]).forEach(x=>{regOf[x.id]=x.region});
+  if(VS) VS.picks.filter(p=>!rg||regOf[p.id]==rg).forEach(p=>SLOTS.forEach(sl=>{const sc=p.picks[sl.id];if(!sc||sc==NOT_GOING)return;const k=sl.id+'|'+p.g+'|'+vnorm(sc);(live[k]=live[k]||{school:sc,roster:[]}).roster.push(p.label)}));
   // Real plan from the Visit Details tab replaces last year's placeholders as soon as it has rows
   const real=VS&&VS.visits&&VS.visits.length;
   const base=real?VS.visits.map((v,i)=>({id:'V'+i,slot:v.slot,g:v.g,school:v.school,at:[v.start||SLOT_AT[v.slot][0],v.end||SLOT_AT[v.slot][1]],go:v.meet?[v.meet,v.spot||'Meeting spot to be announced']:null,
@@ -1524,13 +1533,17 @@ R.visits=()=>{
   if(!vSlot){const n=israelNow();vSlot=(n.day==4?(n.min>=12*60?'monpm':'monam'):(n.day==3&&n.min>=12*60?'sunpm':'sunam'))}
   const tabs='';
   const all=schedTrips();
-  const trips=all.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group));
+  const rg=vRegNow();
+  const trips=all.filter(t=>t.slot==vSlot&&(group=='all'||t.g==group)&&(!rg||t.kids>0));
+  const regs=isStaffPhone()&&VS?[...new Set((VS.students||[]).map(x=>x.region).filter(Boolean))].sort():[];
+  const regPick=regs.length?`<label class="v-reg"><span>Region</span><select id="vRegSel"><option value="">All regions</option>${regs.map(r=>`<option ${r==rg?'selected':''}>${esc(r)}</option>`).join('')}</select></label>`:'';
   const total=trips.reduce((a,t)=>a+t.kids,0);
   return `<div class="view">
   <div class="vh"><div><h1 class="fit" style="--n:${(kind+' Visit Schedule').length}">${kind} Visit Schedule</h1><p>Sunday & Monday · Israel time</p></div></div>
   ${tabs}
   ${visitWho(all,kind)}
-  <div class="sec"><h3>All Visits</h3><span class="muted">${trips.length} groups${total?' · '+total+' students':''}</span></div>
+  ${regPick}
+  <div class="sec"><h3>${rg?esc(rg)+' Visits':'All Visits'}</h3><span class="muted">${trips.length} ${rg?'schools':'groups'}${total?' · '+total+' students':''}</span></div>${rg&&!trips.length?`<p class="muted">No ${esc(rg)} students are placed in this time slot yet.</p>`:''}
   <div class="slots" role="group" aria-label="Choose time slot">${SLOTS.map(sl=>`<button data-slot="${sl.id}" aria-pressed="${sl.id==vSlot}">${sl.short}</button>`).join('')}</div>
   <div class="trips">${trips.map(t=>`<details class="trip"><summary><span class="tt"><b>${esc(tc(t.school))}</b> ${group=='all'?gtag(t.g):''}<small>${fmt(t.at[0])}–${fmt(t.at[1])} · ${esc(t.ride)} · ${t.kids} going</small><small>Lead: ${esc(t.lead)}</small></span></summary><div class="tb">${tripBody(t,null)}</div></details>`).join('')||'<p class="muted">No visits in this slot yet.</p>'}</div>
   <div class="card change"><b>Need a Change?</b><p>Never switch buses or schools on your own. Every change goes through ${esc(COORD.n)}. Tap below to WhatsApp him directly.</p>${changeBtn(null,false)}</div>
@@ -1547,6 +1560,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id=='vRegSel'){vReg=t.value;try{localStorage.setItem('launch-v-reg',vReg)}catch(x){}route();return}
   if(t.id=='vfName'){vf.id=t.value;const m=VS&&VS.picks.find(p=>p.id==vf.id);vf.picks=m?Object.assign({},m.picks):{};vsMsg='';route();}
   else if(t.id=='vfRegion'){vf.region=t.value;}
   else if(t.dataset&&t.dataset.vslot){vf.picks[t.dataset.vslot]=t.value;}
