@@ -170,7 +170,9 @@ function buildVisitTabs() {
   syncAssignments();
 }
 // Adds students who aren't listed yet (sorted Boys/Girls, region, name); never touches filled-in schools
+let HOLDING = false; // true while a request already holds the script lock
 function syncAssignments() {
+  if (HOLDING) return syncAssignments_();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return;
   try { syncAssignments_(); } finally { lock.releaseLock(); }
@@ -758,6 +760,7 @@ function doPost(e) {
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  HOLDING = true;
   try {
     if (b.action === 'login') return json(login(b));
     // A student picked their name on first open: note it in Student Links (no password)
