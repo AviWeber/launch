@@ -270,7 +270,8 @@ function top4Sheet() {
 // The two readable tabs ('Top Yeshiva Choices' / 'Top Seminary Choices') ARE the record:
 // the app writes them on every submit/unsubmit and reads them back, so edits typed in the sheet show up in the app.
 const TOP_TABS = [['boys', 'Top Yeshiva Choices'], ['girls', 'Top Seminary Choices']];
-const TOP_HEAD = ['Name', 'Region', 'Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'Submitted by', 'Submitted', 'Student ID'];
+const TOP_HEAD = ['Name', 'Region', 'Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'Choice 5', 'Submitted by', 'Submitted', 'Student ID'];
+const PICK_MIN = 3, PICK_MAX = 5;   // at least 3 preferences, up to 5
 function kidIndex() {
   const byId = {}, byName = {};
   const va = book().getSheetByName(VA); if (!va) return { byId, byName };
@@ -283,17 +284,19 @@ function top4Read() {
   if (haveTabs) {
     TOP_TABS.forEach(([g, t]) => {
       const sh = ss.getSheetByName(t); if (!sh) return;
-      sh.getDataRange().getDisplayValues().slice(1).forEach(r => {
-        const picks = [r[2], r[3], r[4], r[5]].map(x => String(x || '').trim());
+      const all = sh.getDataRange().getDisplayValues(), five = all[0] && all[0].some(h => /choice 5/i.test(h));
+      const nC = five ? 5 : 4;                                 // older tabs had 4 choice columns
+      all.slice(1).forEach(r => {
+        const picks = r.slice(2, 2 + nC).map(x => String(x || '').trim()).filter(Boolean);
         if (!r[0] || !picks[0]) return;                       // region headings and blank rows
-        const k = K.byId[r[8]] || K.byName[norm(r[0]) + '|' + g]; if (!k) return;
-        out.push({ id: k[7], name: k[0], g, region: k[2], picks, by: r[6], at: r[7] });
+        const k = K.byId[r[2 + nC + 2]] || K.byName[norm(r[0]) + '|' + g]; if (!k) return;
+        out.push({ id: k[7], name: k[0], g, region: k[2], picks, by: r[2 + nC], at: r[2 + nC + 1] });
       });
     });
   } else {
     const raw = ss.getSheetByName(TOP4);                       // first run: carry over the old Top 4 Choices tab
     if (raw) raw.getDataRange().getDisplayValues().slice(1).forEach(r => { if (!r[9] || !r[3]) return; const k = K.byId[r[9]]; if (!k) return;
-      out.push({ id: k[7], name: k[0], g: /^girl/i.test(k[1]) ? 'girls' : 'boys', region: k[2], picks: [r[3], r[4], r[5], r[6]], by: r[7], at: r[8] }); });
+      out.push({ id: k[7], name: k[0], g: /^girl/i.test(k[1]) ? 'girls' : 'boys', region: k[2], picks: [r[3], r[4], r[5], r[6]].filter(Boolean), by: r[7], at: r[8] }); });
   }
   return out;
 }
@@ -308,15 +311,15 @@ function top4Write(list) {
     regions.forEach(rg => {
       const l = kids.filter(x => (x.region || 'Other') === rg).sort((a, b) => a.name.localeCompare(b.name));
       heads.push(rows.length + 1);
-      rows.push([rg + '  (' + l.length + ' submitted)', '', '', '', '', '', '', '', '']);
-      l.forEach(x => rows.push([x.name, rg, x.picks[0] || '', x.picks[1] || '', x.picks[2] || '', x.picks[3] || '', x.by || '', x.at || '', x.id]));
+      rows.push([rg + '  (' + l.length + ' submitted)', '', '', '', '', '', '', '', '', '']);
+      l.forEach(x => rows.push([x.name, rg].concat([0, 1, 2, 3, 4].map(i => x.picks[i] || ''), [x.by || '', x.at || '', x.id])));
     });
-    if (rows.length === 1) rows.push(['No ' + g + ' submitted yet.', '', '', '', '', '', '', '', '']);
-    sh.getRange(1, 1, rows.length, 9).setValues(rows);
-    sh.getRange(1, 1, 1, 9).setFontWeight('bold').setFontColor('#ffffff').setBackground(g === 'girls' ? '#7C3AED' : '#2563EB');
-    heads.forEach(n => sh.getRange(n, 1, 1, 9).setFontWeight('bold').setBackground(g === 'girls' ? '#EDE9FE' : '#DBEAFE'));
+    if (rows.length === 1) rows.push(['No ' + g + ' submitted yet.', '', '', '', '', '', '', '', '', '']);
+    sh.getRange(1, 1, rows.length, 10).setValues(rows);
+    sh.getRange(1, 1, 1, 10).setFontWeight('bold').setFontColor('#ffffff').setBackground(g === 'girls' ? '#7C3AED' : '#2563EB');
+    heads.forEach(n => sh.getRange(n, 1, 1, 10).setFontWeight('bold').setBackground(g === 'girls' ? '#EDE9FE' : '#DBEAFE'));
     sh.setFrozenRows(1);
-    try { sh.setColumnWidth(1, 190); for (let c = 3; c <= 6; c++) sh.setColumnWidth(c, 190); sh.hideColumns(9); } catch (x) {}
+    try { sh.showColumns(1, 10); sh.setColumnWidth(1, 190); for (let c = 3; c <= 7; c++) sh.setColumnWidth(c, 180); sh.hideColumns(10); } catch (x) {}
   });
 }
 function top4Choices() {
@@ -326,10 +329,10 @@ function top4Save(list, by) {
   const K = kidIndex(), avail = planSchools(), data = top4Read();
   (list || []).forEach(c => {
     const id = String(c.id || ''), k = K.byId[id]; if (!k) return;
-    const g = /^girl/i.test(k[1]) ? 'girls' : 'boys', ok = avail[g].map(x => x.school), need = Math.min(4, ok.length);
-    const picks = (c.picks || []).map(x => String(x || '').trim().slice(0, 80)).filter(x => ok.includes(x)).slice(0, 4);
-    if (!need || picks.length !== need || new Set(picks).size !== need) throw new Error('Pick ' + need + ' different confirmed schools for ' + k[0] + '.');
-    while (picks.length < 4) picks.push('');
+    const g = /^girl/i.test(k[1]) ? 'girls' : 'boys', ok = avail[g].map(x => x.school);
+    const lo = Math.min(PICK_MIN, ok.length), hi = Math.min(PICK_MAX, ok.length);
+    const picks = (c.picks || []).map(x => String(x || '').trim().slice(0, 80)).filter(x => ok.includes(x)).slice(0, hi);
+    if (!lo || picks.length < lo || new Set(picks).size !== picks.length) throw new Error('Pick at least ' + lo + ' different schools for ' + k[0] + '.');
     const at = Utilities.formatDate(new Date(), 'America/New_York', 'MM/dd/yyyy HH:mm');
     const row = { id, name: k[0], g, region: k[2], picks, by: String(by || '').slice(0, 60), at };
     const i = data.findIndex(x => x.id === id); if (i >= 0) data[i] = row; else data.push(row);

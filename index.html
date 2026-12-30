@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261230040437">
+<meta name="build" content="20261230041317">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -295,6 +295,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
 .vp-rank .vp-chip{flex-direction:row;gap:7px}.vp-rank .vp-chip.on{background:var(--or);border-color:var(--or);color:#fff}
 .vp-n{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#C2410C;font-weight:900;font-size:13px}
+.vp-need.ok{color:#4cd39b}
 .vp-unsub{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5);font-weight:800}
 .vp-top4{margin:0 0 10px;padding:10px 12px 10px 32px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);font-weight:700}.vp-top4 li{margin:2px 0}
 .vp-st{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:999px;line-height:1.5}
@@ -1828,7 +1829,7 @@ function planView(){
   if(vpReg&&!regs.includes(vpReg)) vpReg='';
   const kids=all.filter(k=>(k.region||'Other')==vpReg).sort((a,b)=>a.name.localeCompare(b.name));
   const schools=((VP.schools||{})[vpG]||[]).map(x=>x.school);
-  const need=Math.min(4,schools.length);vpNeed=need;
+  const need=Math.min(3,schools.length),most=Math.min(5,schools.length);vpNeed=need;vpMost=most;
   const done=kids.filter(k=>need&&vpSaved4(k).length>=need).length;
   const ctl=`<div class="card vp-ctl">
     <div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-vpg="${x}" aria-pressed="${vpG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
@@ -1836,15 +1837,15 @@ function planView(){
   </div>${vpReg?`<div class="vp-prog"><div class="vp-prog-t"><b>${done}</b><span>of ${kids.length} submitted</span><em>${kids.length-done?`${kids.length-done} left`:'✓ All done'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(done/kids.length*100):0}%"></i></div></div>`:''}`;
   if(!vpReg) return ctl+`<p class="muted">Choose a region to see its ${vpG} and their top 4 ${vpG=='girls'?'seminaries':'yeshivas'}.</p>`;
   if(!schools.length) return ctl+`<p class="muted">No confirmed ${vpG=='girls'?'seminaries':'yeshivas'} in the 2027 tab yet. They appear here as soon as you mark them Confirmed.</p>`;
-  return ctl+`<p class="vp-legend">${need==4?`Tap 4 ${vpG=='girls'?'seminaries':'yeshivas'} in order: first tap is #1, then #2, #3, #4.`:`Only ${schools.length} confirmed so far, so pick ${need==1?'it':'all '+need+' in order'}. More appear as they’re confirmed, up to 4.`} Tap a numbered one again to take it off.</p><div class="vp-kids">${kids.map(k=>{
-    const cur=vpCur(k).filter(x=>schools.includes(x)),saved=vpSaved4(k),dirty=vpDirty(k),ready=cur.length==need;
+  return ctl+`<p class="vp-legend">Tap ${vpG=='girls'?'seminaries':'yeshivas'} in order of preference: first tap is #1, then #2, and so on. <b>At least ${need}</b>${most>need?`, up to ${most}`:''}. Tap a numbered one again to take it off.</p><div class="vp-kids">${kids.map(k=>{
+    const cur=vpCur(k).filter(x=>schools.includes(x)),saved=vpSaved4(k),dirty=vpDirty(k),ready=cur.length>=need&&cur.length<=most;
     const list=schools.slice();
     return `<section class="card vp-kid ${dirty?'dirty':''}" data-vpcard="${esc(k.id)}"><div class="vp-kh"><b>${esc(k.name)}</b><span class="${saved.length>=need?'ok':''}">${saved.length>=need?'✓ Submitted':'Not yet'}</span></div>
       ${saved.length&&!VPD[k.id]?`<ol class="vp-top4">${saved.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
       <button class="btn vp-unsub" data-vpunsub="${esc(k.id)}">${ic('x','currentColor',16)} Unsubmit to change</button></section>`:`
       <div class="vp-chips vp-rank">${list.map(x=>{const n=cur.indexOf(x)+1;return `<button type="button" class="vp-chip ${n?'on':''}" data-vpk="${esc(k.id)}" data-vpv="${esc(x)}" aria-pressed="${!!n}">${n?`<i class="vp-n">${n}</i>`:''}${esc(x)}</button>`}).join('')}</div>
-      <div class="vp-act"><button class="btn vp-clear" data-vpclear="${esc(k.id)}" ${cur.length?'':'disabled'}>${ic('x','currentColor',16)} Clear</button><button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button></div>${ready?'':`<small class="vp-need">Pick ${need-cur.length} more to unlock</small>`}</section>`}`}).join('')}</div>
-  <p class="muted vp-note">Choices save to the “Top 4 Choices” tab in your sheet, in order. The visit schedule itself is built separately.</p>`;
+      <div class="vp-act"><button class="btn vp-clear" data-vpclear="${esc(k.id)}" ${cur.length?'':'disabled'}>${ic('x','currentColor',16)} Clear</button><button class="btn vp-submit ${ready?'':'locked'}" data-vpsubmit="${esc(k.id)}" ${dirty&&ready?'':'disabled'}>${vpBtn(ready)}</button></div>${ready?(cur.length<most?`<small class="vp-need ok">Ready to submit · you can add ${most-cur.length} more</small>`:''):`<small class="vp-need">Pick ${need-cur.length} more to unlock</small>`}</section>`}`}).join('')}</div>
+  <p class="muted vp-note">Choices save in order to the “Top Yeshiva Choices” and “Top Seminary Choices” tabs in your sheet. The visit schedule itself is built separately.</p>`;
 }
 let vpQueue=[],vpT=null;
 async function vpFlush(){
@@ -1861,8 +1862,8 @@ const VPD={};   // unsubmitted ranked taps per student: [school1, school2, ...]
 const vpSaved4=k=>((VP&&VP.choices&&VP.choices[k.id])||[]).filter(Boolean);
 const vpCur=k=>VPD[k.id]||vpSaved4(k);
 const vpDirty=k=>!!VPD[k.id]&&VPD[k.id].join('|')!=vpSaved4(k).join('|');
-let vpNeed=4;
-const vpReady=k=>vpCur(k).length==vpNeed;
+let vpNeed=3,vpMost=5;
+const vpReady=k=>vpCur(k).length>=vpNeed&&vpCur(k).length<=vpMost;
 const vpAny=k=>vpCur(k).length>0;
 const vpBtn=ready=>(ready?'':ic('lock','currentColor',17)+' ')+'Press to Submit';
 function vpCardState(k){const y=scrollY;route();scrollTo(0,y)}
@@ -1871,7 +1872,7 @@ document.addEventListener('click',async e=>{
   if(c&&VP){
     const k=VP.assign.find(x=>x.id==c.dataset.vpk);if(!k)return;
     const cur=vpCur(k).slice(),v=c.dataset.vpv,i=cur.indexOf(v);
-    if(i>=0)cur.splice(i,1);else{if(cur.length>=vpNeed){toast('Already '+vpNeed+' picked. Tap one to take it off first.');return}cur.push(v)}
+    if(i>=0)cur.splice(i,1);else{if(cur.length>=vpMost){toast('That’s the max of '+vpMost+'. Tap one to take it off first.');return}cur.push(v)}
     VPD[k.id]=cur;vpCardState(k);return;
   }
   const ub=e.target.closest('[data-vpunsub]');
@@ -1893,7 +1894,7 @@ document.addEventListener('click',async e=>{
   const sb=e.target.closest('[data-vpsubmit]');
   if(sb&&VP){
     const k=VP.assign.find(x=>x.id==sb.dataset.vpsubmit);if(!k||!vpDirty(k))return;
-    if(!vpReady(k)){toast('Pick '+vpNeed+' first.');return}
+    if(!vpReady(k)){toast('Pick at least '+vpNeed+' first.');return}
     sb.disabled=true;sb.textContent='Saving…';
     try{const j=await vpCall({action:'visitSave',choices:[{id:k.id,picks:vpCur(k)}],by:meStaff||admBy||''});
       if(j.ok){VP=j;delete VPD[k.id];toast('✓ '+k.name+' submitted');try{loadVS(true)}catch(x){}
