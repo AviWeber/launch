@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261230042215">
+<meta name="build" content="20261230042912">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -296,6 +296,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-rank .vp-chip{flex-direction:row;gap:7px}.vp-rank .vp-chip.on{background:var(--or);border-color:var(--or);color:#fff}
 .vp-n{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#C2410C;font-weight:900;font-size:13px}
 .vp-need.ok{color:#4cd39b}
+.rv-slot .rv-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rv-slot .vp-sl{width:74px}
+.rv-school{padding:10px 0;border-top:1px solid var(--line)}.rv-school b{display:block}.rv-school small{color:var(--mute);font-size:12.5px}
+.rv-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rv-names span{padding:4px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.rv-none{margin:8px 0 0;font-size:13px;color:#FFB84D}
 .v-reg{display:grid;gap:6px;margin:12px 0 4px}.v-reg span{font-weight:700}.v-reg select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:#fff;padding:0 12px;font:600 16px Inter,sans-serif}
 .vp-unsub{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#FF8A8A;border-color:rgba(255,138,138,.5);font-weight:800}
 .vp-top4{margin:0 0 10px;padding:10px 12px 10px 32px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);font-weight:700}.vp-top4 li{margin:2px 0}
@@ -327,7 +331,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.05;margin:0}
 .vp-done{margin-top:10px;width:100%}
 .ci-note{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .adm+.adm{margin-top:16px}
-.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
+.adm-me{margin-bottom:12px}.adm-menu{grid-template-columns:1fr 1fr}.adm-menu button:last-child:nth-child(odd){grid-column:1/-1}.adm-menu button{justify-content:center;flex-direction:column;gap:4px;min-height:64px;font-size:13.5px;text-align:center}
 .adm-log{display:grid;gap:10px}
 .adm-ciform{display:grid;gap:14px;margin-top:6px}
 .adm .adm-sw{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);cursor:pointer}
@@ -1345,6 +1349,34 @@ async function submitVisits(){
 const vnorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const SLOT_AT={sunam:['09:30','12:00'],sunpm:['13:30','16:00'],monam:['09:30','12:00'],monpm:['13:30','16:00']};
 // Schedule cards: placeholder logistics (from last year's plan) + live sign-ups from the sheet
+// Admin -> Region Visits: where each kid in a region is placed, slot by slot (placements come from Visit Assignments)
+let rvReg=null,rvG=null;
+function regionVisitsView(){
+  if(!VS){loadVS();return '<div class="card"><p class="muted" style="margin:0">Loading…</p></div>'}
+  if(rvReg===null){const p=meStaff&&CONTACTS.flatMap(c=>c.people).find(x=>x.n==meStaff);rvReg=p&&p.r&&!/^all/i.test(p.r)?p.r:'';rvG=p&&p.sx||'boys'}
+  rvG=rvG||'boys';
+  const studs=(VS.students||[]),regs=[...new Set(studs.map(x=>x.region).filter(Boolean))].sort();
+  const ctl=`<div class="card vp-ctl"><div class="ch-g">${['boys','girls'].map(x=>`<button type="button" data-rvg="${x}" aria-pressed="${rvG==x}">${x=='boys'?'Boys':'Girls'}</button>`).join('')}</div>
+    <label class="vp-reg">Region<select id="rvReg"><option value="">Choose a region…</option>${regs.map(r=>`<option ${r==rvReg?'selected':''}>${esc(r)}</option>`).join('')}</select></label></div>`;
+  if(!rvReg) return ctl+'<p class="muted">Choose a region to see where its students are placed.</p>';
+  const kids=studs.filter(x=>x.g==rvG&&x.region==rvReg).sort((a,b)=>a.label.localeCompare(b.label));
+  const pick={};(VS.picks||[]).forEach(p=>{pick[p.id]=p.picks||{}});
+  const placed=kids.filter(k=>SLOTS.every(sl=>(pick[k.id]||{})[sl.id])).length;
+  const vis=(VS.visits||[]);
+  const slotCard=sl=>{
+    const by={},none=[];
+    kids.forEach(k=>{const sc=(pick[k.id]||{})[sl.id];if(sc)(by[sc]=by[sc]||[]).push(k.label);else none.push(k.label)});
+    const schools=Object.keys(by).sort();
+    const time=sc=>{const v=vis.find(v=>v.slot==sl.id&&v.g==rvG&&vnorm(v.school)==vnorm(sc));return v&&v.start?fmt(v.start)+'–'+fmt(v.end):''};
+    return `<section class="card rv-slot"><div class="rv-h"><span class="vp-sl ${sl.id.slice(0,3)}"><small>${sl.id.startsWith('sun')?'Sunday':'Monday'}</small><b>${sl.id.endsWith('am')?'AM':'PM'}</b></span><span class="muted">${kids.length-none.length} of ${kids.length} placed</span></div>
+      ${schools.length?schools.map(sc=>`<div class="rv-school"><div><b>${esc(sc)}</b><small>${time(sc)}${time(sc)?' · ':''}${by[sc].length} going</small></div><div class="rv-names">${by[sc].map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`).join(''):'<p class="muted" style="margin:6px 0">No one placed yet.</p>'}
+      ${none.length&&schools.length?`<p class="rv-none"><b>Not placed:</b> ${none.map(esc).join(', ')}</p>`:''}</section>`;
+  };
+  return ctl+`<div class="vp-prog"><div class="vp-prog-t"><b>${placed}</b><span>of ${kids.length} fully placed</span><em>${esc(rvReg)} ${rvG=='boys'?'Boys':'Girls'}</em></div><div class="ci-bar"><i style="width:${kids.length?Math.round(placed/kids.length*100):0}%"></i></div></div>
+    ${SLOTS.map(slotCard).join('')}<p class="muted vp-note">Placements come from the Visit Assignments tab in your sheet. They update here within seconds of being entered.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rvg]');if(b){rvG=b.dataset.rvg;route()}});
+document.addEventListener('change',e=>{if(e.target.id=='rvReg'){rvReg=e.target.value;route()}});
 // Advisors & admin can look at one region's placements on the Visits page
 let vReg=(()=>{try{return localStorage.getItem('launch-v-reg')}catch(e){return null}})();
 function vRegNow(){
@@ -1676,7 +1708,7 @@ R.admin=()=>{
   const len=admBody.length;
   const prev=`<div class="adm-prev"><span class="ap-app">${ic('bell','#FF6B1F',14)} LAUNCH · now</span><b id="apT">${esc(admTitle.trim()||'LAUNCH')}</b><span id="apB">${esc(admBody.trim()||'Your message will appear here.')}</span></div>`;
   const msg=admMsg?`<p class="${admMsg.startsWith('ok:')?'okmsg':'err'}">${admMsg.startsWith('ok:')?'✓ ':''}${esc(admMsg.slice(admMsg.indexOf(':')+1))}</p>`:'';
-  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['plan','Plan Visits','school'],['history','Alert History','cal']];
+  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['plan','Plan Visits','school'],['regvis','Region Visits','pin'],['history','Alert History','cal']];
   if(!SECS.some(x=>x[0]==admSec)) admSec='send';
   let body='';
   if(admSec=='send') body=`  <section class="card adm">
@@ -1693,6 +1725,7 @@ R.admin=()=>{
 `;
   else if(admSec=='checkin') body=admCICard();
   else if(admSec=='plan') body=planView();
+  else if(admSec=='regvis') body=regionVisitsView();
   else body=`<div class="sec"><h3>Alert History</h3><button class="btn sm" data-admhist>↻ Refresh</button></div>
   <div class="adm-log">${admLog==null?'<p class="muted">Loading…</p>':admLog.length?admLog.slice(0,15).map(a=>`<div class="card al"><div class="al-h"><span>${esc((a.region?a.region+(a.g&&a.g!='all'?' ':''):'')+(a.g&&a.g!='all'||!a.region?(AUD[a.g]?AUD[a.g][0]:'Everyone'):''))}</span><time>${esc(sentAt(a.at))}</time></div>${a.title&&a.title!='LAUNCH'?`<b>${esc(a.title)}</b>`:''}<p>${esc(a.body)}</p>${a.by?`<small class="muted">Sent by ${esc(a.by)}</small>`:''}</div>`).join(''):'<p class="muted">Nothing sent from here yet.</p>'}</div>
 `;
