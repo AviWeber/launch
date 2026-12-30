@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="build" content="20261230042912">
+<meta name="build" content="20261230043207">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1708,7 +1708,7 @@ R.admin=()=>{
   const len=admBody.length;
   const prev=`<div class="adm-prev"><span class="ap-app">${ic('bell','#FF6B1F',14)} LAUNCH · now</span><b id="apT">${esc(admTitle.trim()||'LAUNCH')}</b><span id="apB">${esc(admBody.trim()||'Your message will appear here.')}</span></div>`;
   const msg=admMsg?`<p class="${admMsg.startsWith('ok:')?'okmsg':'err'}">${admMsg.startsWith('ok:')?'✓ ':''}${esc(admMsg.slice(admMsg.indexOf(':')+1))}</p>`:'';
-  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['plan','Plan Visits','school'],['regvis','Region Visits','pin'],['history','Alert History','cal']];
+  const SECS=[['send','Send Alert','bell'],['checkin','Check-Ins','scan'],['plan','Plan Visits','school'],['regvis','Region Visits','pin']];
   if(!SECS.some(x=>x[0]==admSec)) admSec='send';
   let body='';
   if(admSec=='send') body=`  <section class="card adm">
