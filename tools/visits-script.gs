@@ -189,7 +189,17 @@ function syncAssignments() {
   const add = st.filter(s => !have[s.id])
     .sort((x, y) => (x.g + x.region + x.label).localeCompare(y.g + y.region + y.label))
     .map(s => [s.label, s.g === 'boys' ? 'Boys' : 'Girls', s.region, '', '', '', '', s.id]);
-  if (add.length) a.getRange(a.getLastRow() + 1, 1, add.length, VA_H.length).setValues(add);
+  if (add.length) {
+    const r0 = a.getLastRow() + 1;
+    a.getRange(r0, 1, add.length, VA_H.length).setValues(add);
+    // New rows get their group's school dropdowns (boys -> Visit Dropdowns A:D, girls -> E:H)
+    const dd = book().getSheetByName('Visit Dropdowns');
+    if (dd) add.forEach((row, i) => {
+      const base = row[1] === 'Boys' ? 1 : 5;
+      a.getRange(r0 + i, 4, 1, 4).setDataValidations([[0, 1, 2, 3].map(j =>
+        SpreadsheetApp.newDataValidation().requireValueInRange(dd.getRange(2, base + j, 199, 1), true).setAllowInvalid(true).build())]);
+    });
+  }
 }
 function assignmentRows() {
   const a = book().getSheetByName(VA);
