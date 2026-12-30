@@ -171,6 +171,11 @@ function buildVisitTabs() {
 }
 // Adds students who aren't listed yet (sorted Boys/Girls, region, name); never touches filled-in schools
 function syncAssignments() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return;
+  try { syncAssignments_(); } finally { lock.releaseLock(); }
+}
+function syncAssignments_() {
   const a = book().getSheetByName(VA);
   if (!a) return;
   const have = {};
